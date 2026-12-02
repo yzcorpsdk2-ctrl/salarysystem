@@ -3,101 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Google Sheet Backup URL · YZ Payroll</title>
+<title>Payroll Save URL · YZ Payroll</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
     --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
     --epf-border: #d4e0ee; --epf-border-soft: #e6eef7;
     --epf-text: #1f2d3d; --epf-muted: #64748b; --epf-bg: #f7fafd;
     --nav-h: 52px;
     --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
     --nav-text: #cbd9ea; --nav-accent: #4d9fff;
-    --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
-    --shadow-md: 0 8px 24px rgba(16,32,56,.10);
     --dropdown-bg: #ffffff;
     --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
-  }
-  body {
+    --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
+}
+body {
     font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: var(--epf-bg); color: var(--epf-text);
     min-height: 100vh; line-height: 1.5; font-size: 14px;
-    -webkit-font-smoothing: antialiased;
-  }
+    display: flex; flex-direction: column;
+}
 
-  /* ---------- NAVBAR ---------- */
-  .navbar {
+/* ===== Navbar ===== */
+.navbar {
     position: sticky; top: 0; z-index: 200;
     display: flex; align-items: stretch; flex-wrap: wrap;
     background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%);
     padding: 0 1rem; min-height: var(--nav-h);
     box-shadow: 0 2px 12px rgba(0,0,0,0.25);
     border-bottom: 1px solid rgba(77,159,255,0.18);
-  }
-  .navbar .nav-brand {
+}
+.navbar .nav-brand {
     display: flex; align-items: center; gap: 0.55rem;
     color: #fff; font-weight: 800; font-size: 0.78rem;
     letter-spacing: 0.1em; text-transform: uppercase;
     padding-right: 1.1rem; margin-right: 0.5rem;
-    border-right: 1px solid rgba(255,255,255,0.12);
-    white-space: nowrap;
-  }
-  .navbar .nav-brand .logo {
+    border-right: 1px solid rgba(255,255,255,0.12); white-space: nowrap;
+}
+.navbar .nav-brand .logo {
     width: 28px; height: 28px; border-radius: 7px;
     background: linear-gradient(135deg, #4d9fff, #1a4f8a);
     display: flex; align-items: center; justify-content: center;
     color: #fff; font-size: 0.85rem; font-weight: 800;
     box-shadow: 0 2px 6px rgba(77,159,255,0.35);
-  }
-  .nav-links { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; position: relative; }
-  .nav-item {
+}
+.nav-links { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; position: relative; }
+.nav-item {
     display: inline-flex; align-items: center; gap: 0.35rem;
     padding: 0 0.85rem; min-height: var(--nav-h);
     color: var(--nav-text); text-decoration: none;
     font-family: inherit; font-size: 0.73rem; font-weight: 700;
     letter-spacing: 0.06em; text-transform: uppercase;
     background: transparent; border: none; cursor: pointer;
-    white-space: nowrap; transition: background 0.15s, color 0.15s;
-    position: relative;
-  }
-  .nav-item:hover, .nav-item.active { background: var(--nav-hover); color: #fff; }
-  .nav-item::after {
+    white-space: nowrap; transition: background 0.15s, color 0.15s; position: relative;
+}
+.nav-item:hover, .nav-item.active { background: var(--nav-hover); color: #fff; }
+.nav-item::after {
     content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 0;
     height: 2px; background: var(--nav-accent); transform: scaleX(0);
     transform-origin: left; transition: transform 0.2s;
-  }
-  .nav-item:hover::after, .nav-item.active::after { transform: scaleX(1); }
-  .nav-back {
+}
+.nav-item:hover::after, .nav-item.active::after { transform: scaleX(1); }
+.nav-back {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 44px; padding: 0 0.6rem;
-    color: var(--nav-text); background: transparent; border: none; cursor: pointer;
+    min-width: 44px; padding: 0 0.6rem; color: var(--nav-text);
+    background: transparent; border: none; cursor: pointer;
     font-size: 1.1rem; transition: background 0.15s, color 0.15s;
-  }
-  .nav-back:hover { background: var(--nav-hover); color: #fff; }
-  .nav-dropdown { position: relative; display: inline-flex; align-items: stretch; }
-  .nav-dropdown > .nav-item { padding-right: 0.55rem; }
-  .nav-dropdown > .nav-item .fa-caret-down { font-size: 0.6rem; margin-left: 0.2rem; opacity: 0.7; }
-  .dropdown-menu {
-    display: none; position: absolute; top: 100%; left: 0; min-width: 200px;
-    background: var(--dropdown-bg); border-radius: 8px;
-    box-shadow: var(--dropdown-shadow); padding: 0.4rem 0;
-    z-index: 300; border: 1px solid var(--epf-border);
+}
+.nav-back:hover { background: var(--nav-hover); color: #fff; }
+.nav-dropdown { position: relative; display: inline-flex; align-items: stretch; }
+.nav-dropdown > .nav-item { padding-right: 0.55rem; }
+.nav-dropdown > .nav-item .fa-caret-down { font-size: 0.6rem; margin-left: 0.2rem; opacity: 0.7; }
+.dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0;
+    min-width: 180px; background: var(--dropdown-bg);
+    border-radius: 8px; box-shadow: var(--dropdown-shadow);
+    padding: 0.4rem 0; z-index: 300; border: 1px solid var(--epf-border);
     animation: fadeSlide 0.15s ease;
-  }
-  .nav-dropdown.open .dropdown-menu { display: block; }
-  @keyframes fadeSlide {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .dropdown-menu a {
-    display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.5rem 1rem; color: var(--epf-text); text-decoration: none;
-    font-size: 0.78rem; font-weight: 500; transition: background 0.12s; white-space: nowrap;
-  }
-  .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
-  .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
-  .nav-chat {
+}
+.nav-dropdown.open .dropdown-menu { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.dropdown-menu a {
+    display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+    color: var(--epf-text); text-decoration: none; font-size: 0.78rem;
+    font-weight: 500; transition: background 0.12s; white-space: nowrap;
+}
+.dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+.dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
+.nav-chat {
     margin-left: auto; align-self: center;
     display: inline-flex; align-items: center; gap: 0.45rem;
     padding: 0.5rem 1rem; border: none; border-radius: 20px;
@@ -107,763 +101,805 @@
     cursor: pointer; white-space: nowrap;
     box-shadow: 0 3px 12px rgba(47,127,224,0.4);
     transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
-  }
-  .nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .nav-chat .pulse {
+}
+.nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.nav-chat .pulse {
     width: 7px; height: 7px; border-radius: 50%; background: #6ef0a8;
     box-shadow: 0 0 0 0 rgba(110,240,168,0.75); animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
+}
+@keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(110,240,168,0.7); }
     70% { box-shadow: 0 0 0 7px rgba(110,240,168,0); }
     100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); }
-  }
+}
 
-  /* ---------- TOPBAR ---------- */
-  .topbar {
-    position: sticky; top: var(--nav-h); z-index: 100; background: #ffffff;
-    border-bottom: 1px solid var(--epf-border); padding: 0.65rem 1.75rem;
-    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
-    box-shadow: 0 1px 2px rgba(26,79,138,0.04);
-  }
-  .topbar .brand {
-    font-weight: 700; font-size: 0.95rem; color: var(--epf-blue);
-    display: flex; align-items: center; gap: 0.6rem;
-    margin-right: 0.5rem; letter-spacing: -0.01em;
-  }
-  .topbar .brand .logo {
-    width: 32px; height: 32px; background: var(--epf-blue); border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 0.95rem; font-weight: 800;
-  }
-  .btn {
-    background: #ffffff; border: 1px solid var(--epf-border);
-    padding: 0.42rem 0.9rem; border-radius: 5px; font-size: 0.78rem;
-    font-weight: 500; cursor: pointer; color: var(--epf-blue);
+/* ===== Page ===== */
+.main-container {
+    flex: 1; padding: 1.75rem; max-width: 1000px; margin: 0 auto; width: 100%;
+}
+.page-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+}
+.page-title {
+    font-size: 1.35rem; font-weight: 700; color: var(--epf-blue);
+    display: flex; align-items: center; gap: 0.55rem;
+}
+.page-subtitle { font-size: 0.85rem; color: var(--epf-muted); margin-top: 4px; }
+.page-subtitle strong { color: var(--epf-blue); }
+
+.page-header-right {
+    display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+}
+.api-url-btn {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
-  }
-  .btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
-  .btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
-  .btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
-  .btn-ghost { background: #fff; color: var(--epf-muted); }
-  .btn-ghost:hover { color: var(--epf-blue); }
-  .btn-mini {
-    padding: 0.25rem 0.5rem; font-size: 0.7rem; border-radius: 4px;
-  }
-  .sync-badge {
-    display: inline-flex; align-items: center; gap: 0.35rem;
-    background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
-    padding: 0.3rem 0.7rem; border-radius: 20px;
-    font-size: 0.68rem; font-weight: 600; color: var(--epf-muted);
-    white-space: nowrap;
-  }
-  .sync-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8d2; transition: background 0.2s; }
-  .sync-badge.ok .dot { background: #22c55e; }
-  .sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
-  .sync-badge.err .dot { background: #ef4444; }
+    padding: 0.42rem 0.8rem; border-radius: 20px;
+    border: 1px solid var(--epf-border); background: #fff;
+    font-family: inherit; font-size: 0.75rem; font-weight: 600;
+    color: var(--epf-muted); cursor: pointer;
+    transition: all 0.15s; max-width: 320px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.api-url-btn:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
+.api-url-btn.ok  { background: #dcfce7; border-color: #86efac; color: #166534; }
+.api-url-btn i { font-size: 0.7rem; }
+.api-url-btn span { overflow: hidden; text-overflow: ellipsis; }
 
-  /* ---------- MAIN ---------- */
-  .main-container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.75rem 3rem; }
-  .page-header {
-    background: #ffffff; border: 1px solid var(--epf-border); border-radius: 8px;
-    padding: 1.4rem 1.75rem; margin-bottom: 1.5rem;
-    display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
-    justify-content: space-between; box-shadow: 0 1px 3px rgba(26,79,138,0.04);
-  }
-  .page-header .info { flex: 1; min-width: 240px; }
-  .page-header h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--epf-blue); letter-spacing: -0.015em; }
-  .page-header p { font-size: 0.85rem; color: var(--epf-muted); line-height: 1.6; }
-
-  /* ---------- GROUP MANAGER ---------- */
-  .group-manager {
-    background: #ffffff; border: 1px solid var(--epf-border); border-radius: 10px;
-    box-shadow: var(--shadow-sm); padding: 1rem 1.25rem; margin-bottom: 1.5rem;
-  }
-  .group-manager .gm-header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;
-  }
-  .group-manager .gm-header h2 {
+.settings-card {
+    background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
+    box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 1.25rem;
+}
+.settings-card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 0.75rem; flex-wrap: wrap;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--epf-border);
+    background: linear-gradient(90deg, #f4f8fd, #ffffff);
+}
+.settings-card-title {
     font-size: 0.95rem; font-weight: 700; color: var(--epf-blue);
     display: flex; align-items: center; gap: 0.5rem;
-  }
-  .group-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .group-chip {
-    display: inline-flex; align-items: center; gap: 0.4rem;
-    background: var(--epf-blue-soft); border: 1px solid var(--epf-border);
-    border-radius: 20px; padding: 0.3rem 0.4rem 0.3rem 0.75rem;
-    font-size: 0.75rem; font-weight: 600; color: var(--epf-blue);
-    white-space: nowrap;
-  }
-  .group-chip .chip-actions { display: inline-flex; gap: 2px; margin-left: 0.25rem; }
-  .group-chip button {
-    background: #fff; border: 1px solid var(--epf-border-soft); border-radius: 12px;
-    width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 0.65rem; cursor: pointer; color: var(--epf-muted); transition: 0.15s;
-  }
-  .group-chip button:hover { color: var(--epf-blue); border-color: #b8cfe8; }
-  .group-chip button.danger:hover { color: #dc2626; border-color: #fca5a5; }
-  .group-chip button:disabled { opacity: 0.35; cursor: not-allowed; }
-
-  /* ---------- GROUP CARD ---------- */
-  .group-card {
-    background: #ffffff; border: 1px solid var(--epf-border);
-    border-radius: 10px; box-shadow: var(--shadow-sm);
-    margin-bottom: 1.25rem; overflow: hidden;
-    transition: box-shadow 0.2s;
-  }
-  .group-card:hover { box-shadow: var(--shadow-md); }
-  .group-card .card-header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 0.75rem; flex-wrap: wrap;
-    padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--epf-border-soft);
-    background: linear-gradient(180deg, #fafcff 0%, #f4f8fd 100%);
-  }
-  .group-card .card-title {
-    display: flex; align-items: center; gap: 0.6rem;
-    font-size: 0.95rem; font-weight: 700; color: var(--epf-blue);
-  }
-  .group-card .card-title .icon {
-    width: 28px; height: 28px; border-radius: 7px;
-    background: var(--epf-blue-light); color: var(--epf-blue);
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 0.85rem;
-  }
-  .group-card .card-title .sheet-tag {
-    font-size: 0.65rem; font-weight: 600; color: var(--epf-muted);
-    background: #fff; border: 1px dashed var(--epf-border);
-    padding: 0.1rem 0.45rem; border-radius: 10px;
-    font-family: 'SFMono-Regular', Consolas, monospace;
-  }
-  .group-card .card-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
-  .group-card .card-body { padding: 0; }
-  .group-card .empty-state {
-    text-align: center; padding: 2rem 1rem; color: #a7b7c9; font-size: 0.85rem;
-  }
-  .group-card .empty-state .icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
-
-  /* ---------- TABLE ---------- */
-  .url-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-  .url-table th {
-    text-align: left; padding: 0.6rem 1rem;
+}
+.badge {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.25rem 0.65rem; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 700;
     background: var(--epf-blue-soft); color: var(--epf-blue);
-    font-weight: 700; font-size: 0.7rem; letter-spacing: 0.04em;
-    text-transform: uppercase; border-bottom: 1px solid var(--epf-border);
     white-space: nowrap;
-  }
-  .url-table td {
-    padding: 0.55rem 1rem; border-bottom: 1px solid var(--epf-border-soft);
-    vertical-align: middle;
-  }
-  .url-table tr:last-child td { border-bottom: none; }
-  .url-table tr:hover td { background: #fbfdff; }
-  .url-table .url-cell {
-    max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    color: #2c5f8a; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.72rem;
-  }
-  .url-table .url-cell a { color: #2c5f8a; text-decoration: none; }
-  .url-table .url-cell a:hover { text-decoration: underline; }
-  .url-table .actions-cell { text-align: right; white-space: nowrap; }
-  .url-table .actions-cell button {
-    background: transparent; border: none; color: var(--epf-muted);
-    cursor: pointer; padding: 0.2rem 0.35rem; font-size: 0.8rem; transition: 0.15s;
-  }
-  .url-table .actions-cell button:hover { color: var(--epf-blue); }
-  .url-table .actions-cell button.delete:hover { color: #dc2626; }
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.err { background: #fee2e2; color: #991b1b; }
+.badge.loading { background: #fef3c7; color: #92400e; }
 
-  /* ---------- ADD FORM (per card) ---------- */
-  .add-form {
-    display: flex; flex-wrap: wrap; gap: 0.75rem;
-    padding: 0.85rem 1.25rem;
-    background: #f9fbfe; border-top: 1px solid var(--epf-border-soft);
-    align-items: flex-end;
-  }
-  .add-form .field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 140px; }
-  .add-form .field label {
-    font-size: 0.65rem; font-weight: 700; color: var(--epf-muted);
-    text-transform: uppercase; letter-spacing: 0.04em;
-  }
-  .add-form .field input {
-    padding: 0.45rem 0.65rem; border: 1px solid var(--epf-border); border-radius: 5px;
-    font-size: 0.8rem; font-family: inherit; color: var(--epf-text); transition: 0.15s;
-    background: #fff;
-  }
-  .add-form .field input:focus {
-    outline: none; border-color: var(--epf-blue);
-    box-shadow: 0 0 0 2px rgba(26,79,138,0.10);
-  }
+.settings-body { padding: 1.25rem; }
 
-  .endpoint-pill {
-    display: inline-flex; align-items: center; gap: 0.45rem;
-    background: #fff; border: 1px dashed #b8cfe8;
-    padding: 0.3rem 0.6rem; border-radius: 6px;
+.form-row { margin-bottom: 1rem; }
+.form-row:last-of-type { margin-bottom: 0; }
+.form-label {
+    display: block; font-size: 0.82rem; font-weight: 600;
+    margin-bottom: 0.35rem; color: var(--epf-text);
+}
+.form-label .required { color: #ef4444; }
+.form-input {
+    width: 100%; padding: 0.6rem 0.8rem;
+    border: 1px solid var(--epf-border); border-radius: 6px;
+    font-size: 0.9rem; outline: none; transition: 0.15s;
+    background: #fff; font-family: inherit; color: var(--epf-text);
+}
+.form-input:focus {
+    border-color: var(--epf-blue);
+    box-shadow: 0 0 0 2px rgba(26,79,138,0.1);
+}
+textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
+
+/* Period picker (Month + Year) */
+.period-picker {
+    display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
+}
+.period-select {
+    width: auto; min-width: 150px; flex: 0 0 auto;
+    cursor: pointer;
+}
+.period-preview {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.45rem 0.75rem; border-radius: 6px;
+    background: var(--epf-blue-light); color: var(--epf-blue);
+    font-size: 0.82rem; font-weight: 600;
     font-family: 'SFMono-Regular', Consolas, monospace;
-    font-size: 0.68rem; color: #2c5f8a;
-    max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .endpoint-pill i { color: #0f7a54; }
+    border: 1px dashed var(--epf-border);
+}
+.period-preview strong {
+    font-weight: 800; color: var(--epf-blue);
+    font-size: 0.88rem;
+    letter-spacing: 0.03em;
+}
+.period-hint {
+    font-size: 0.72rem; color: var(--epf-muted);
+    margin-top: 0.35rem;
+}
 
-  .spinner {
-    display: inline-block; width: 14px; height: 14px;
-    border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue);
-    border-radius: 50%; animation: spin 0.8s linear infinite;
-    margin-right: 6px; vertical-align: middle;
-  }
-  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.form-actions {
+    display: flex; justify-content: flex-end; gap: 0.6rem;
+    padding-top: 1rem; margin-top: 1rem;
+    border-top: 1px solid var(--epf-border-soft);
+}
 
-  @media (max-width: 900px) {
-    .url-table { font-size: 0.75rem; }
-    .url-table th, .url-table td { padding: 0.5rem 0.6rem; }
-    .url-table .url-cell { max-width: 160px; }
-    .add-form { flex-direction: column; }
-    .add-form .field { min-width: 100%; }
-    .endpoint-pill { max-width: 100%; }
-  }
-  @media (max-width: 768px) {
+.btn-primary, .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.6rem 1.15rem; border-radius: 6px;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; font-family: inherit;
+}
+.btn-primary {
+    background: var(--epf-blue); color: #fff; border: 1px solid var(--epf-blue);
+}
+.btn-primary:hover { background: #133b66; border-color: #133b66; }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-secondary {
+    background: #fff; color: var(--epf-muted); border: 1px solid var(--epf-border);
+}
+.btn-secondary:hover:not(:disabled) { border-color: var(--epf-blue); color: var(--epf-blue); }
+
+/* Records table */
+.records-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.records-table thead th {
+    background: #f8fafc; padding: 0.7rem 1rem; text-align: left;
+    font-weight: 700; color: var(--epf-muted);
+    border-bottom: 1px solid var(--epf-border);
+    white-space: nowrap; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+}
+.records-table td {
+    padding: 0.7rem 1rem; border-bottom: 1px solid var(--epf-border-soft);
+    vertical-align: middle;
+}
+.records-table tbody tr:hover { background: var(--epf-blue-soft); }
+.records-table tbody tr:last-child td { border-bottom: none; }
+.records-table .empty-cell {
+    text-align: center; padding: 2rem; color: var(--epf-muted);
+}
+.records-table .empty-cell i { margin-right: 0.4rem; }
+.period-badge {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.3rem 0.7rem; border-radius: 6px;
+    background: var(--epf-blue-light); color: var(--epf-blue);
+    font-weight: 800; font-size: 0.8rem;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    letter-spacing: 0.05em;
+}
+.period-badge.invalid {
+    background: #fef3c7; color: #92400e;
+    border: 1px dashed #f59e0b;
+}
+.url-cell {
+    max-width: 300px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.75rem; color: var(--epf-muted);
+    display: inline-block; vertical-align: middle;
+}
+.url-cell a { color: var(--epf-blue); text-decoration: none; }
+.url-cell a:hover { text-decoration: underline; }
+.btn-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid var(--epf-border); background: #fff;
+    color: var(--epf-muted); cursor: pointer; transition: all 0.15s;
+    font-size: 0.75rem;
+}
+.btn-icon:hover { background: var(--epf-blue-soft); border-color: var(--epf-blue); color: var(--epf-blue); }
+.btn-icon.danger:hover { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
+.action-cell { display: flex; gap: 0.35rem; }
+
+.info-card {
+    display: flex; gap: 0.85rem;
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+    padding: 1rem; margin-top: 1rem;
+}
+.info-card-icon {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: #f59e0b; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+}
+.info-card-title { font-weight: 700; font-size: 0.85rem; color: #92400e; margin-bottom: 0.25rem; }
+.info-card-text { font-size: 0.8rem; color: #78350f; line-height: 1.5; }
+.info-card-text code {
+    background: #fef3c7; padding: 1px 5px; border-radius: 3px;
+    font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
     .navbar { padding: 0 0.5rem; }
-    .navbar .nav-brand { padding-right: 0.6rem; margin-right: 0.25rem; }
     .navbar .nav-brand .brand-text { display: none; }
-    .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
-    .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
-    .topbar { padding: 0.6rem 1rem; }
     .main-container { padding: 1rem; }
-    .page-header { padding: 1.2rem; }
-    .page-header h1 { font-size: 1.2rem; }
-    .group-manager { padding: 0.85rem; }
-  }
+    .page-header-right { width: 100%; }
+    .api-url-btn { max-width: 100%; }
+    .form-actions { flex-direction: column-reverse; }
+    .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    .period-select { width: 100%; flex: 1 1 auto; }
+    .url-cell { max-width: 160px; }
+    .records-table { font-size: 0.78rem; }
+    .records-table th, .records-table td { padding: 0.55rem 0.6rem; }
+}
 </style>
 </head>
 <body>
 
-<!-- ========== NAVBAR ========== -->
+<!-- ============ NAVBAR ============ -->
 <nav class="navbar">
-  <div class="nav-brand">
-    <span class="logo">Y</span>
-    <span class="brand-text">YZ Payroll</span>
-  </div>
-  <div class="nav-links" id="navLinks">
-    <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
-    <div class="nav-dropdown" id="filesDropdown">
-      <button class="nav-item" data-dropdown-toggle="files">FILES <i class="fas fa-caret-down"></i></button>
-      <div class="dropdown-menu">
-        <a href="dashboard.html">📊 DASHBOARD</a>
-        <a href="staffinfo.html">👥 EMPLOYEES</a>
-        <a href="leave.html">📅 TIMECARD REPORT</a>
-        <a href="overtime.html">⏱️ OVERTIME SHEET</a>
-        <div class="divider"></div>
-        <a href="epf.html">🏦 EPF</a>
-        <a href="socso.html">🛡️ SOCSO</a>
-        <a href="eis.html">📋 EIS</a>
-        <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
-        <div class="divider"></div>
-        <a href="companysetting.html">⚙️ COMPANY SETTING</a>
-        <a href="121.html">📄 121</a>
-        <a href="122.html">📄 122</a>
-        <a href="123.html">📄 123</a>
-        <a href="GoogleSheetBackupURL.html">📄 Google Sheet Backup URL</a>
-      </div>
-    </div>
-    <a class="nav-item" href="dashboard.html">DASHBOARD</a>
-    <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
-    <a class="nav-item" href="leave.html">TIMECARD REPORT</a>
-    <div class="nav-dropdown" id="carumanDropdown">
-      <button class="nav-item" data-dropdown-toggle="caruman">CARUMAN <i class="fas fa-caret-down"></i></button>
-      <div class="dropdown-menu">
-        <a href="epf.html">🏦 EPF</a>
-        <a href="socso.html">🛡️ SOCSO</a>
-        <a href="eis.html">📋 EIS</a>
-        <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
-      </div>
-    </div>
-    <a class="nav-item" href="companysetting.html">SETTING</a>
-    <div class="nav-dropdown" id="othersDropdown">
-      <button class="nav-item" data-dropdown-toggle="others">OTHERS <i class="fas fa-caret-down"></i></button>
-      <div class="dropdown-menu">
-        <a href="companysetting.html">⚙️ COMPANY SETTING</a>
-        <div class="divider"></div>
-        <a href="121.html">📄 121</a>
-        <a href="122.html">📄 122</a>
-        <a href="123.html">📄 123</a>
-        <a href="GoogleSheetBackupURL.html">📄 Google Sheet Backup URL</a>
-      </div>
-    </div>
-  </div>
-  <button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
-    <span class="pulse"></span> 💬 Request Chat
-  </button>
-</nav>
+<div class="nav-brand"><span class="logo">Y</span><span class="brand-text">YZ Payroll</span></div>
+<div class="nav-links" id="navLinks">
+<button class="nav-back" id="backBtn" title="Kembali">⏎</button>
 
-<!-- ========== TOPBAR ========== -->
-<div class="topbar">
-  <div class="brand"><div class="logo">B</div> Google Sheet Backup URL</div>
-  <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
-  <span class="sync-badge" id="syncBadge">
-    <span class="dot"></span><span id="syncBadgeText">Sedia</span>
-  </span>
-  <span class="endpoint-pill" id="endpointPill" title="URL Apps Script Backup 已固定">
-    <i class="fas fa-lock"></i><span id="endpointText">…</span>
-  </span>
-  <span style="flex:1;"></span>
-  <button class="btn btn-ghost" onclick="copyEndpointUrl()" title="Salin URL Apps Script">
-    <i class="fas fa-copy"></i> Salin URL
-  </button>
-  <button class="btn btn-success" onclick="refreshAll()">
-    <i class="fas fa-sync-alt"></i> Muat Semula
-  </button>
+<div class="nav-dropdown" id="filesDropdown">
+<button class="nav-item" data-dropdown-toggle="files">FILES <i class="fas fa-caret-down"></i></button>
+<div class="dropdown-menu">
+<a href="dashboard.html">📊 DASHBOARD</a>
+<a href="staffinfo.html">👥 EMPLOYEES</a>
+<a href="leave.html">📅 TIMECARD REPORT</a>
+<a href="overtime.html">⏱️ OVERTIME SHEET</a>
+<div class="divider"></div>
+<a href="epf.html">🏦 EPF</a>
+<a href="socso.html">🛡️ SOCSO</a>
+<a href="eis.html">📋 EIS</a>
+<a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
+<div class="divider"></div>
+<a href="setting.html">⚙️ SETTING</a>
+<a href="payrollsave.html">💰 Payroll Save URL</a>
+<a href="public.html">📰 Public Days Setting</a>
+<a href="hrdcorp.html">📓 HRD Corp</a>
+<a href="salarysumview.html">📊 Salary View</a>
+<a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+</div>
 </div>
 
-<!-- ========== MAIN ========== -->
+<a class="nav-item" href="dashboard.html">DASHBOARD</a>
+<a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
+<a class="nav-item" href="leave.html">TIMECARD REPORT</a>
+
+<div class="nav-dropdown" id="overtimeDropdown">
+    <button class="nav-item" data-dropdown-toggle="overtime">OVERTIME <i class="fas fa-caret-down"></i></button>
+    <div class="dropdown-menu">
+        <a href="overtime.html">⏱️ TIME / DAILY OT</a>
+        <a href="publicOT.html">📅 PUBLIC OT</a>
+    </div>
+</div>
+
+<div class="nav-dropdown" id="carumanDropdown">
+<button class="nav-item" data-dropdown-toggle="caruman">CARUMAN <i class="fas fa-caret-down"></i></button>
+<div class="dropdown-menu">
+<a href="epf.html">🏦 EPF</a>
+<a href="socso.html">🛡️ SOCSO</a>
+<a href="eis.html">📋 EIS</a>
+<a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
+</div>
+</div>
+
+<a class="nav-item" href="setting.html">SETTING</a>
+
+<div class="nav-dropdown" id="othersDropdown">
+<button class="nav-item" data-dropdown-toggle="others">OTHERS <i class="fas fa-caret-down"></i></button>
+<div class="dropdown-menu">
+<a href="setting.html">⚙️ SETTING</a>
+<a href="payrollsave.html">💰 Payroll Save URL</a>
+<div class="divider"></div>
+<a href="public.html">📰 Public Days Setting</a>
+<a href="hrdcorp.html">📓 HRD Corp</a>
+<a href="salarysumview.html">📊 Salary View</a>
+<a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+</div>
+</div>
+</div>
+
+<button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
+<span class="pulse"></span> 💬 Request Chat
+</button>
+</nav>
+
+<!-- ============ MAIN ============ -->
 <div class="main-container">
-  <div class="page-header">
-    <div class="info">
-      <h1>🔗 Google Sheet Backup URL</h1>
-      <p>Setiap <strong>kumpulan</strong> disimpan dalam <strong>worksheet berasingan</strong> dalam Google Sheet. Kumpulan boleh ditambah, dipadam dan disusun. Data disimpan melalui Apps Script Backup yang tetap.</p>
+    <div class="page-header">
+        <div>
+            <div class="page-title"><i class="fas fa-money-bill-wave"></i> Payroll Save URL</div>
+            <div class="page-subtitle">
+                Manage monthly payroll backup URLs stored in <strong>PAYROLL SAVE</strong> sheet
+            </div>
+        </div>
+        <div class="page-header-right">
+            <button type="button" id="apiUrlBtn" class="api-url-btn ok" title="Fixed API URL — click to copy">
+                <i class="fas fa-plug"></i>
+                <span id="apiUrlLabel">API: —</span>
+            </button>
+        </div>
     </div>
-  </div>
 
-  <!-- 分组管理栏 -->
-  <div class="group-manager">
-    <div class="gm-header">
-      <h2><i class="fas fa-layer-group"></i> Kumpulan (分组)</h2>
-      <button class="btn" onclick="promptAddGroup()">
-        <i class="fas fa-plus"></i> Tambah Kumpulan
-      </button>
-    </div>
-    <div class="group-chips" id="groupChips">
-      <span class="sync-badge"><span class="spinner"></span> Memuatkan kumpulan…</span>
-    </div>
-  </div>
+    <!-- ========= FORM CARD ========= -->
+    <div class="settings-card">
+        <div class="settings-card-head">
+            <div class="settings-card-title">
+                <i class="fas fa-plus-circle"></i>
+                <span id="formTitle">Add New Payroll Save Record</span>
+            </div>
+            <span class="badge" id="formStatus">Ready</span>
+        </div>
+        <div class="settings-body">
+            <div class="form-row">
+                <label class="form-label">Period <span class="required">*</span></label>
+                <div class="period-picker">
+                    <select id="inputMonth" class="form-input period-select"></select>
+                    <select id="inputYear" class="form-input period-select"></select>
+                    <span class="period-preview">
+                        <i class="fas fa-tag"></i>
+                        Name: <strong id="namePreview">—</strong>
+                    </span>
+                </div>
+                <div class="period-hint">
+                    Name format is fixed as <code>MON YYYY</code> (e.g. <code>DEC 2026</code>). Used as unique key.
+                </div>
+            </div>
 
-  <!-- 分组卡片容器 -->
-  <div id="groupsContainer">
-    <div class="group-card">
-      <div class="empty-state">
-        <span class="icon">⏳</span> Memuatkan data…
-      </div>
+            <div class="form-row">
+                <label class="form-label" for="inputUrl">URL <span class="required">*</span></label>
+                <input type="text" id="inputUrl" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/...">
+            </div>
+
+            <div class="form-row">
+                <label class="form-label" for="inputRemark">Remark</label>
+                <textarea id="inputRemark" class="form-input" rows="2" placeholder="Optional notes..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn-secondary" id="cancelBtn" type="button" style="display:none;">
+                    <i class="fas fa-times"></i> Cancel Edit
+                </button>
+                <button class="btn-primary" id="saveBtn" type="button">
+                    <i class="fas fa-save"></i> Save Record
+                </button>
+            </div>
+        </div>
     </div>
-  </div>
+
+    <!-- ========= RECORDS CARD ========= -->
+    <div class="settings-card">
+        <div class="settings-card-head">
+            <div class="settings-card-title">
+                <i class="fas fa-list"></i>
+                <span>Saved Payroll URLs</span>
+            </div>
+            <span class="badge loading" id="listStatus">
+                <i class="fas fa-spinner fa-spin"></i> Loading...
+            </span>
+        </div>
+        <div class="settings-body" style="padding:0;">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th style="width:20%;">Period</th>
+                        <th>URL</th>
+                        <th style="width:22%;">Remark</th>
+                        <th style="width:14%;">Updated</th>
+                        <th style="width:90px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                    <tr><td colspan="5" class="empty-cell">
+                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                    </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-info-circle"></i></div>
+        <div class="info-card-body">
+            <div class="info-card-title">Storage Location</div>
+            <div class="info-card-text">
+                Records are saved in the <code>PAYROLL SAVE</code> sheet (independent from <code>PUBLICDAYS</code> and <code>SETTING</code>).
+                Columns: <code>Name</code> · <code>URL</code> · <code>Remark</code> · <code>UpdatedAt</code>.
+                <strong>Name</strong> is fixed to <code>MON YYYY</code> format and used as the unique key
+                (same period will overwrite existing record).
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-/* ============================================================
-   NAVBAR 交互
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', function () {
-  const backBtn = document.getElementById('backBtn');
-  if (backBtn) backBtn.addEventListener('click', e => { e.preventDefault(); window.history.back(); });
+/* ============ CONFIG（固定 URL） ============ */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec';
 
-  document.querySelectorAll('[data-dropdown-toggle]').forEach(function (toggle) {
-    toggle.addEventListener('click', function (e) {
-      e.stopPropagation();
-      const id = this.getAttribute('data-dropdown-toggle');
-      document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
-        if (dd.id !== id + 'Dropdown') dd.classList.remove('open');
-      });
-      const wrap = this.closest('.nav-dropdown');
-      if (wrap) wrap.classList.toggle('open');
+/* ============ MONTHS ============ */
+const MONTHS = [
+    { abbr: 'JAN', name: 'January' },
+    { abbr: 'FEB', name: 'February' },
+    { abbr: 'MAR', name: 'March' },
+    { abbr: 'APR', name: 'April' },
+    { abbr: 'MAY', name: 'May' },
+    { abbr: 'JUN', name: 'June' },
+    { abbr: 'JUL', name: 'July' },
+    { abbr: 'AUG', name: 'August' },
+    { abbr: 'SEP', name: 'September' },
+    { abbr: 'OCT', name: 'October' },
+    { abbr: 'NOV', name: 'November' },
+    { abbr: 'DEC', name: 'December' }
+];
+
+/* 年份范围（可自行修改） */
+const YEAR_MIN = 2020;
+const YEAR_MAX = 2040;
+
+/* Name 格式： MON YYYY（严格 3 字母大写 + 空格 + 4 位数字） */
+const NAME_PATTERN = /^([A-Z]{3})\s+(\d{4})$/;
+
+/* ============ STATE ============ */
+let editingName = '';      // 编辑模式下的原名（空 = 新增模式）
+let isSaving = false;
+let cachedRecords = [];
+
+/* ============ INIT ============ */
+document.addEventListener('DOMContentLoaded', () => {
+    initNavbar();
+    refreshApiUrlLabel();
+    initSelectors();
+
+    document.getElementById('apiUrlBtn').addEventListener('click', showFixedUrl);
+    document.getElementById('saveBtn').addEventListener('click', saveRecord);
+    document.getElementById('cancelBtn').addEventListener('click', exitEditMode);
+
+    document.getElementById('inputUrl').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); saveRecord(); }
     });
-  });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.nav-dropdown')) {
-      document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
-    }
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
-  });
-  document.querySelectorAll('.dropdown-menu a').forEach(link => {
-    link.addEventListener('click', () => {
-      document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
-    });
-  });
+
+    loadRecords();
 });
 
-/* ============================================================
-   ✅ 固定独立 Apps Script URL
-   ============================================================ */
-const DEFAULT_BACKUP_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbwC7RjTe3pucW973p8pMqM1D_fn-7QL_5LKMq1ad70ndHJRYbazISi2Ge2WK3Qa7yg5/exec';
-const BACKUP_SCRIPT_URL_KEY = 'payrollBackupScriptUrlFixed';
-const URL_CACHE_KEY = 'payrollBackupUrlsMultiGroup'; // 离线缓存
-
-let SCRIPT_URL = DEFAULT_BACKUP_SCRIPT_URL;
-let groups = [];                 // [{ name, sheetName, order }]
-let itemsByGroup = {};           // { 'GroupName': [{id,name,url,timestamp}] }
-
-function setSyncBadge(state, text) {
-  const badge = document.getElementById('syncBadge');
-  const txt = document.getElementById('syncBadgeText');
-  if (!badge || !txt) return;
-  badge.className = 'sync-badge ' + (state || '');
-  txt.textContent = text;
+/* ============ NAVBAR ============ */
+function initNavbar() {
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) backBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (history.length > 1) history.back();
+        else window.location.href = 'dashboard.html';
+    });
+    document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = toggle.getAttribute('data-dropdown-toggle');
+            document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
+                if (dd.id !== id + 'Dropdown') dd.classList.remove('open');
+            });
+            toggle.closest('.nav-dropdown').classList.toggle('open');
+        });
+    });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-dropdown'))
+            document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape')
+            document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
+    });
 }
 
-function initFixedScriptUrl() {
-  try {
-    if (localStorage.getItem(BACKUP_SCRIPT_URL_KEY) !== DEFAULT_BACKUP_SCRIPT_URL) {
-      localStorage.setItem(BACKUP_SCRIPT_URL_KEY, DEFAULT_BACKUP_SCRIPT_URL);
+/* ============ PERIOD SELECTORS ============ */
+function initSelectors() {
+    const monthSel = document.getElementById('inputMonth');
+    const yearSel  = document.getElementById('inputYear');
+    const now      = new Date();
+    const curYear  = now.getFullYear();
+    const curMonth = MONTHS[now.getMonth()].abbr;
+
+    monthSel.innerHTML = '<option value="">— Month —</option>' +
+        MONTHS.map(m => `<option value="${m.abbr}">${m.abbr} (${m.name})</option>`).join('');
+    monthSel.value = curMonth;
+
+    let yearsHtml = '<option value="">— Year —</option>';
+    for (let y = YEAR_MIN; y <= YEAR_MAX; y++) {
+        yearsHtml += `<option value="${y}">${y}</option>`;
     }
-  } catch (e) {}
-  SCRIPT_URL = DEFAULT_BACKUP_SCRIPT_URL;
-  renderEndpointPill();
+    yearSel.innerHTML = yearsHtml;
+    if (curYear >= YEAR_MIN && curYear <= YEAR_MAX) {
+        yearSel.value = String(curYear);
+    } else {
+        yearSel.value = String(YEAR_MAX);
+    }
+
+    monthSel.addEventListener('change', updateNamePreview);
+    yearSel.addEventListener('change', updateNamePreview);
+    updateNamePreview();
 }
 
-function renderEndpointPill() {
-  const el = document.getElementById('endpointText');
-  if (!el) return;
-  const short = SCRIPT_URL.length > 52
-    ? SCRIPT_URL.substring(0, 40) + '…' + SCRIPT_URL.slice(-10)
-    : SCRIPT_URL;
-  el.textContent = short;
-  const pill = document.getElementById('endpointPill');
-  if (pill) pill.title = SCRIPT_URL;
+function getSelectedName() {
+    const m = document.getElementById('inputMonth').value;
+    const y = document.getElementById('inputYear').value;
+    if (!m || !y) return '';
+    return `${m} ${y}`;
 }
 
-function copyEndpointUrl() {
-  navigator.clipboard.writeText(SCRIPT_URL).then(() => {
-    setSyncBadge('ok', 'URL disalin');
-    setTimeout(() => setSyncBadge('ok', 'Sedia'), 1200);
-  }).catch(() => alert('Gagal menyalin. Sila salin manual:\n' + SCRIPT_URL));
+function updateNamePreview() {
+    const el = document.getElementById('namePreview');
+    if (!el) return;
+    const name = getSelectedName();
+    el.textContent = name || '—';
 }
 
-/* ============================================================
-   API 调用
-   ============================================================ */
-async function apiGet(action, params = {}) {
-  const qs = new URLSearchParams({ action, _t: Date.now(), ...params }).toString();
-  const res = await fetch(`${SCRIPT_URL}?${qs}`);
-  const json = await res.json();
-  if (json.status !== 'success') throw new Error(json.message || 'API error');
-  return json;
+/* ============ API BADGE（只读展示） ============ */
+function refreshApiUrlLabel() {
+    const btn   = document.getElementById('apiUrlBtn');
+    const label = document.getElementById('apiUrlLabel');
+    if (!btn || !label) return;
+    const short = SCRIPT_URL.length > 42
+        ? SCRIPT_URL.slice(0, 20) + '…' + SCRIPT_URL.slice(-18)
+        : SCRIPT_URL;
+    label.textContent = 'API: ' + short;
+    btn.title = SCRIPT_URL + '\n\n(Fixed URL — click to copy)';
 }
 
-async function apiPost(action, data) {
-  const res = await fetch(SCRIPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, data })
-  });
-  const json = await res.json();
-  if (json.status !== 'success') throw new Error(json.message || 'API error');
-  return json;
+function showFixedUrl() {
+    try { navigator.clipboard && navigator.clipboard.writeText(SCRIPT_URL); } catch (e) {}
+    alert('API URL (fixed in payrollsave.html):\n\n' + SCRIPT_URL + '\n\n(Copied to clipboard if allowed)');
 }
 
-/* ============================================================
-   加载全部
-   ============================================================ */
-async function refreshAll() {
-  setSyncBadge('busy', 'Memuatkan…');
-  document.getElementById('groupsContainer').innerHTML =
-    `<div class="group-card"><div class="empty-state"><span class="spinner"></span> Memuatkan data…</div></div>`;
+/* ============ LOAD RECORDS ============ */
+async function loadRecords() {
+    setListStatus('loading', 'Loading...');
+    const tbody = document.getElementById('recordsBody');
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
 
-  try {
-    const g = await apiGet('getGroups');
-    groups = g.data || [];
-    await loadAllGroupItems();
-    renderGroupChips();
-    renderGroupCards();
-    cacheToLocalStorage();
-    setSyncBadge('ok', 'Data dimuat (' + groups.length + ' kumpulan)');
-  } catch (err) {
-    console.error(err);
-    loadFromLocalStorage();
-    renderGroupChips();
-    renderGroupCards();
-    setSyncBadge('err', 'Gagal muat (fallback local)');
-  }
-}
-
-async function loadAllGroupItems() {
-  // 逐个分组并行请求，避免单次负载过大
-  itemsByGroup = {};
-  await Promise.all(groups.map(async (grp) => {
     try {
-      const res = await apiGet('getBackupUrls', { group: grp.name });
-      itemsByGroup[grp.name] = (res.data || []).map(row => ({
-        id: String(row.ID || row.id || ''),
-        name: String(row.Name || row.name || ''),
-        url: String(row.URL || row.url || ''),
-        timestamp: row.Timestamp || row.timestamp || ''
-      }));
-    } catch (e) {
-      console.warn('Load group failed:', grp.name, e);
-      itemsByGroup[grp.name] = [];
+        const res = await fetch(`${SCRIPT_URL}?action=getPayrollSaveRecords&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'success' && Array.isArray(json.data)) {
+            renderRecords(json.data);
+            setListStatus('ok', `Loaded ${json.data.length} record(s)`);
+        } else {
+            clearRecordsTable(json.message || 'Load failed');
+            setListStatus('err', 'Load failed');
+        }
+    } catch (err) {
+        console.error(err);
+        clearRecordsTable('Network error. Check console.');
+        setListStatus('err', 'Network error');
     }
-  }));
 }
 
-/* ============================================================
-   渲染分组 chips
-   ============================================================ */
-function renderGroupChips() {
-  const container = document.getElementById('groupChips');
-  if (!groups.length) {
-    container.innerHTML = `<span class="sync-badge err"><span class="dot err"></span>Tiada kumpulan</span>`;
-    return;
-  }
-  container.innerHTML = groups.map((g, idx) => `
-    <span class="group-chip">
-      <i class="fas fa-folder"></i> ${escapeHtml(g.name)}
-      <span class="chip-actions">
-        <button title="Naik" ${idx === 0 ? 'disabled' : ''} onclick="moveGroup('${escapeAttr(g.name)}','up')"><i class="fas fa-arrow-up"></i></button>
-        <button title="Turun" ${idx === groups.length - 1 ? 'disabled' : ''} onclick="moveGroup('${escapeAttr(g.name)}','down')"><i class="fas fa-arrow-down"></i></button>
-        <button class="danger" title="Padam" onclick="removeGroup('${escapeAttr(g.name)}')"><i class="fas fa-trash-alt"></i></button>
-      </span>
-    </span>
-  `).join('');
+function renderRecords(records) {
+    cachedRecords = records || [];
+    const tbody = document.getElementById('recordsBody');
+
+    if (!records || records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-inbox"></i> No records yet — add one above.</td></tr>';
+        return;
+    }
+
+    // 按 Name (MON YYYY) 倒序：先年份再月份
+    const sorted = records.slice().sort((a, b) => {
+        const ma = String(a.name || '').match(NAME_PATTERN);
+        const mb = String(b.name || '').match(NAME_PATTERN);
+        if (ma && mb) {
+            const diff = parseInt(mb[2], 10) - parseInt(ma[2], 10);
+            if (diff !== 0) return diff;
+            return monthIndex(mb[1]) - monthIndex(ma[1]);
+        }
+        return String(b.name || '').localeCompare(String(a.name || ''));
+    });
+
+    tbody.innerHTML = sorted.map(r => {
+        const rawName = r.name || '';
+        const nameOk = NAME_PATTERN.test(rawName);
+        const nameHtml = nameOk
+            ? `<span class="period-badge"><i class="fas fa-calendar-alt" style="opacity:0.7;"></i>${escapeHtml(rawName)}</span>`
+            : `<span class="period-badge invalid" title="Not in MON YYYY format">${escapeHtml(rawName) || '—'}</span>`;
+        const url = escapeHtml(r.url || '');
+        const remark = escapeHtml(r.remark || '');
+        const updated = r.updatedAt ? formatDate(r.updatedAt) : '';
+        const safeName = encodeURIComponent(rawName);
+        return `
+            <tr>
+                <td>${nameHtml}</td>
+                <td><span class="url-cell"><a href="${url}" target="_blank" rel="noopener">${url}</a></span></td>
+                <td>${remark || '<span style="color:#cbd5e1;">—</span>'}</td>
+                <td style="font-size:0.75rem;color:var(--epf-muted);">${updated}</td>
+                <td>
+                    <div class="action-cell">
+                        <button class="btn-icon" title="Edit" onclick="startEdit('${safeName}')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="btn-icon danger" title="Delete" onclick="deleteRecord('${safeName}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
 }
 
-/* ============================================================
-   渲染分组卡片
-   ============================================================ */
-function renderGroupCards() {
-  const container = document.getElementById('groupsContainer');
-  if (!groups.length) {
-    container.innerHTML = `<div class="group-card"><div class="empty-state"><span class="icon">📂</span>Tiada kumpulan. Klik "Tambah Kumpulan".</div></div>`;
-    return;
-  }
-
-  container.innerHTML = groups.map(g => {
-    const items = itemsByGroup[g.name] || [];
-    const gid = 'group_' + safeId(g.name);
-    return `
-      <div class="group-card" id="${gid}">
-        <div class="card-header">
-          <div class="card-title">
-            <span class="icon"><i class="fas fa-folder-open"></i></span>
-            ${escapeHtml(g.name)}
-            <span class="sheet-tag"><i class="fas fa-table"></i> ${escapeHtml(g.sheetName || '')}</span>
-          </div>
-          <div class="card-actions">
-            <span class="sync-badge"><span class="dot ok"></span>${items.length} item</span>
-          </div>
-        </div>
-        <div class="card-body">
-          ${renderItemsTable(g.name, items)}
-        </div>
-        ${renderAddForm(g.name)}
-      </div>
-    `;
-  }).join('');
+function monthIndex(abbr) {
+    for (let i = 0; i < MONTHS.length; i++) {
+        if (MONTHS[i].abbr === abbr) return i;
+    }
+    return -1;
 }
 
-function renderItemsTable(groupName, items) {
-  if (!items.length) {
-    return `<div class="empty-state"><span class="icon">📭</span>Tiada URL dalam kumpulan ini.</div>`;
-  }
-  let rows = items.map((it, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(it.name || '-')}</td>
-      <td class="url-cell">
-        <a href="${escapeAttr(it.url)}" target="_blank" rel="noopener noreferrer" title="${escapeAttr(it.url)}">
-          ${escapeHtml(truncateUrl(it.url, 60))}
-        </a>
-      </td>
-      <td class="actions-cell">
-        <button title="Salin" onclick="copyUrl('${escapeAttr(it.url)}')"><i class="fas fa-copy"></i></button>
-        <button class="delete" title="Padam" onclick="removeItem('${escapeAttr(groupName)}','${escapeAttr(it.id)}','${escapeAttr(it.timestamp)}')"><i class="fas fa-trash-alt"></i></button>
-      </td>
-    </tr>
-  `).join('');
-
-  return `
-    <table class="url-table">
-      <thead>
-        <tr>
-          <th style="width:40px;">#</th>
-          <th>Nama</th>
-          <th>URL</th>
-          <th style="width:70px; text-align:right;">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `;
+function clearRecordsTable(msg) {
+    document.getElementById('recordsBody').innerHTML =
+        `<tr><td colspan="5" class="empty-cell"><i class="fas fa-exclamation-circle"></i> ${escapeHtml(msg)}</td></tr>`;
 }
 
-function renderAddForm(groupName) {
-  const gid = safeId(groupName);
-  return `
-    <div class="add-form">
-      <div class="field">
-        <label>Nama / Keterangan</label>
-        <input type="text" id="name_${gid}" placeholder="Contoh: Backup Jan 2025" />
-      </div>
-      <div class="field" style="flex:2;">
-        <label>URL</label>
-        <input type="text" id="url_${gid}" placeholder="https://..." />
-      </div>
-      <div class="field" style="flex:0 0 auto;">
-        <label>&nbsp;</label>
-        <button class="btn btn-success" onclick="addItem('${escapeAttr(groupName)}')" style="padding:0.45rem 1.2rem;">
-          <i class="fas fa-plus"></i> Tambah
-        </button>
-      </div>
-    </div>
-  `;
+/* ============ SAVE ============ */
+async function saveRecord() {
+    if (isSaving) return;
+
+    const name = getSelectedName();
+    const url = document.getElementById('inputUrl').value.trim();
+    const remark = document.getElementById('inputRemark').value.trim();
+
+    if (!name) {
+        alert('Please select both Month and Year.');
+        return;
+    }
+    if (!NAME_PATTERN.test(name)) {
+        alert('Name format must be "MON YYYY" (e.g. DEC 2026).');
+        return;
+    }
+    if (!url) {
+        alert('Please enter a URL.');
+        document.getElementById('inputUrl').focus();
+        return;
+    }
+    if (!/^https?:\/\//i.test(url)) {
+        if (!confirm('URL does not start with http:// or https://\nSave anyway?')) return;
+    }
+
+    const btn = document.getElementById('saveBtn');
+    const originalHTML = btn.innerHTML;
+    isSaving = true;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    setFormStatus('loading', 'Saving...');
+
+    try {
+        const payload = { action: 'savePayrollSaveRecord', name, url, remark };
+        if (editingName && editingName !== name) payload.originalName = editingName;
+
+        const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(payload).toString()
+        });
+        const json = await res.json();
+
+        if (json.status === 'success') {
+            setFormStatus('ok', json.mode === 'updated' ? 'Updated!' : 'Saved!');
+            resetForm();
+            loadRecords();
+        } else {
+            setFormStatus('err', 'Save failed');
+            alert('Save failed: ' + (json.message || 'Unknown'));
+        }
+    } catch (err) {
+        console.error(err);
+        setFormStatus('err', 'Network error');
+        alert('Network error while saving.');
+    } finally {
+        isSaving = false;
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    }
 }
 
-/* ============================================================
-   增删：分组
-   ============================================================ */
-async function promptAddGroup() {
-  const name = prompt('Nama kumpulan baru (akan jadi nama worksheet):');
-  if (!name) return;
-  const trimmed = name.trim();
-  if (!trimmed) return;
-  setSyncBadge('busy', 'Menambah kumpulan…');
-  try {
-    await apiPost('addGroup', { name: trimmed });
-    setSyncBadge('ok', 'Kumpulan ditambah');
-    await refreshAll();
-  } catch (err) {
-    setSyncBadge('err', 'Gagal tambah kumpulan');
-    alert('❌ ' + err.message);
-  }
+/* ============ EDIT ============ */
+function startEdit(encodedName) {
+    const name = decodeURIComponent(encodedName);
+    const rec = cachedRecords.find(r => (r.name || '') === name);
+    if (!rec) return;
+
+    editingName = name;
+
+    // 解析 MON YYYY 回填下拉
+    const m = name.match(NAME_PATTERN);
+    if (m) {
+        document.getElementById('inputMonth').value = m[1];
+        document.getElementById('inputYear').value  = m[2];
+    } else {
+        // 非标准格式：让用户重选
+        document.getElementById('inputMonth').value = '';
+        document.getElementById('inputYear').value  = '';
+        alert('Record name "' + name + '" is not in MON YYYY format.\nPlease select Month and Year manually.');
+    }
+    updateNamePreview();
+
+    document.getElementById('inputUrl').value = rec.url || '';
+    document.getElementById('inputRemark').value = rec.remark || '';
+    document.getElementById('formTitle').textContent = 'Edit Payroll Save Record';
+    document.getElementById('cancelBtn').style.display = 'inline-flex';
+    setFormStatus('', 'Editing: ' + name);
+
+    document.getElementById('inputMonth').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-async function removeGroup(name) {
-  if (!confirm(`Padam kumpulan "${name}"?\n\n⚠️ Worksheet berkaitan akan dipadam sekali.`)) return;
-  setSyncBadge('busy', 'Memadam kumpulan…');
-  try {
-    await apiPost('deleteGroup', { name });
-    setSyncBadge('ok', 'Kumpulan dipadam');
-    await refreshAll();
-  } catch (err) {
-    setSyncBadge('err', 'Gagal padam kumpulan');
-    alert('❌ ' + err.message);
-  }
+function exitEditMode() {
+    editingName = '';
+    resetForm();
+    setFormStatus('', 'Ready');
 }
 
-async function moveGroup(name, direction) {
-  setSyncBadge('busy', 'Menyusun…');
-  try {
-    await apiPost('moveGroup', { name, direction });
-    setSyncBadge('ok', 'Susunan dikemas kini');
-    await refreshAll();
-  } catch (err) {
-    setSyncBadge('err', 'Gagal susun');
-    alert('❌ ' + err.message);
-  }
+function resetForm() {
+    editingName = '';
+    // 重置到当前年月
+    const now = new Date();
+    const mSel = document.getElementById('inputMonth');
+    const ySel = document.getElementById('inputYear');
+    mSel.value = MONTHS[now.getMonth()].abbr;
+    const curY = String(now.getFullYear());
+    ySel.value = curY;
+    updateNamePreview();
+
+    document.getElementById('inputUrl').value = '';
+    document.getElementById('inputRemark').value = '';
+    document.getElementById('formTitle').textContent = 'Add New Payroll Save Record';
+    document.getElementById('cancelBtn').style.display = 'none';
 }
 
-/* ============================================================
-   增删：分组内的 URL
-   ============================================================ */
-async function addItem(groupName) {
-  const gid = safeId(groupName);
-  const nameEl = document.getElementById('name_' + gid);
-  const urlEl = document.getElementById('url_' + gid);
-  const name = (nameEl.value || '').trim();
-  const url = (urlEl.value || '').trim();
+/* ============ DELETE ============ */
+async function deleteRecord(encodedName) {
+    const name = decodeURIComponent(encodedName);
+    if (!confirm(`Delete record "${name}"?\nThis cannot be undone.`)) return;
 
-  if (!name) { alert('Sila masukkan Nama.'); nameEl.focus(); return; }
-  if (!url) { alert('Sila masukkan URL.'); urlEl.focus(); return; }
-  if (!/^https?:\/\//i.test(url)) { alert('URL mesti bermula http:// atau https://'); return; }
-
-  setSyncBadge('busy', 'Menyimpan…');
-  try {
-    await apiPost('saveBackupUrl', { group: groupName, name, url });
-    setSyncBadge('ok', 'URL disimpan');
-    nameEl.value = ''; urlEl.value = '';
-    // 仅刷新这个分组
-    await refreshOneGroup(groupName);
-    renderGroupCards();
-    renderGroupChips();
-    cacheToLocalStorage();
-  } catch (err) {
-    setSyncBadge('err', 'Gagal simpan');
-    alert('❌ ' + err.message);
-  }
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=deletePayrollSaveRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'success') {
+            if (editingName === name) exitEditMode();
+            loadRecords();
+        } else {
+            alert('Delete failed: ' + (json.message || 'Unknown'));
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Network error while deleting.');
+    }
 }
 
-async function removeItem(groupName, id, timestamp) {
-  if (!confirm('Padam URL ini?')) return;
-  setSyncBadge('busy', 'Memadam…');
-  try {
-    await apiPost('deleteBackupUrl', { group: groupName, id, timestamp });
-    setSyncBadge('ok', 'URL dipadam');
-    await refreshOneGroup(groupName);
-    renderGroupCards();
-    renderGroupChips();
-    cacheToLocalStorage();
-  } catch (err) {
-    setSyncBadge('err', 'Gagal padam');
-    alert('❌ ' + err.message);
-  }
+/* ============ UI HELPERS ============ */
+function setFormStatus(type, text) {
+    const el = document.getElementById('formStatus');
+    if (!el) return;
+    el.className = 'badge ' + (type || '');
+    let icon = '';
+    if (type === 'loading') icon = '<i class="fas fa-spinner fa-spin"></i> ';
+    else if (type === 'ok') icon = '<i class="fas fa-check"></i> ';
+    else if (type === 'err') icon = '<i class="fas fa-exclamation-circle"></i> ';
+    el.innerHTML = icon + escapeHtml(text);
 }
 
-async function refreshOneGroup(groupName) {
-  try {
-    const res = await apiGet('getBackupUrls', { group: groupName });
-    itemsByGroup[groupName] = (res.data || []).map(row => ({
-      id: String(row.ID || row.id || ''),
-      name: String(row.Name || row.name || ''),
-      url: String(row.URL || row.url || ''),
-      timestamp: row.Timestamp || row.timestamp || ''
-    }));
-  } catch (e) {
-    console.warn('refreshOneGroup failed', e);
-  }
+function setListStatus(type, text) {
+    const el = document.getElementById('listStatus');
+    if (!el) return;
+    el.className = 'badge ' + (type || '');
+    let icon = '';
+    if (type === 'loading') icon = '<i class="fas fa-spinner fa-spin"></i> ';
+    else if (type === 'ok') icon = '<i class="fas fa-check"></i> ';
+    else if (type === 'err') icon = '<i class="fas fa-exclamation-circle"></i> ';
+    el.innerHTML = icon + escapeHtml(text);
 }
 
-/* ============================================================
-   复制
-   ============================================================ */
-function copyUrl(url) {
-  navigator.clipboard.writeText(url).then(() => {
-    setSyncBadge('ok', 'URL disalin');
-    setTimeout(() => setSyncBadge('ok', 'Sedia'), 1200);
-  }).catch(() => alert('Gagal menyalin: ' + url));
+function formatDate(iso) {
+    if (!iso) return '';
+    try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch (e) { return String(iso); }
 }
 
-/* ============================================================
-   工具
-   ============================================================ */
-function truncateUrl(url, max) {
-  if (!url) return '';
-  return url.length > max ? url.substring(0, max) + '…' : url;
-}
 function escapeHtml(s) {
-  if (s === null || s === undefined) return '';
-  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
 }
-function escapeAttr(s) {
-  return escapeHtml(s).replace(/\\/g, '\\\\');
-}
-function safeId(s) {
-  return String(s || '').replace(/[^a-zA-Z0-9_-]/g, '_');
-}
-
-/* ============================================================
-   本地缓存（离线回退）
-   ============================================================ */
-function cacheToLocalStorage() {
-  try {
-    localStorage.setItem(URL_CACHE_KEY, JSON.stringify({ groups, itemsByGroup }));
-  } catch (e) {}
-}
-function loadFromLocalStorage() {
-  try {
-    const raw = localStorage.getItem(URL_CACHE_KEY);
-    if (!raw) { groups = []; itemsByGroup = {}; return; }
-    const data = JSON.parse(raw);
-    groups = Array.isArray(data.groups) ? data.groups : [];
-    itemsByGroup = data.itemsByGroup || {};
-  } catch (e) {
-    groups = []; itemsByGroup = {};
-  }
-}
-
-/* ============================================================
-   初始化
-   ============================================================ */
-window.addEventListener('DOMContentLoaded', () => {
-  initFixedScriptUrl();
-  refreshAll();
-});
 </script>
 </body>
 </html>
