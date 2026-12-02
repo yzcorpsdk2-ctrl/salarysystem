@@ -124,6 +124,11 @@ body {
     display: flex; align-items: center; gap: 0.5rem;
 }
 .page-subtitle { font-size: 0.85rem; color: var(--epf-muted); margin-top: 4px; }
+.page-subtitle code {
+    background: var(--epf-blue-light); color: var(--epf-blue);
+    padding: 1px 6px; border-radius: 4px; font-weight: 700;
+    font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.78rem;
+}
 
 .controls-bar {
     display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
@@ -152,7 +157,7 @@ body {
 }
 .form-control:focus { border-color: var(--epf-blue); }
 
-.action-buttons { display: flex; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; }
+.action-buttons { display: flex; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; align-items: center; }
 .btn-action {
     display: inline-flex; align-items: center; gap: 0.4rem;
     padding: 0.5rem 1rem; border: 1px solid var(--epf-border);
@@ -164,7 +169,19 @@ body {
 .btn-action.locked { background: var(--epf-blue); color: #fff; border-color: var(--epf-blue); }
 .btn-action.locked:hover { background: #133b66; }
 .btn-action.danger:hover { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
-.btn-action.setting-btn { color: var(--epf-blue); }
+/* ✅ 固定参数徽章（原来 Setting 按钮位置） */
+.fixed-setting {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1rem; border: 1px dashed var(--epf-border);
+    border-radius: 6px;
+    background: linear-gradient(135deg, #f4f8fd, #e8f0fa);
+    color: var(--epf-blue);
+    font-size: 0.85rem; font-weight: 700;
+    cursor: default;
+    font-variant-numeric: tabular-nums;
+}
+.fixed-setting i { color: var(--epf-blue); }
+.fixed-setting .sep { color: #94a3b8; margin: 0 2px; }
 
 .table-wrapper {
     background: #fff; border: 1px solid var(--epf-border); border-radius: 8px;
@@ -279,14 +296,23 @@ body {
     <div class="page-header">
         <div>
             <div class="page-title"><i class="fas fa-calendar-check"></i> Public Day OT Records</div>
-            <div class="page-subtitle">Subsidy formula: (Basic ÷ DaysPerMonth × Multiplier) − (Basic ÷ DaysPerMonth).</div>
+            <div class="page-subtitle">
+                Subsidy formula:
+                <code>(Basic ÷ 26 × 3) − (Basic ÷ 26)</code>
+                &nbsp;=&nbsp; <code>Basic ÷ 13</code>
+            </div>
         </div>
 
         <div class="action-buttons">
-            <!-- ★ 改为跳转 setting.html ★ -->
-            <a href="setting.html?page=publicOT" class="btn-action setting-btn" title="Calculation Settings">
-                <i class="fas fa-cog"></i> <span>Setting</span>
-            </a>
+            <!-- ✅ 原来 Setting 按钮 → 固定 26 × 3 徽章 -->
+            <div class="fixed-setting" title="Calculation parameters are fixed: 26 days/month × 3 multiplier">
+                <i class="fas fa-lock"></i>
+                <span>Fixed</span>
+                <span class="sep">·</span>
+                <span>26</span>
+                <span class="sep">×</span>
+                <span>3</span>
+            </div>
             <button id="lockBtn" class="btn-action" title="Lock current month calculation">
                 <i class="fas fa-lock-open"></i> <span>Lock</span>
             </button>
@@ -334,9 +360,11 @@ body {
 </div>
 
 <script>
-/* ================= CONFIG & STATE ================= */
+/* ================= CONFIG ================= */
 const URL_KEY = 'payrollScriptUrl';
-const DEFAULT_SETTINGS = { daysPerMonth: 26, defaultMultiplier: 3 };
+
+// ✅ 固定参数（原 Setting 里的配置已删除）
+const FIXED_SETTINGS = { daysPerMonth: 26, defaultMultiplier: 3 };
 
 let SCRIPT_URL = '';
 let publicOtData = [];
@@ -344,18 +372,14 @@ let aggregatedData = [];
 let isLocked = false;
 let currentSearch = '';
 
-/* Settings 从 Google Sheets 加载（页面启动时） */
-let pageSettings = { daysPerMonth: 26, defaultMultiplier: 3 };
-
 /* ================= INIT ================= */
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
     initSelectors();
     loadSavedUrl();
     checkLockStatus();
 
     if (SCRIPT_URL) {
-        await loadSettingsFromSheet();   // 先从 Sheets 读设置
         loadData();
     } else {
         alert('Please set Deploy URL in Dashboard first.');
@@ -437,37 +461,6 @@ function loadSavedUrl() {
     } catch (e) {}
 }
 
-/* ================= SETTINGS（从 Google Sheets 读取） ================= */
-async function loadSettingsFromSheet() {
-    if (!SCRIPT_URL) return;
-    try {
-        const url = `${SCRIPT_URL}?action=getPageSettings&page=PUBLICOT&_t=${Date.now()}`;
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json.status === 'success' && Array.isArray(json.data)) {
-            json.data.forEach(item => {
-                if (!item || !item.key) return;
-                const v = parseFloat(item.value);
-                pageSettings[item.key] = isNaN(v) ? item.value : v;
-            });
-            console.log('✅ Settings loaded from Sheets:', pageSettings);
-        } else {
-            console.warn('⚠️ getPageSettings returned non-success:', json);
-        }
-    } catch (err) {
-        console.error('❌ Settings load error:', err);
-    }
-}
-
-function getSettings() {
-    return {
-        daysPerMonth: parseFloat(pageSettings.daysPerMonth) > 0
-            ? parseFloat(pageSettings.daysPerMonth) : DEFAULT_SETTINGS.daysPerMonth,
-        defaultMultiplier: parseFloat(pageSettings.defaultMultiplier) > 0
-            ? parseFloat(pageSettings.defaultMultiplier) : DEFAULT_SETTINGS.defaultMultiplier
-    };
-}
-
 /* ================= LOCK LOGIC ================= */
 function getLockKey() {
     const m = document.getElementById('monthSelect').value;
@@ -503,7 +496,7 @@ function updateLockUI() {
         lockBtn.classList.remove('locked');
         lockBtn.innerHTML = '<i class="fas fa-lock-open"></i> <span>Lock</span>';
         resetBtn.style.display = 'none';
-        statusText.innerHTML = '<i class="fas fa-sync"></i> Data is dynamic — recalculated from SHEET.';
+        statusText.innerHTML = '<i class="fas fa-sync"></i> Data is dynamic — recalculated from SHEET (26 × 3).';
         statusText.style.color = 'var(--epf-muted)';
     }
 }
@@ -547,13 +540,13 @@ async function loadData() {
 
     const month = document.getElementById('monthSelect').value;
     const year = document.getElementById('yearSelect').value;
-    const s = getSettings();
 
     try {
+        // ✅ 固定参数直接写死在 URL 里（26 / 3），后端也会强制使用
         const url = `${SCRIPT_URL}?action=getPublicDaysOT&month=${month}&year=${year}` +
                     `&isLocked=${isLocked}` +
-                    `&daysPerMonth=${s.daysPerMonth}` +
-                    `&defaultMultiplier=${s.defaultMultiplier}` +
+                    `&daysPerMonth=${FIXED_SETTINGS.daysPerMonth}` +
+                    `&defaultMultiplier=${FIXED_SETTINGS.defaultMultiplier}` +
                     `&_t=${Date.now()}`;
 
         const res = await fetch(url);
@@ -575,7 +568,6 @@ async function loadData() {
 /* ================= PROCESSING ================= */
 function processData() {
     const map = new Map();
-    const settings = getSettings();
 
     publicOtData.forEach(row => {
         const code = String(row['ID KOD'] || '').trim();
@@ -600,8 +592,8 @@ function processData() {
         const basic = parseFloat(row['BASICSALARY']) || entry.basic || 0;
         const multiplier = parseFloat(row['MULTIPLIER']) > 0
             ? parseFloat(row['MULTIPLIER'])
-            : settings.defaultMultiplier;
-        const dailyRate = basic / settings.daysPerMonth;
+            : FIXED_SETTINGS.defaultMultiplier;
+        const dailyRate = basic / FIXED_SETTINGS.daysPerMonth;
         entry.totalAmount += (dailyRate * multiplier) - dailyRate;
     });
 
