@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Payroll Save URL · YZ Payroll</title>
+<title>Google Sheet Backup URL · YZ Payroll</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -399,9 +399,9 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 <div class="main-container">
     <div class="page-header">
         <div>
-            <div class="page-title"><i class="fas fa-money-bill-wave"></i> Payroll Save URL</div>
+            <div class="page-title"><i class="fas fa-link"></i> Google Sheet Backup URL</div>
             <div class="page-subtitle">
-                Manage monthly payroll backup URLs stored in <strong>PAYROLL SAVE</strong> sheet
+                Manage Google Sheet backup URLs stored in <strong>PAYROLLURL</strong> sheet
             </div>
         </div>
         <div class="page-header-right">
@@ -417,7 +417,7 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
         <div class="settings-card-head">
             <div class="settings-card-title">
                 <i class="fas fa-plus-circle"></i>
-                <span id="formTitle">Add New Payroll Save Record</span>
+                <span id="formTitle">Add New Google Sheet Backup Record</span>
             </div>
             <span class="badge" id="formStatus">Ready</span>
         </div>
@@ -463,7 +463,7 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
         <div class="settings-card-head">
             <div class="settings-card-title">
                 <i class="fas fa-list"></i>
-                <span>Saved Payroll URLs</span>
+                <span>Saved Google Sheet Backup URLs</span>
             </div>
             <span class="badge loading" id="listStatus">
                 <i class="fas fa-spinner fa-spin"></i> Loading...
@@ -494,7 +494,8 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
         <div class="info-card-body">
             <div class="info-card-title">Storage Location</div>
             <div class="info-card-text">
-                Records are saved in the <code>PAYROLL SAVE</code> sheet (independent from <code>PUBLICDAYS</code> and <code>SETTING</code>).
+                Records are saved in the <code>PAYROLLURL</code> sheet (independent from
+                <code>PUBLICDAYS</code>, <code>SETTING</code> and <code>PAYROLL SAVE</code>).
                 Columns: <code>Name</code> · <code>URL</code> · <code>Remark</code> · <code>UpdatedAt</code>.
                 <strong>Name</strong> is fixed to <code>MON YYYY</code> format and used as the unique key
                 (same period will overwrite existing record).
@@ -636,7 +637,7 @@ function refreshApiUrlLabel() {
 
 function showFixedUrl() {
     try { navigator.clipboard && navigator.clipboard.writeText(SCRIPT_URL); } catch (e) {}
-    alert('API URL (fixed in payrollsave.html):\n\n' + SCRIPT_URL + '\n\n(Copied to clipboard if allowed)');
+    alert('API URL (fixed in GoogleSheetBackupURL.html):\n\n' + SCRIPT_URL + '\n\n(Copied to clipboard if allowed)');
 }
 
 /* ============ LOAD RECORDS ============ */
@@ -646,7 +647,7 @@ async function loadRecords() {
     tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
 
     try {
-        const res = await fetch(`${SCRIPT_URL}?action=getPayrollSaveRecords&_t=${Date.now()}`);
+        const res = await fetch(`${SCRIPT_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success' && Array.isArray(json.data)) {
             renderRecords(json.data);
@@ -759,7 +760,7 @@ async function saveRecord() {
     setFormStatus('loading', 'Saving...');
 
     try {
-        const payload = { action: 'savePayrollSaveRecord', name, url, remark };
+        const payload = { action: 'savePayrollUrlRecord', name, url, remark };
         if (editingName && editingName !== name) payload.originalName = editingName;
 
         const res = await fetch(SCRIPT_URL, {
@@ -811,7 +812,7 @@ function startEdit(encodedName) {
 
     document.getElementById('inputUrl').value = rec.url || '';
     document.getElementById('inputRemark').value = rec.remark || '';
-    document.getElementById('formTitle').textContent = 'Edit Payroll Save Record';
+    document.getElementById('formTitle').textContent = 'Edit Google Sheet Backup Record';
     document.getElementById('cancelBtn').style.display = 'inline-flex';
     setFormStatus('', 'Editing: ' + name);
 
@@ -837,7 +838,7 @@ function resetForm() {
 
     document.getElementById('inputUrl').value = '';
     document.getElementById('inputRemark').value = '';
-    document.getElementById('formTitle').textContent = 'Add New Payroll Save Record';
+    document.getElementById('formTitle').textContent = 'Add New Google Sheet Backup Record';
     document.getElementById('cancelBtn').style.display = 'none';
 }
 
@@ -847,7 +848,7 @@ async function deleteRecord(encodedName) {
     if (!confirm(`Delete record "${name}"?\nThis cannot be undone.`)) return;
 
     try {
-        const res = await fetch(`${SCRIPT_URL}?action=deletePayrollSaveRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
+        const res = await fetch(`${SCRIPT_URL}?action=deletePayrollUrlRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success') {
             if (editingName === name) exitEditMode();
