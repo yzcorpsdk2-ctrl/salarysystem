@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculation Settings · YZ Payroll</title>
+<title>Sheet URL Settings · YZ Payroll</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -17,7 +17,6 @@
     --dropdown-bg: #ffffff;
     --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
     --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
-    --shadow-md: 0 8px 24px rgba(16,32,56,.10);
 }
 body {
     font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -114,9 +113,9 @@ body {
     100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); }
 }
 
-/* ===== Setting Page ===== */
+/* ===== Page ===== */
 .main-container {
-    flex: 1; padding: 1.75rem; max-width: 960px; margin: 0 auto; width: 100%;
+    flex: 1; padding: 1.75rem; max-width: 1000px; margin: 0 auto; width: 100%;
 }
 .page-header {
     display: flex; justify-content: space-between; align-items: flex-start;
@@ -132,22 +131,6 @@ body {
 .page-header-right {
     display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
 }
-.page-selector {
-    display: inline-flex; align-items: center; gap: 0.45rem;
-    font-size: 0.8rem; color: var(--epf-muted);
-}
-.page-selector select {
-    padding: 0.45rem 0.7rem;
-    border: 1px solid var(--epf-border); border-radius: 6px;
-    background: #fff; font-family: inherit; font-size: 0.8rem;
-    color: var(--epf-text); cursor: pointer; outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-.page-selector select:focus {
-    border-color: var(--epf-blue);
-    box-shadow: 0 0 0 2px rgba(26,79,138,0.1);
-}
-
 .api-url-btn {
     display: inline-flex; align-items: center; gap: 0.4rem;
     padding: 0.42rem 0.8rem; border-radius: 20px;
@@ -165,7 +148,7 @@ body {
 
 .settings-card {
     background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
-    box-shadow: var(--shadow-sm); overflow: hidden;
+    box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 1.25rem;
 }
 .settings-card-head {
     display: flex; justify-content: space-between; align-items: center;
@@ -189,49 +172,33 @@ body {
 .badge.loading { background: #fef3c7; color: #92400e; }
 
 .settings-body { padding: 1.25rem; }
-.field-row {
-    padding: 1rem; border: 1px solid var(--epf-border-soft);
-    border-radius: 8px; margin-bottom: 0.85rem;
-    background: #fafcff; transition: border-color 0.15s;
+
+/* Form */
+.form-row { margin-bottom: 1rem; }
+.form-row:last-of-type { margin-bottom: 0; }
+.form-label {
+    display: block; font-size: 0.82rem; font-weight: 600;
+    margin-bottom: 0.35rem; color: var(--epf-text);
 }
-.field-row:hover { border-color: var(--epf-border); }
-.field-row:last-child { margin-bottom: 0; }
-.field-header {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap;
-}
-.field-label { font-weight: 600; font-size: 0.9rem; }
-.field-key {
-    font-family: 'SFMono-Regular', Consolas, monospace;
-    font-size: 0.7rem; color: var(--epf-muted);
-    background: var(--epf-blue-soft); padding: 2px 6px; border-radius: 4px;
-}
-.field-desc {
-    font-size: 0.78rem; color: var(--epf-muted); margin-top: 0.35rem;
-    line-height: 1.4;
-}
-.field-input-wrap { position: relative; max-width: 260px; }
-.field-input-wrap input {
-    width: 100%; padding: 0.55rem 0.75rem;
+.form-label .required { color: #ef4444; }
+.form-input {
+    width: 100%; padding: 0.6rem 0.8rem;
     border: 1px solid var(--epf-border); border-radius: 6px;
     font-size: 0.9rem; outline: none; transition: 0.15s;
     background: #fff; font-family: inherit; color: var(--epf-text);
 }
-.field-input-wrap input:focus {
-    border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.1);
+.form-input:focus {
+    border-color: var(--epf-blue);
+    box-shadow: 0 0 0 2px rgba(26,79,138,0.1);
+}
+textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
+
+.form-actions {
+    display: flex; justify-content: flex-end; gap: 0.6rem;
+    padding-top: 1rem; margin-top: 1rem;
+    border-top: 1px solid var(--epf-border-soft);
 }
 
-.loading-row, .empty-row {
-    padding: 2rem; text-align: center; color: var(--epf-muted);
-}
-.loading-row i, .empty-row i { margin-right: 0.4rem; }
-
-.settings-footer {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 0.75rem; padding: 1rem 1.25rem;
-    border-top: 1px solid var(--epf-border);
-    background: #fafcff;
-}
 .btn-primary, .btn-secondary {
     display: inline-flex; align-items: center; gap: 0.45rem;
     padding: 0.6rem 1.15rem; border-radius: 6px;
@@ -247,6 +214,44 @@ body {
     background: #fff; color: var(--epf-muted); border: 1px solid var(--epf-border);
 }
 .btn-secondary:hover:not(:disabled) { border-color: var(--epf-blue); color: var(--epf-blue); }
+
+/* Records table */
+.records-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.records-table thead th {
+    background: #f8fafc; padding: 0.7rem 1rem; text-align: left;
+    font-weight: 700; color: var(--epf-muted);
+    border-bottom: 1px solid var(--epf-border);
+    white-space: nowrap; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+}
+.records-table td {
+    padding: 0.7rem 1rem; border-bottom: 1px solid var(--epf-border-soft);
+    vertical-align: middle;
+}
+.records-table tbody tr:hover { background: var(--epf-blue-soft); }
+.records-table tbody tr:last-child td { border-bottom: none; }
+.records-table .empty-cell {
+    text-align: center; padding: 2rem; color: var(--epf-muted);
+}
+.records-table .empty-cell i { margin-right: 0.4rem; }
+.url-cell {
+    max-width: 300px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.75rem; color: var(--epf-muted);
+    display: inline-block; vertical-align: middle;
+}
+.url-cell a { color: var(--epf-blue); text-decoration: none; }
+.url-cell a:hover { text-decoration: underline; }
+.btn-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid var(--epf-border); background: #fff;
+    color: var(--epf-muted); cursor: pointer; transition: all 0.15s;
+    font-size: 0.75rem;
+}
+.btn-icon:hover { background: var(--epf-blue-soft); border-color: var(--epf-blue); color: var(--epf-blue); }
+.btn-icon.danger:hover { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
+.action-cell { display: flex; gap: 0.35rem; }
 
 .info-card {
     display: flex; gap: 0.85rem;
@@ -270,17 +275,19 @@ body {
     .navbar { padding: 0 0.5rem; }
     .navbar .nav-brand .brand-text { display: none; }
     .main-container { padding: 1rem; }
-    .settings-footer { flex-direction: column-reverse; }
-    .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
-    .field-input-wrap { max-width: 100%; }
     .page-header-right { width: 100%; }
     .api-url-btn { max-width: 100%; }
+    .form-actions { flex-direction: column-reverse; }
+    .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    .url-cell { max-width: 160px; }
+    .records-table { font-size: 0.78rem; }
+    .records-table th, .records-table td { padding: 0.55rem 0.6rem; }
 }
 </style>
 </head>
 <body>
 
-<!-- ============ NAVBAR（与 dashboard 完全一致；SETTING 高亮） ============ -->
+<!-- ============ NAVBAR（完全一致；SETTING 高亮） ============ -->
 <nav class="navbar">
 <div class="nav-brand"><span class="logo">Y</span><span class="brand-text">YZ Payroll</span></div>
 <div class="nav-links" id="navLinks">
@@ -353,17 +360,12 @@ body {
 <div class="main-container">
     <div class="page-header">
         <div>
-            <div class="page-title"><i class="fas fa-cog"></i> Calculation Settings</div>
+            <div class="page-title"><i class="fas fa-link"></i> Google Sheet URL Settings</div>
             <div class="page-subtitle">
-                Manage calculation formulas for <strong id="pageName">—</strong>
+                Manage reference / backup URLs stored in <strong>SETTING</strong> sheet
             </div>
         </div>
         <div class="page-header-right">
-            <div class="page-selector">
-                <i class="fas fa-file-code"></i>
-                <label for="pageSelect">Page:</label>
-                <select id="pageSelect"></select>
-            </div>
             <button type="button" id="apiUrlBtn" class="api-url-btn" title="Click to change Deploy URL">
                 <i class="fas fa-plug"></i>
                 <span id="apiUrlLabel">API: —</span>
@@ -371,40 +373,78 @@ body {
         </div>
     </div>
 
+    <!-- ========= FORM CARD ========= -->
     <div class="settings-card">
         <div class="settings-card-head">
             <div class="settings-card-title">
-                <i class="fas fa-sliders-h"></i>
-                <span>Formula Parameters</span>
+                <i class="fas fa-plus-circle"></i>
+                <span id="formTitle">Add New URL Record</span>
             </div>
-            <span class="badge loading" id="loadStatus">
+            <span class="badge" id="formStatus">Ready</span>
+        </div>
+        <div class="settings-body">
+            <div class="form-row">
+                <label class="form-label" for="inputName">Name <span class="required">*</span></label>
+                <input type="text" id="inputName" class="form-input" placeholder="e.g. Payroll Backup 2025">
+            </div>
+            <div class="form-row">
+                <label class="form-label" for="inputUrl">URL <span class="required">*</span></label>
+                <input type="text" id="inputUrl" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/...">
+            </div>
+            <div class="form-row">
+                <label class="form-label" for="inputRemark">Remark</label>
+                <textarea id="inputRemark" class="form-input" rows="2" placeholder="Optional notes..."></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary" id="cancelBtn" type="button" style="display:none;">
+                    <i class="fas fa-times"></i> Cancel Edit
+                </button>
+                <button class="btn-primary" id="saveBtn" type="button">
+                    <i class="fas fa-save"></i> Save Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========= RECORDS CARD ========= -->
+    <div class="settings-card">
+        <div class="settings-card-head">
+            <div class="settings-card-title">
+                <i class="fas fa-list"></i>
+                <span>Saved URL Records</span>
+            </div>
+            <span class="badge loading" id="listStatus">
                 <i class="fas fa-spinner fa-spin"></i> Loading...
             </span>
         </div>
-
-        <div class="settings-body" id="settingsBody">
-            <div class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading settings...</div>
-        </div>
-
-        <div class="settings-footer">
-            <button class="btn-secondary" id="resetBtn" type="button">
-                <i class="fas fa-undo"></i> Reset to Default
-            </button>
-            <button class="btn-primary" id="saveBtn" type="button">
-                <i class="fas fa-save"></i> Save Settings
-            </button>
+        <div class="settings-body" style="padding:0;">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th style="width:22%;">Name</th>
+                        <th>URL</th>
+                        <th style="width:22%;">Remark</th>
+                        <th style="width:14%;">Updated</th>
+                        <th style="width:90px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                    <tr><td colspan="5" class="empty-cell">
+                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                    </td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
     <div class="info-card">
         <div class="info-card-icon"><i class="fas fa-info-circle"></i></div>
         <div class="info-card-body">
-            <div class="info-card-title">How settings are stored</div>
+            <div class="info-card-title">Storage Location</div>
             <div class="info-card-text">
-                Each formula parameter is saved in its own sheet inside Google Sheets
-                (<code id="sheetNameExample">PUBLICOT_1</code>, <code id="sheetNameExample2">PUBLICOT_2</code>…).
-                Sheet names are auto-generated from the HTML filename prefix.
-                Changes apply to all future calculations immediately.
+                All records are saved in the <code>SETTING</code> sheet of your Google Sheets.
+                Columns: <code>Name</code> · <code>URL</code> · <code>Remark</code> · <code>UpdatedAt</code>.
+                Name is used as the unique key (same name will overwrite existing record).
             </div>
         </div>
     </div>
@@ -414,74 +454,38 @@ body {
 /* ============ CONFIG ============ */
 const URL_KEY = 'payrollScriptUrl';
 
-/* =========================================================
-   每个 HTML 页面新增一个 key：
-   prefix 用于 Google Sheet 命名：PREFIX_1, PREFIX_2, ...
-   ========================================================= */
-const PAGE_SETTINGS = {
-    publicOT: {
-        title: 'Public OT',
-        file: 'publicOT.html',
-        prefix: 'PUBLICOT',
-        fields: [
-            {
-                key: 'daysPerMonth',
-                label: 'Days Per Month (日薪分母)',
-                description: '公式: 日薪 = 基础薪资 ÷ 此数值。预设 26。',
-                type: 'number',
-                min: 1, max: 31, step: 0.5,
-                defaultValue: 26
-            },
-            {
-                key: 'defaultMultiplier',
-                label: 'Default Multiplier (默认公假倍数)',
-                description: '当 PUBLIC 表未指定倍数时使用。预设 3 倍。',
-                type: 'number',
-                min: 1, max: 5, step: 0.5,
-                defaultValue: 3
-            }
-        ]
-    }
-};
-
 /* ============ STATE ============ */
 let SCRIPT_URL = '';
-let currentPageKey = '';
-let currentConfig = null;
-let currentValues = {};
+let editingName = '';      // 编辑模式下的原名（空 = 新增模式）
 let isSaving = false;
 
 /* ============ INIT ============ */
 document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
     SCRIPT_URL = getSavedUrl();
-    renderPageSelect();
     refreshApiUrlLabel();
 
-    document.getElementById('saveBtn').addEventListener('click', saveSettings);
-    document.getElementById('resetBtn').addEventListener('click', resetToDefaults);
     document.getElementById('apiUrlBtn').addEventListener('click', openUrlEditor);
+    document.getElementById('saveBtn').addEventListener('click', saveRecord);
+    document.getElementById('cancelBtn').addEventListener('click', exitEditMode);
+
+    // 回车提交
+    document.getElementById('inputName').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('inputUrl').focus(); }
+    });
+    document.getElementById('inputUrl').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); saveRecord(); }
+    });
 
     if (!SCRIPT_URL) {
-        setTimeout(() => {
-            if (!SCRIPT_URL) openUrlEditor();
-        }, 300);
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    const pageKey = params.get('page');
-
-    if (pageKey && PAGE_SETTINGS[pageKey]) {
-        document.getElementById('pageSelect').value = pageKey;
-        loadPage(pageKey);
-    } else if (pageKey) {
-        showEmptyState('Unknown page "' + pageKey + '".');
-        setStatus('err', 'Invalid page');
+        setTimeout(() => { if (!SCRIPT_URL) openUrlEditor(); }, 300);
+        setListStatus('err', 'No API URL');
     } else {
-        showWelcome();
+        loadRecords();
     }
 });
 
+/* ============ NAVBAR ============ */
 function initNavbar() {
     const backBtn = document.getElementById('backBtn');
     if (backBtn) backBtn.addEventListener('click', (e) => {
@@ -489,7 +493,6 @@ function initNavbar() {
         if (history.length > 1) history.back();
         else window.location.href = 'dashboard.html';
     });
-
     document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
         toggle.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -510,6 +513,7 @@ function initNavbar() {
     });
 }
 
+/* ============ API URL ============ */
 function getSavedUrl() {
     try { return localStorage.getItem(URL_KEY) || ''; } catch (e) { return ''; }
 }
@@ -549,7 +553,8 @@ function openUrlEditor() {
         try { localStorage.removeItem(URL_KEY); } catch (e) {}
         SCRIPT_URL = '';
         refreshApiUrlLabel();
-        setStatus('', 'API URL cleared');
+        setListStatus('', 'API URL cleared');
+        clearRecordsTable('API URL is empty.');
         return;
     }
 
@@ -560,179 +565,92 @@ function openUrlEditor() {
     try { localStorage.setItem(URL_KEY, url); } catch (e) {}
     SCRIPT_URL = url;
     refreshApiUrlLabel();
-    setStatus('', 'API URL saved — reloading…');
+    setListStatus('', 'API URL saved — reloading…');
+    loadRecords();
+}
 
-    if (currentConfig) {
-        loadSettings();
+/* ============ RECORDS ============ */
+async function loadRecords() {
+    if (!SCRIPT_URL) {
+        clearRecordsTable('Please set API URL first.');
+        return;
+    }
+    setListStatus('loading', 'Loading...');
+    const tbody = document.getElementById('recordsBody');
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=getSheetUrlRecords&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'success' && Array.isArray(json.data)) {
+            renderRecords(json.data);
+            setListStatus('ok', `Loaded ${json.data.length} record(s)`);
+        } else {
+            clearRecordsTable(json.message || 'Load failed');
+            setListStatus('err', 'Load failed');
+        }
+    } catch (err) {
+        console.error(err);
+        clearRecordsTable('Network error. Check API URL & console.');
+        setListStatus('err', 'Network error');
     }
 }
 
-function getPrefix(cfg) {
-    if (!cfg) return '';
-    return (cfg.prefix || cfg.file.replace(/\.html?$/i, '')).toUpperCase();
-}
+function renderRecords(records) {
+    const tbody = document.getElementById('recordsBody');
+    if (!records || records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-inbox"></i> No records yet — add one above.</td></tr>';
+        return;
+    }
 
-function renderPageSelect() {
-    const sel = document.getElementById('pageSelect');
-    const keys = Object.keys(PAGE_SETTINGS);
-    sel.innerHTML = '<option value="">— Select page —</option>' +
-        keys.map(k => `<option value="${k}">${escapeHtml(PAGE_SETTINGS[k].title)}</option>`).join('');
-    sel.addEventListener('change', () => {
-        const p = sel.value;
-        if (!p) { showWelcome(); return; }
-        history.replaceState(null, '', '?page=' + encodeURIComponent(p));
-        loadPage(p);
-    });
-}
-
-function loadPage(pageKey) {
-    currentPageKey = pageKey;
-    currentConfig = PAGE_SETTINGS[pageKey];
-
-    const prefix = getPrefix(currentConfig);
-    document.getElementById('pageName').textContent = currentConfig.title;
-    document.title = `${currentConfig.title} Settings · YZ Payroll`;
-    document.getElementById('sheetNameExample').textContent = prefix + '_1';
-    document.getElementById('sheetNameExample2').textContent = prefix + '_2';
-
-    currentValues = {};
-    currentConfig.fields.forEach(f => { currentValues[f.key] = f.defaultValue; });
-    renderFields();
-    setStatus('loading', 'Loading...');
-    document.getElementById('saveBtn').disabled = false;
-    document.getElementById('resetBtn').disabled = false;
-    loadSettings();
-}
-
-/* ============ RENDER ============ */
-function renderFields() {
-    const body = document.getElementById('settingsBody');
-    body.innerHTML = currentConfig.fields.map(f => {
-        const val = currentValues[f.key] !== undefined ? currentValues[f.key] : f.defaultValue;
-        const numAttrs = f.type === 'number'
-            ? `min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 'any'}"`
-            : '';
+    tbody.innerHTML = records.map(r => {
+        const name = escapeHtml(r.name || '');
+        const url = escapeHtml(r.url || '');
+        const remark = escapeHtml(r.remark || '');
+        const updated = r.updatedAt ? formatDate(r.updatedAt) : '';
+        const safeName = encodeURIComponent(r.name || '');
         return `
-            <div class="field-row" data-key="${f.key}">
-                <div class="field-header">
-                    <div>
-                        <div class="field-label">${escapeHtml(f.label)}</div>
-                        <div class="field-desc">${escapeHtml(f.description)}</div>
+            <tr>
+                <td style="font-weight:600;">${name}</td>
+                <td><span class="url-cell"><a href="${url}" target="_blank" rel="noopener">${url}</a></span></td>
+                <td>${remark || '<span style="color:#cbd5e1;">—</span>'}</td>
+                <td style="font-size:0.75rem;color:var(--epf-muted);">${updated}</td>
+                <td>
+                    <div class="action-cell">
+                        <button class="btn-icon" title="Edit" onclick="startEdit('${safeName}')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="btn-icon danger" title="Delete" onclick="deleteRecord('${safeName}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
                     </div>
-                    <span class="field-key">${escapeHtml(f.key)}</span>
-                </div>
-                <div class="field-input-wrap">
-                    <input type="${f.type || 'text'}"
-                           id="input_${f.key}"
-                           data-key="${f.key}"
-                           value="${escapeHtml(val)}"
-                           ${numAttrs}
-                           oninput="onFieldChange('${f.key}', this.value)">
-                </div>
-            </div>
+                </td>
+            </tr>
         `;
     }).join('');
 }
 
-function onFieldChange(key, value) {
-    const f = currentConfig.fields.find(x => x.key === key);
-    if (!f) return;
-    if (f.type === 'number') {
-        const n = parseFloat(value);
-        currentValues[key] = isNaN(n) ? value : n;
-    } else {
-        currentValues[key] = value;
-    }
-}
-
-function resetToDefaults() {
-    if (!currentConfig) return;
-    if (!confirm('Reset all fields to their default values? (Not saved yet)')) return;
-    currentConfig.fields.forEach(f => { currentValues[f.key] = f.defaultValue; });
-    renderFields();
-    setStatus('', 'Defaults loaded — not saved');
-}
-
-/* ============ API ============ */
-function buildUrl(action, params) {
-    const parts = ['action=' + encodeURIComponent(action)];
-    for (const k in params) {
-        parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
-    }
-    parts.push('_t=' + Date.now());
-    return SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + parts.join('&');
-}
-
-function setStatus(type, text) {
-    const el = document.getElementById('loadStatus');
-    if (!el) return;
-    el.className = 'badge ' + (type || '');
-    let icon = '';
-    if (type === 'loading') icon = '<i class="fas fa-spinner fa-spin"></i> ';
-    else if (type === 'ok') icon = '<i class="fas fa-check"></i> ';
-    else if (type === 'err') icon = '<i class="fas fa-exclamation-circle"></i> ';
-    el.innerHTML = icon + text;
-}
-
-/* ============ LOAD ============ */
-async function loadSettings() {
-    if (!SCRIPT_URL) {
-        setStatus('err', 'No script URL');
-        alert('Please set Deploy URL first (click the API badge at the top).');
-        return;
-    }
-    if (!currentConfig) return;
-
-    const prefix = getPrefix(currentConfig);
-    try {
-        const url = buildUrl('getPageSettings', { page: prefix });
-        const res = await fetch(url);
-        const json = await res.json();
-
-        if (json.status === 'success' && Array.isArray(json.data)) {
-            if (json.data.length === 0) {
-                setStatus('', 'No saved settings — using defaults');
-            } else {
-                let loaded = 0;
-                json.data.forEach(item => {
-                    if (!item || !item.key) return;
-                    const f = currentConfig.fields.find(x => x.key === item.key);
-                    if (!f) return;
-                    if (f.type === 'number') {
-                        const n = parseFloat(item.value);
-                        if (!isNaN(n)) { currentValues[item.key] = n; loaded++; }
-                    } else {
-                        currentValues[item.key] = item.value;
-                        loaded++;
-                    }
-                });
-                setStatus('ok', `Loaded ${loaded} setting(s)`);
-            }
-            renderFields();
-        } else {
-            setStatus('err', 'Load failed');
-            console.error('Load response:', json);
-        }
-    } catch (err) {
-        console.error('Load error:', err);
-        setStatus('err', 'Network error');
-    }
+function clearRecordsTable(msg) {
+    document.getElementById('recordsBody').innerHTML =
+        `<tr><td colspan="5" class="empty-cell"><i class="fas fa-exclamation-circle"></i> ${escapeHtml(msg)}</td></tr>`;
 }
 
 /* ============ SAVE ============ */
-async function saveSettings() {
-    if (isSaving || !currentConfig) return;
+async function saveRecord() {
+    if (isSaving) return;
     if (!SCRIPT_URL) {
-        alert('Please set Deploy URL first (click the API badge at the top).');
+        alert('Please set the API URL first (click the badge at the top).');
         return;
     }
 
-    for (const f of currentConfig.fields) {
-        const v = currentValues[f.key];
-        if (f.type === 'number' && (v === '' || v === null || v === undefined || isNaN(parseFloat(v)))) {
-            alert(`Please enter a valid value for "${f.label}".`);
-            return;
-        }
+    const name = document.getElementById('inputName').value.trim();
+    const url = document.getElementById('inputUrl').value.trim();
+    const remark = document.getElementById('inputRemark').value.trim();
+
+    if (!name) { alert('Please enter a Name.'); document.getElementById('inputName').focus(); return; }
+    if (!url)  { alert('Please enter a URL.');  document.getElementById('inputUrl').focus();  return; }
+    if (!/^https?:\/\//i.test(url)) {
+        if (!confirm('URL does not start with http:// or https://\nSave anyway?')) return;
     }
 
     const btn = document.getElementById('saveBtn');
@@ -740,33 +658,30 @@ async function saveSettings() {
     isSaving = true;
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
-    setStatus('loading', 'Saving...');
-
-    const payload = currentConfig.fields.map(f => ({
-        key: f.key,
-        value: currentValues[f.key],
-        label: f.label,
-        description: f.description
-    }));
+    setFormStatus('loading', 'Saving...');
 
     try {
-        const prefix = getPrefix(currentConfig);
-        const url = buildUrl('savePageSettings', {
-            page: prefix,
-            settings: JSON.stringify(payload)
+        const payload = { action: 'saveSheetUrlRecord', name, url, remark };
+        if (editingName && editingName !== name) payload.originalName = editingName;
+
+        const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(payload).toString()
         });
-        const res = await fetch(url);
         const json = await res.json();
 
         if (json.status === 'success') {
-            setStatus('ok', 'Saved!');
+            setFormStatus('ok', json.mode === 'updated' ? 'Updated!' : 'Saved!');
+            resetForm();
+            loadRecords();
         } else {
-            setStatus('err', 'Save failed');
+            setFormStatus('err', 'Save failed');
             alert('Save failed: ' + (json.message || 'Unknown'));
         }
     } catch (err) {
-        console.error('Save error:', err);
-        setStatus('err', 'Network error');
+        console.error(err);
+        setFormStatus('err', 'Network error');
         alert('Network error while saving.');
     } finally {
         isSaving = false;
@@ -775,34 +690,106 @@ async function saveSettings() {
     }
 }
 
-/* ============ UTILS ============ */
+/* ============ EDIT MODE ============ */
+let cachedRecords = [];
+
+// 拦截渲染以缓存数据
+const _origRenderRecords = renderRecords;
+renderRecords = function(records) {
+    cachedRecords = records || [];
+    _origRenderRecords(records);
+};
+
+function startEdit(encodedName) {
+    const name = decodeURIComponent(encodedName);
+    const rec = cachedRecords.find(r => (r.name || '') === name);
+    if (!rec) return;
+
+    editingName = name;
+    document.getElementById('inputName').value = rec.name || '';
+    document.getElementById('inputUrl').value  = rec.url  || '';
+    document.getElementById('inputRemark').value = rec.remark || '';
+    document.getElementById('formTitle').textContent = 'Edit URL Record';
+    document.getElementById('cancelBtn').style.display = 'inline-flex';
+    setFormStatus('', 'Editing: ' + name);
+
+    document.getElementById('inputName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('inputName').focus();
+}
+
+function exitEditMode() {
+    editingName = '';
+    resetForm();
+    setFormStatus('', 'Ready');
+}
+
+function resetForm() {
+    editingName = '';
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputUrl').value = '';
+    document.getElementById('inputRemark').value = '';
+    document.getElementById('formTitle').textContent = 'Add New URL Record';
+    document.getElementById('cancelBtn').style.display = 'none';
+}
+
+/* ============ DELETE ============ */
+async function deleteRecord(encodedName) {
+    const name = decodeURIComponent(encodedName);
+    if (!confirm(`Delete record "${name}"?\nThis cannot be undone.`)) return;
+
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=deleteSheetUrlRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'success') {
+            if (editingName === name) exitEditMode();
+            loadRecords();
+        } else {
+            alert('Delete failed: ' + (json.message || 'Unknown'));
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Network error while deleting.');
+    }
+}
+
+/* ============ UI HELPERS ============ */
+function setFormStatus(type, text) {
+    const el = document.getElementById('formStatus');
+    if (!el) return;
+    el.className = 'badge ' + (type || '');
+    let icon = '';
+    if (type === 'loading') icon = '<i class="fas fa-spinner fa-spin"></i> ';
+    else if (type === 'ok') icon = '<i class="fas fa-check"></i> ';
+    else if (type === 'err') icon = '<i class="fas fa-exclamation-circle"></i> ';
+    el.innerHTML = icon + escapeHtml(text);
+}
+
+function setListStatus(type, text) {
+    const el = document.getElementById('listStatus');
+    if (!el) return;
+    el.className = 'badge ' + (type || '');
+    let icon = '';
+    if (type === 'loading') icon = '<i class="fas fa-spinner fa-spin"></i> ';
+    else if (type === 'ok') icon = '<i class="fas fa-check"></i> ';
+    else if (type === 'err') icon = '<i class="fas fa-exclamation-circle"></i> ';
+    el.innerHTML = icon + escapeHtml(text);
+}
+
+function formatDate(iso) {
+    if (!iso) return '';
+    try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch (e) { return String(iso); }
+}
+
 function escapeHtml(s) {
     if (s === null || s === undefined) return '';
     return String(s).replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
-}
-
-function showEmptyState(msg) {
-    currentConfig = null;
-    document.getElementById('pageName').textContent = '—';
-    document.getElementById('settingsBody').innerHTML =
-        `<div class="empty-row"><i class="fas fa-exclamation-triangle"></i> ${escapeHtml(msg)}</div>`;
-    document.getElementById('saveBtn').disabled = true;
-    document.getElementById('resetBtn').disabled = true;
-    setStatus('err', 'Invalid configuration');
-}
-
-function showWelcome() {
-    currentConfig = null;
-    document.getElementById('pageName').textContent = '—';
-    document.getElementById('settingsBody').innerHTML =
-        `<div class="empty-row"><i class="fas fa-mouse-pointer"></i>
-            Select a page from the dropdown above to manage its calculation settings.
-        </div>`;
-    document.getElementById('saveBtn').disabled = true;
-    document.getElementById('resetBtn').disabled = true;
-    setStatus('', 'No page selected');
 }
 </script>
 </body>
