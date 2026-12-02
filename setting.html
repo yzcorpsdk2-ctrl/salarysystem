@@ -25,7 +25,7 @@ body {
     display: flex; flex-direction: column;
 }
 
-/* ===== Navbar（与 dashboard 完全一致） ===== */
+/* ===== Navbar ===== */
 .navbar {
     position: sticky; top: 0; z-index: 200;
     display: flex; align-items: stretch; flex-wrap: wrap;
@@ -142,7 +142,6 @@ body {
 }
 .api-url-btn:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
 .api-url-btn.ok  { background: #dcfce7; border-color: #86efac; color: #166534; }
-.api-url-btn.err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
 .api-url-btn i { font-size: 0.7rem; }
 .api-url-btn span { overflow: hidden; text-overflow: ellipsis; }
 
@@ -173,7 +172,6 @@ body {
 
 .settings-body { padding: 1.25rem; }
 
-/* Form */
 .form-row { margin-bottom: 1rem; }
 .form-row:last-of-type { margin-bottom: 0; }
 .form-label {
@@ -215,7 +213,6 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 }
 .btn-secondary:hover:not(:disabled) { border-color: var(--epf-blue); color: var(--epf-blue); }
 
-/* Records table */
 .records-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .records-table thead th {
     background: #f8fafc; padding: 0.7rem 1rem; text-align: left;
@@ -287,7 +284,7 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 </head>
 <body>
 
-<!-- ============ NAVBAR（完全一致；SETTING 高亮） ============ -->
+<!-- ============ NAVBAR ============ -->
 <nav class="navbar">
 <div class="nav-brand"><span class="logo">Y</span><span class="brand-text">YZ Payroll</span></div>
 <div class="nav-links" id="navLinks">
@@ -366,7 +363,7 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
             </div>
         </div>
         <div class="page-header-right">
-            <button type="button" id="apiUrlBtn" class="api-url-btn" title="Click to change Deploy URL">
+            <button type="button" id="apiUrlBtn" class="api-url-btn ok" title="Fixed API URL — click to copy">
                 <i class="fas fa-plug"></i>
                 <span id="apiUrlLabel">API: —</span>
             </button>
@@ -442,7 +439,7 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
         <div class="info-card-body">
             <div class="info-card-title">Storage Location</div>
             <div class="info-card-text">
-                All records are saved in the <code>SETTING</code> sheet of your Google Sheets.
+                Records are saved in the <code>SETTING</code> sheet (independent from <code>PUBLICDAYS</code> holiday management).
                 Columns: <code>Name</code> · <code>URL</code> · <code>Remark</code> · <code>UpdatedAt</code>.
                 Name is used as the unique key (same name will overwrite existing record).
             </div>
@@ -451,25 +448,23 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 </div>
 
 <script>
-/* ============ CONFIG ============ */
-const URL_KEY = 'payrollScriptUrl';
+/* ============ CONFIG（固定 URL，无需 localStorage） ============ */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec';
 
 /* ============ STATE ============ */
-let SCRIPT_URL = '';
 let editingName = '';      // 编辑模式下的原名（空 = 新增模式）
 let isSaving = false;
+let cachedRecords = [];
 
 /* ============ INIT ============ */
 document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
-    SCRIPT_URL = getSavedUrl();
     refreshApiUrlLabel();
 
-    document.getElementById('apiUrlBtn').addEventListener('click', openUrlEditor);
+    document.getElementById('apiUrlBtn').addEventListener('click', showFixedUrl);
     document.getElementById('saveBtn').addEventListener('click', saveRecord);
     document.getElementById('cancelBtn').addEventListener('click', exitEditMode);
 
-    // 回车提交
     document.getElementById('inputName').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); document.getElementById('inputUrl').focus(); }
     });
@@ -477,12 +472,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Enter') { e.preventDefault(); saveRecord(); }
     });
 
-    if (!SCRIPT_URL) {
-        setTimeout(() => { if (!SCRIPT_URL) openUrlEditor(); }, 300);
-        setListStatus('err', 'No API URL');
-    } else {
-        loadRecords();
-    }
+    // 直接加载（URL 已固定）
+    loadRecords();
 });
 
 /* ============ NAVBAR ============ */
@@ -513,74 +504,31 @@ function initNavbar() {
     });
 }
 
-/* ============ API URL ============ */
-function getSavedUrl() {
-    try { return localStorage.getItem(URL_KEY) || ''; } catch (e) { return ''; }
-}
-
+/* ============ API BADGE（只读展示） ============ */
 function refreshApiUrlLabel() {
     const btn   = document.getElementById('apiUrlBtn');
     const label = document.getElementById('apiUrlLabel');
     if (!btn || !label) return;
-
-    if (SCRIPT_URL) {
-        const short = SCRIPT_URL.length > 42
-            ? SCRIPT_URL.slice(0, 20) + '…' + SCRIPT_URL.slice(-18)
-            : SCRIPT_URL;
-        label.textContent = 'API: ' + short;
-        btn.classList.remove('err');
-        btn.classList.add('ok');
-        btn.title = SCRIPT_URL + '\n\n(Click to change)';
-    } else {
-        label.textContent = 'API: not set (click to set)';
-        btn.classList.remove('ok');
-        btn.classList.add('err');
-        btn.title = 'Click to enter your Apps Script Deploy URL';
-    }
+    const short = SCRIPT_URL.length > 42
+        ? SCRIPT_URL.slice(0, 20) + '…' + SCRIPT_URL.slice(-18)
+        : SCRIPT_URL;
+    label.textContent = 'API: ' + short;
+    btn.title = SCRIPT_URL + '\n\n(Fixed URL — click to copy)';
 }
 
-function openUrlEditor() {
-    const current = SCRIPT_URL || '';
-    const input = prompt(
-        'Paste your Google Apps Script Web App URL (ends with /exec)\n\n' +
-        'Example:\nhttps://script.google.com/macros/s/AKfycb.../exec',
-        current
-    );
-    if (input === null) return;
-
-    const url = input.trim();
-    if (!url) {
-        try { localStorage.removeItem(URL_KEY); } catch (e) {}
-        SCRIPT_URL = '';
-        refreshApiUrlLabel();
-        setListStatus('', 'API URL cleared');
-        clearRecordsTable('API URL is empty.');
-        return;
-    }
-
-    if (!/^https:\/\/script\.google\.com\//.test(url)) {
-        if (!confirm('This does not look like a Google Apps Script URL.\nSave anyway?')) return;
-    }
-
-    try { localStorage.setItem(URL_KEY, url); } catch (e) {}
-    SCRIPT_URL = url;
-    refreshApiUrlLabel();
-    setListStatus('', 'API URL saved — reloading…');
-    loadRecords();
+function showFixedUrl() {
+    try { navigator.clipboard && navigator.clipboard.writeText(SCRIPT_URL); } catch (e) {}
+    alert('API URL (fixed in setting.html):\n\n' + SCRIPT_URL + '\n\n(Copied to clipboard if allowed)');
 }
 
-/* ============ RECORDS ============ */
+/* ============ LOAD RECORDS ============ */
 async function loadRecords() {
-    if (!SCRIPT_URL) {
-        clearRecordsTable('Please set API URL first.');
-        return;
-    }
     setListStatus('loading', 'Loading...');
     const tbody = document.getElementById('recordsBody');
     tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
 
     try {
-        const res = await fetch(`${SCRIPT_URL}?action=getSheetUrlRecords&_t=${Date.now()}`);
+        const res = await fetch(`${SCRIPT_URL}?action=getUrlRecords&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success' && Array.isArray(json.data)) {
             renderRecords(json.data);
@@ -591,13 +539,15 @@ async function loadRecords() {
         }
     } catch (err) {
         console.error(err);
-        clearRecordsTable('Network error. Check API URL & console.');
+        clearRecordsTable('Network error. Check console.');
         setListStatus('err', 'Network error');
     }
 }
 
 function renderRecords(records) {
+    cachedRecords = records || [];
     const tbody = document.getElementById('recordsBody');
+
     if (!records || records.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-inbox"></i> No records yet — add one above.</td></tr>';
         return;
@@ -638,10 +588,6 @@ function clearRecordsTable(msg) {
 /* ============ SAVE ============ */
 async function saveRecord() {
     if (isSaving) return;
-    if (!SCRIPT_URL) {
-        alert('Please set the API URL first (click the badge at the top).');
-        return;
-    }
 
     const name = document.getElementById('inputName').value.trim();
     const url = document.getElementById('inputUrl').value.trim();
@@ -661,7 +607,7 @@ async function saveRecord() {
     setFormStatus('loading', 'Saving...');
 
     try {
-        const payload = { action: 'saveSheetUrlRecord', name, url, remark };
+        const payload = { action: 'saveUrlRecord', name, url, remark };
         if (editingName && editingName !== name) payload.originalName = editingName;
 
         const res = await fetch(SCRIPT_URL, {
@@ -690,16 +636,7 @@ async function saveRecord() {
     }
 }
 
-/* ============ EDIT MODE ============ */
-let cachedRecords = [];
-
-// 拦截渲染以缓存数据
-const _origRenderRecords = renderRecords;
-renderRecords = function(records) {
-    cachedRecords = records || [];
-    _origRenderRecords(records);
-};
-
+/* ============ EDIT ============ */
 function startEdit(encodedName) {
     const name = decodeURIComponent(encodedName);
     const rec = cachedRecords.find(r => (r.name || '') === name);
@@ -738,7 +675,7 @@ async function deleteRecord(encodedName) {
     if (!confirm(`Delete record "${name}"?\nThis cannot be undone.`)) return;
 
     try {
-        const res = await fetch(`${SCRIPT_URL}?action=deleteSheetUrlRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
+        const res = await fetch(`${SCRIPT_URL}?action=deleteUrlRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success') {
             if (editingName === name) exitEditMode();
