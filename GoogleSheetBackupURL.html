@@ -524,15 +524,18 @@ const MONTHS = [
     { abbr: 'DEC', name: 'December' }
 ];
 
-/* 年份范围（可自行修改） */
+/* 年份范围 */
 const YEAR_MIN = 2020;
 const YEAR_MAX = 2040;
 
-/* Name 格式： MON YYYY（严格 3 字母大写 + 空格 + 4 位数字） */
+/* Name 格式： MON YYYY */
 const NAME_PATTERN = /^([A-Z]{3})\s+(\d{4})$/;
 
+/* URL 最大长度（GET 保存的安全上限） */
+const MAX_SAVE_URL_LENGTH = 7500;
+
 /* ============ STATE ============ */
-let editingName = '';      // 编辑模式下的原名（空 = 新增模式）
+let editingName = '';
 let isSaving = false;
 let cachedRecords = [];
 
@@ -623,7 +626,7 @@ function updateNamePreview() {
     el.textContent = name || '—';
 }
 
-/* ============ API BADGE（只读展示） ============ */
+/* ============ API BADGE ============ */
 function refreshApiUrlLabel() {
     const btn   = document.getElementById('apiUrlBtn');
     const label = document.getElementById('apiUrlLabel');
@@ -647,8 +650,19 @@ async function loadRecords() {
     tbody.innerHTML = '<tr><td colspan="5" class="empty-cell"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
 
     try {
-        const res = await fetch(`${SCRIPT_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`);
-        const json = await res.json();
+        const url = `${SCRIPT_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+
+        let json;
+        try {
+            json = JSON.parse(text);
+        } catch (e) {
+            clearRecordsTable('Unexpected response: ' + text.slice(0, 200));
+            setListStatus('err', 'Invalid response');
+            return;
+        }
+
         if (json.status === 'success' && Array.isArray(json.data)) {
             renderRecords(json.data);
             setListStatus('ok', `Loaded ${json.data.length} record(s)`);
@@ -658,7 +672,7 @@ async function loadRecords() {
         }
     } catch (err) {
         console.error(err);
-        clearRecordsTable('Network error. Check console.');
+        clearRecordsTable('Network error: ' + err.message);
         setListStatus('err', 'Network error');
     }
 }
@@ -672,7 +686,6 @@ function renderRecords(records) {
         return;
     }
 
-    // 按 Name (MON YYYY) 倒序：先年份再月份
     const sorted = records.slice().sort((a, b) => {
         const ma = String(a.name || '').match(NAME_PATTERN);
         const mb = String(b.name || '').match(NAME_PATTERN);
@@ -727,7 +740,7 @@ function clearRecordsTable(msg) {
         `<tr><td colspan="5" class="empty-cell"><i class="fas fa-exclamation-circle"></i> ${escapeHtml(msg)}</td></tr>`;
 }
 
-/* ============ SAVE ============ */
+/* ============ SAVE（改用 GET，最稳） ============ */
 async function saveRecord() {
     if (isSaving) return;
 
@@ -760,15 +773,28 @@ async function saveRecord() {
     setFormStatus('loading', 'Saving...');
 
     try {
-        const payload = { action: 'savePayrollUrlRecord', name, url, remark };
-        if (editingName && editingName !== name) payload.originalName = editingName;
+        const qs = new URLSearchParams();
+        qs.set('action', 'savePayrollUrlRecord');
+        qs.set('name', name);
+        qs.set('url', url);
+        qs.set('remark', remark);
+        if (editingName && editingName !== name) qs.set('originalName', editingName);
+        qs.set('_t', String(Date.now()));
 
-        const res = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams(payload).toString()
-        });
-        const json = await res.json();
+        const fullUrl = SCRIPT_URL + '?' + qs.toString();
+        if (fullUrl.length > MAX_SAVE_URL_LENGTH) {
+            throw new Error('数据太长（' + fullUrl.length + ' 字符），请缩短 Remark 后再保存。');
+        }
+
+        const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+
+        let json;
+        try {
+            json = JSON.parse(text);
+        } catch (e) {
+            throw new Error('服务器返回非 JSON：' + text.slice(0, 300));
+        }
 
         if (json.status === 'success') {
             setFormStatus('ok', json.mode === 'updated' ? 'Updated!' : 'Saved!');
@@ -776,12 +802,12 @@ async function saveRecord() {
             loadRecords();
         } else {
             setFormStatus('err', 'Save failed');
-            alert('Save failed: ' + (json.message || 'Unknown'));
+            alert('Save failed: ' + (json.message || 'Unknown error'));
         }
     } catch (err) {
         console.error(err);
-        setFormStatus('err', 'Network error');
-        alert('Network error while saving.');
+        setFormStatus('err', 'Save error');
+        alert('Save error: ' + err.message);
     } finally {
         isSaving = false;
         btn.disabled = false;
@@ -797,13 +823,11 @@ function startEdit(encodedName) {
 
     editingName = name;
 
-    // 解析 MON YYYY 回填下拉
     const m = name.match(NAME_PATTERN);
     if (m) {
         document.getElementById('inputMonth').value = m[1];
         document.getElementById('inputYear').value  = m[2];
     } else {
-        // 非标准格式：让用户重选
         document.getElementById('inputMonth').value = '';
         document.getElementById('inputYear').value  = '';
         alert('Record name "' + name + '" is not in MON YYYY format.\nPlease select Month and Year manually.');
@@ -827,13 +851,11 @@ function exitEditMode() {
 
 function resetForm() {
     editingName = '';
-    // 重置到当前年月
     const now = new Date();
     const mSel = document.getElementById('inputMonth');
     const ySel = document.getElementById('inputYear');
     mSel.value = MONTHS[now.getMonth()].abbr;
-    const curY = String(now.getFullYear());
-    ySel.value = curY;
+    ySel.value = String(now.getFullYear());
     updateNamePreview();
 
     document.getElementById('inputUrl').value = '';
@@ -848,8 +870,18 @@ async function deleteRecord(encodedName) {
     if (!confirm(`Delete record "${name}"?\nThis cannot be undone.`)) return;
 
     try {
-        const res = await fetch(`${SCRIPT_URL}?action=deletePayrollUrlRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
-        const json = await res.json();
+        const url = `${SCRIPT_URL}?action=deletePayrollUrlRecord&name=${encodeURIComponent(name)}&_t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+
+        let json;
+        try {
+            json = JSON.parse(text);
+        } catch (e) {
+            alert('Delete failed: 服务器返回非 JSON：' + text.slice(0, 200));
+            return;
+        }
+
         if (json.status === 'success') {
             if (editingName === name) exitEditMode();
             loadRecords();
@@ -858,7 +890,7 @@ async function deleteRecord(encodedName) {
         }
     } catch (err) {
         console.error(err);
-        alert('Network error while deleting.');
+        alert('Network error while deleting: ' + err.message);
     }
 }
 
