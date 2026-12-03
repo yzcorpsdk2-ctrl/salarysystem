@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
+/* [保持原有的 CSS 不变] */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
 --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
@@ -639,12 +640,12 @@ body { overflow: auto; }
 <div class="brand"><div class="logo">P</div> Payroll Dashboard</div>
 <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
 
-<!-- ★ 新：Payroll 下拉选择器（来自 PAYROLLURL） ★ -->
+<!-- ★ Payroll 下拉选择器 ★ -->
 <div class="payroll-selector">
   <label for="payrollSelect"><i class="fas fa-database"></i> Payroll:</label>
   <div class="select-wrap">
     <select id="payrollSelect" title="从 PAYROLLURL 选择数据源">
-      <option value="">请先设置主 URL</option>
+      <option value="">加载中...</option>
     </select>
     <i class="fas fa-caret-down"></i>
   </div>
@@ -655,9 +656,7 @@ body { overflow: auto; }
 
 <span style="flex:1;"></span>
 
-<button class="btn" id="masterUrlBtn" type="button" title="设置主后台 URL（用于读取 PAYROLLURL 列表）">
-  <i class="fas fa-cog"></i> 主 URL
-</button>
+<!-- ★ 已删除 masterUrlBtn ★ -->
 
 <span class="sync-badge" id="syncBadge">
   <span class="dot"></span><span id="syncBadgeText">Sedia</span>
@@ -797,7 +796,9 @@ body { overflow: auto; }
 /* ============================================================
    常量与配置
    ============================================================ */
-const MASTER_URL_KEY    = 'payrollMasterUrl';        // 主后台 URL（读 PAYROLLURL 列表）
+// ★ 固定主 URL：用于读取 PAYROLLURL 列表
+const FIXED_MASTER_URL = "https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec";
+
 const ACTIVE_NAME_KEY   = 'payrollActiveName';       // 当前选中的 Payroll Name
 const STORAGE_KEY       = 'payrollEmployees';
 const SELECTED_CODE_KEY = 'payrollSelectedCode';
@@ -869,7 +870,6 @@ const CARUMAN_METRICS = {
 /* ============================================================
    状态
    ============================================================ */
-let MASTER_URL = '';              // 主后台 URL（读取 PAYROLLURL 列表）
 let SCRIPT_URL = '';              // 当前选中 Payroll 的 URL（数据源）
 let payrollList = [];             // [{name, url, remark, updatedAt}]
 let activePayrollName = '';       // 当前选中的 Payroll Name
@@ -939,65 +939,16 @@ function setSyncBadge(state, text) {
 }
 
 /* ============================================================
-   Master URL 管理（主后台）
-   ============================================================ */
-function loadMasterUrl() {
-    try { MASTER_URL = (localStorage.getItem(MASTER_URL_KEY) || '').trim(); }
-    catch (e) { MASTER_URL = ''; }
-}
-
-function promptMasterUrl() {
-    const current = MASTER_URL || '';
-    const input = window.prompt(
-        '请输入主后台 APP SCRIPT URL\n（用于读取 Google Sheet 中 PAYROLLURL 表的 Name / URL 列表）:\n\n' +
-        '示例: https://script.google.com/macros/s/xxxxx/exec',
-        current
-    );
-    if (input === null) return;  // 取消
-    const url = String(input).trim();
-
-    if (!url) {
-        if (confirm('确定清空主 URL？')) {
-            try { localStorage.removeItem(MASTER_URL_KEY); } catch (e) {}
-            try { localStorage.removeItem(ACTIVE_NAME_KEY); } catch (e) {}
-            MASTER_URL = '';
-            SCRIPT_URL = '';
-            activePayrollName = '';
-            payrollList = [];
-            const sel = document.getElementById('payrollSelect');
-            if (sel) sel.innerHTML = '<option value="">请先设置主 URL</option>';
-            setSyncBadge('err', '主 URL 已清空');
-            showEmptyState('请点击右上角 ⚙️ 设置主后台 URL');
-        }
-        return;
-    }
-
-    try {
-        localStorage.setItem(MASTER_URL_KEY, url);
-        MASTER_URL = url;
-        setSyncBadge('ok', '主 URL 已保存');
-        loadPayrollList();
-    } catch (e) {
-        alert('保存失败: ' + e.message);
-    }
-}
-
-/* ============================================================
-   Payroll 列表管理（来自 PAYROLLURL）
+   Payroll 列表管理（来自固定的 FIXED_MASTER_URL）
    ============================================================ */
 async function loadPayrollList() {
     const sel = document.getElementById('payrollSelect');
-    if (!MASTER_URL) {
-        if (sel) sel.innerHTML = '<option value="">请先设置主 URL</option>';
-        setSyncBadge('err', '未设置主 URL');
-        showEmptyState('请点击右上角 ⚙️ 设置主后台 URL');
-        return;
-    }
     if (sel) sel.innerHTML = '<option value="">载入中...</option>';
     setSyncBadge('busy', '读取 Payroll 列表...');
 
     try {
-        const res = await fetch(`${MASTER_URL}?action=getPayrollUrlList&_t=${Date.now()}`);
+        // 调用固定 URL 的 getPayrollUrlRecords 接口
+        const res = await fetch(`${FIXED_MASTER_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message || '读取失败');
@@ -1034,7 +985,7 @@ async function loadPayrollList() {
         console.error('Load payroll list error:', err);
         if (sel) sel.innerHTML = '<option value="">读取失败</option>';
         setSyncBadge('err', '读取列表失败');
-        showEmptyState('读取 Payroll 列表失败，请检查主 URL 或网络');
+        showEmptyState('读取 Payroll 列表失败，请检查网络或主 URL 配置');
     }
 }
 
@@ -2008,9 +1959,7 @@ function toggleNoticeDetail() {
    空状态
    ============================================================ */
 function showEmptyState(msg) {
-    const message = msg || (MASTER_URL
-        ? '请从上方下拉框选择一个 Payroll'
-        : '请点击右上角 ⚙️ 设置主后台 URL');
+    const message = msg || '请从上方下拉框选择一个 Payroll';
     const tbody = document.getElementById('dataTableBody');
     if (tbody) {
         tbody.innerHTML =
@@ -2146,10 +2095,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 主 URL 按钮
-    const masterBtn = document.getElementById('masterUrlBtn');
-    if (masterBtn) masterBtn.addEventListener('click', promptMasterUrl);
-
     // 刷新 Payroll 列表按钮
     const refreshBtn = document.getElementById('refreshListBtn');
     if (refreshBtn) refreshBtn.addEventListener('click', loadPayrollList);
@@ -2167,24 +2112,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 跨标签页同步主 URL 变更
-    window.addEventListener('storage', (e) => {
-        if (e.key === MASTER_URL_KEY && e.newValue) {
-            MASTER_URL = e.newValue;
-            loadPayrollList();
-        }
-    });
-
-    // 启动
-    loadMasterUrl();
-    if (MASTER_URL) {
-        loadPayrollList();
-    } else {
-        const sel = document.getElementById('payrollSelect');
-        if (sel) sel.innerHTML = '<option value="">请先设置主 URL</option>';
-        setSyncBadge('err', '未设置主 URL');
-        showEmptyState('请点击右上角 ⚙️ 设置主后台 URL');
-    }
+    // 启动：直接加载 Payroll 列表
+    loadPayrollList();
 });
 </script>
 </body>
