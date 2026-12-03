@@ -192,6 +192,37 @@ transform: translateY(-50%); font-size: 0.65rem;
 color: var(--epf-muted); pointer-events: none;
 }
 
+/* ★ 新增：URL 显示框样式 ★ */
+.url-display-wrap {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+}
+.url-display-wrap input {
+    background: #f8fafc;
+    border: 1px solid var(--epf-border);
+    border-radius: 5px;
+    padding: 0.42rem 0.8rem;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.75rem;
+    color: var(--epf-muted);
+    width: 320px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: not-allowed;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.url-display-wrap input:hover {
+    border-color: #b8cfe8;
+    color: var(--epf-text);
+}
+.url-display-wrap input:not([value=""]) {
+    color: var(--epf-blue);
+    background: #fff;
+}
+
 /* ============================================================
    MAIN LAYOUT
    ============================================================ */
@@ -654,9 +685,12 @@ body { overflow: auto; }
   </button>
 </div>
 
-<span style="flex:1;"></span>
+<!-- ★ 新增：显示当前核心 URL 的小框格 ★ -->
+<div class="url-display-wrap" title="当前数据源 URL">
+    <input type="text" id="currentUrlDisplay" readonly placeholder="未选择数据源" value="">
+</div>
 
-<!-- ★ 已删除 masterUrlBtn ★ -->
+<span style="flex:1;"></span>
 
 <span class="sync-badge" id="syncBadge">
   <span class="dot"></span><span id="syncBadgeText">Sedia</span>
@@ -993,6 +1027,11 @@ function onPayrollSelectChange() {
     const sel = document.getElementById('payrollSelect');
     if (!sel) return;
     const name = sel.value;
+    
+    // ★ 新增：清空 URL 显示框 ★
+    const urlInput = document.getElementById('currentUrlDisplay');
+    if (urlInput) urlInput.value = '';
+
     if (!name) {
         SCRIPT_URL = '';
         activePayrollName = '';
@@ -1011,6 +1050,15 @@ function selectPayroll(name) {
 
     activePayrollName = name;
     SCRIPT_URL = item.url;
+    
+    // ★ 新增：更新 URL 显示框 ★
+    const urlInput = document.getElementById('currentUrlDisplay');
+    if (urlInput) {
+        urlInput.value = item.url; 
+        // 如果想让用户能复制，可以加个 tooltip 或者点击全选效果
+        urlInput.title = "当前数据源: " + item.url;
+    }
+
     try { localStorage.setItem(ACTIVE_NAME_KEY, name); } catch (e) {}
 
     const sel = document.getElementById('payrollSelect');
