@@ -31,7 +31,7 @@ overflow: hidden;
 }
 
 /* ============================================================
-   NAVBAR (保持不变)
+   NAVBAR
    ============================================================ */
 .navbar {
 position: sticky; top: 0; z-index: 200;
@@ -162,21 +162,34 @@ white-space: nowrap;
 .sync-badge.ok .dot { background: #22c55e; }
 .sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
 .sync-badge.err .dot { background: #ef4444; }
-.url-box {
-display: flex; align-items: center; gap: 0.4rem; flex: 1; max-width: 420px;
-background: #f4f8fd; border: 1px solid var(--epf-border); border-radius: 6px; padding: 2px;
+
+/* ============ Payroll 选择器 ============ */
+.payroll-selector {
+display: inline-flex; align-items: center; gap: 0.5rem;
+padding: 2px;
 }
-.url-box input {
-flex: 1; border: none; background: transparent; padding: 0.4rem 0.6rem;
-font-size: 0.78rem; font-family: inherit; color: var(--epf-text); outline: none;
+.payroll-selector > label {
+font-size: 0.72rem; font-weight: 700; color: var(--epf-muted);
+text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+display: inline-flex; align-items: center; gap: 0.35rem;
 }
-.url-box input::placeholder { color: #a7b7c9; }
-.url-box button {
-padding: 0.3rem 0.8rem; border-radius: 4px; border: none;
-background: var(--epf-blue); color: #fff; font-size: 0.72rem; font-weight: 600;
-cursor: pointer; transition: 0.15s; white-space: nowrap;
+.select-wrap { position: relative; display: inline-flex; }
+.select-wrap select {
+appearance: none; -webkit-appearance: none; -moz-appearance: none;
+padding: 0.42rem 2rem 0.42rem 0.8rem;
+border: 1px solid var(--epf-border); border-radius: 5px;
+background: #fff; font-family: inherit; font-size: 0.8rem;
+color: var(--epf-text); font-weight: 600;
+min-width: 200px; max-width: 320px; cursor: pointer;
+transition: border-color 0.15s, box-shadow 0.15s;
 }
-.url-box button:hover { background: #15406f; }
+.select-wrap select:hover { border-color: #b8cfe8; }
+.select-wrap select:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
+.select-wrap i {
+position: absolute; right: 0.7rem; top: 50%;
+transform: translateY(-50%); font-size: 0.65rem;
+color: var(--epf-muted); pointer-events: none;
+}
 
 /* ============================================================
    MAIN LAYOUT
@@ -541,7 +554,8 @@ body { overflow: auto; }
 .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
 .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
 .topbar { padding: 0.6rem 1rem; }
-.url-box { max-width: 100%; flex: 1 1 100%; }
+.payroll-selector { flex: 1 1 100%; }
+.select-wrap select { min-width: 100%; max-width: 100%; }
 .stats-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
 .stat-card .stat-value { font-size: 1.05rem; }
 .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
@@ -582,13 +596,12 @@ body { overflow: auto; }
 <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
 <a class="nav-item" href="leave.html">TIMECARD REPORT</a>
 
-<!-- MODIFIED: OVERTIME Dropdown -->
 <div class="nav-dropdown" id="overtimeDropdown">
-    <button class="nav-item" data-dropdown-toggle="overtime">OVERTIME <i class="fas fa-caret-down"></i></button>
-    <div class="dropdown-menu">
-        <a href="overtime.html">⏱️ TIME / DAILY OT</a>
-        <a href="publicOT.html">📅 PUBLIC OT</a>
-    </div>
+<button class="nav-item" data-dropdown-toggle="overtime">OVERTIME <i class="fas fa-caret-down"></i></button>
+<div class="dropdown-menu">
+<a href="overtime.html">⏱️ TIME / DAILY OT</a>
+<a href="publicOT.html">📅 PUBLIC OT</a>
+</div>
 </div>
 
 <div class="nav-dropdown" id="carumanDropdown">
@@ -609,7 +622,7 @@ body { overflow: auto; }
 <a href="index.html">📝 Menu</a>
 <div class="divider"></div>
 <a href="public.html">📰 Public Days Setting</a>
-   <a href="hrdcorp.html">📓 HRD Corp</a>
+<a href="hrdcorp.html">📓 HRD Corp</a>
 <a href="salarysumview.html">📊 Salary View</a>
 <a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
 </div>
@@ -625,23 +638,40 @@ body { overflow: auto; }
 <div class="topbar">
 <div class="brand"><div class="logo">P</div> Payroll Dashboard</div>
 <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
-<span class="spacer" style="flex:1;"></span>
-<div class="url-box">
-<input type="text" id="deployUrlInput" placeholder="Paste Deploy URL di sini..." onkeydown="if(event.key==='Enter') applyUrl()">
-<button onclick="applyUrl()">🔗 Apply</button>
+
+<!-- ★ 新：Payroll 下拉选择器（来自 PAYROLLURL） ★ -->
+<div class="payroll-selector">
+  <label for="payrollSelect"><i class="fas fa-database"></i> Payroll:</label>
+  <div class="select-wrap">
+    <select id="payrollSelect" title="从 PAYROLLURL 选择数据源">
+      <option value="">请先设置主 URL</option>
+    </select>
+    <i class="fas fa-caret-down"></i>
+  </div>
+  <button class="btn" id="refreshListBtn" type="button" title="刷新 Payroll 列表">
+    <i class="fas fa-sync-alt"></i>
+  </button>
 </div>
+
+<span style="flex:1;"></span>
+
+<button class="btn" id="masterUrlBtn" type="button" title="设置主后台 URL（用于读取 PAYROLLURL 列表）">
+  <i class="fas fa-cog"></i> 主 URL
+</button>
+
 <span class="sync-badge" id="syncBadge">
-<span class="dot"></span><span id="syncBadgeText">Sedia</span>
+  <span class="dot"></span><span id="syncBadgeText">Sedia</span>
 </span>
+
 <button class="btn btn-success" onclick="loadData()">
-<i class="fas fa-sync-alt"></i> Muat Semula
+  <i class="fas fa-sync-alt"></i> Muat Semula
 </button>
 </div>
 
 <!-- ================= MAIN ================= -->
 <div class="main-layout">
 
-    <!-- ===== ★ 筛选行（已移至关键指标上方）★ ===== -->
+    <!-- ===== 筛选行 ===== -->
     <div class="filter-row">
         <div class="search-box">
             <i class="fas fa-search"></i>
@@ -697,7 +727,6 @@ body { overflow: auto; }
         <div class="stats-section-title"><i class="fas fa-chart-bar"></i> 数据可视化</div>
         <div class="charts-grid">
 
-            <!-- 图1：开销分布 -->
             <div class="chart-card">
                 <div class="chart-card-head">
                     <span class="chart-title"><i class="fas fa-coins"></i> 开销分布对比</span>
@@ -709,7 +738,6 @@ body { overflow: auto; }
                 <div class="chart-body"><canvas id="chartExpense"></canvas></div>
             </div>
 
-            <!-- 图2：各 KUMPULAN 薪资对比 -->
             <div class="chart-card">
                 <div class="chart-card-head">
                     <span class="chart-title"><i class="fas fa-building"></i> 各 KUMPULAN 薪资对比</span>
@@ -718,7 +746,6 @@ body { overflow: auto; }
                 <div class="chart-body"><canvas id="chartSalary"></canvas></div>
             </div>
 
-            <!-- 图3：各 KUMPULAN 缴纳对比 -->
             <div class="chart-card">
                 <div class="chart-card-head">
                     <span class="chart-title"><i class="fas fa-shield-alt"></i> 各 KUMPULAN 缴纳对比</span>
@@ -732,7 +759,6 @@ body { overflow: auto; }
                 <div class="chart-body"><canvas id="chartCaruman"></canvas></div>
             </div>
 
-            <!-- 图4：各 KUMPULAN 假期对比 -->
             <div class="chart-card">
                 <div class="chart-card-head">
                     <span class="chart-title"><i class="fas fa-calendar-check"></i> 各 KUMPULAN 假期对比</span>
@@ -743,7 +769,6 @@ body { overflow: auto; }
 
         </div>
 
-        <!-- 详细统计（可折叠） -->
         <details class="stats-details">
             <summary><i class="fas fa-table-list"></i> 详细统计</summary>
             <div class="stats-section-title"><i class="fas fa-shield-alt"></i> 缴纳与保障</div>
@@ -772,11 +797,12 @@ body { overflow: auto; }
 /* ============================================================
    常量与配置
    ============================================================ */
-const URL_KEY          = 'payrollScriptUrl';
-const STORAGE_KEY      = 'payrollEmployees';
+const MASTER_URL_KEY    = 'payrollMasterUrl';        // 主后台 URL（读 PAYROLLURL 列表）
+const ACTIVE_NAME_KEY   = 'payrollActiveName';       // 当前选中的 Payroll Name
+const STORAGE_KEY       = 'payrollEmployees';
 const SELECTED_CODE_KEY = 'payrollSelectedCode';
 const SELECTED_EMP_KEY  = 'payrollSelectedEmployee';
-const DETAIL_URL       = 'detail.html';
+const DETAIL_URL        = 'detail.html';
 
 const HEADERS = [
     'Situation','GroupName','Code','Name','BasicSalary','TimeOTHour','TimeOTAmount',
@@ -823,7 +849,6 @@ const COUNT_FIELDS = new Set([
 
 const BASIC_FIELDS_KEEP = new Set(['Situation','GroupName','Code','Name','BasicSalary']);
 
-/* 付款类型多选配置 */
 const PAYMENT_TYPES = [
     { field: 'BasicSalary',   label: '基本薪资', color: '#1a4f8a' },
     { field: 'TimeOTAmount',  label: 'OT金额',   color: '#2f7fe0' },
@@ -834,7 +859,6 @@ const PAYMENT_TYPES = [
 ];
 let selectedPayments = new Set(PAYMENT_TYPES.map(p => p.field));
 
-/* 缴纳指标配置（图表切换用） */
 const CARUMAN_METRICS = {
     epf:     { label: 'EPF',       color: '#7c3aed', emp: c => c.epfEmp,   er: c => c.epfEr },
     socso:   { label: 'SOCSO',     color: '#ea580c', emp: c => c.socsoEmp, er: c => c.socsoEr },
@@ -845,13 +869,17 @@ const CARUMAN_METRICS = {
 /* ============================================================
    状态
    ============================================================ */
-let SCRIPT_URL = '';
-let mergedRows = [];      // 去重合并后全部行
-let filteredRows = [];    // 应用于表格的行（KUMPULAN + 搜索）
-let statsRows = [];       // 应用于统计的行（仅 KUMPULAN 筛选）
+let MASTER_URL = '';              // 主后台 URL（读取 PAYROLLURL 列表）
+let SCRIPT_URL = '';              // 当前选中 Payroll 的 URL（数据源）
+let payrollList = [];             // [{name, url, remark, updatedAt}]
+let activePayrollName = '';       // 当前选中的 Payroll Name
+
+let mergedRows = [];
+let filteredRows = [];
+let statsRows = [];
 let headerInitialized = false;
 
-let selectedGroups = new Set();   // 空 = 全部
+let selectedGroups = new Set();
 let searchTerm = '';
 let searchDebounceTimer = null;
 let lastFilterSig = null;
@@ -911,30 +939,138 @@ function setSyncBadge(state, text) {
 }
 
 /* ============================================================
-   URL 管理
+   Master URL 管理（主后台）
    ============================================================ */
-function loadSavedUrl() {
-    try {
-        const saved = localStorage.getItem(URL_KEY);
-        if (saved) { SCRIPT_URL = saved; document.getElementById('deployUrlInput').value = saved; }
-        else { SCRIPT_URL = ''; document.getElementById('deployUrlInput').value = ''; }
-    } catch (e) { SCRIPT_URL = ''; }
+function loadMasterUrl() {
+    try { MASTER_URL = (localStorage.getItem(MASTER_URL_KEY) || '').trim(); }
+    catch (e) { MASTER_URL = ''; }
 }
-function applyUrl() {
-    const input = document.getElementById('deployUrlInput');
-    const url = input.value.trim();
-    if (!url) { alert('Sila masukkan URL terlebih dahulu.'); return; }
+
+function promptMasterUrl() {
+    const current = MASTER_URL || '';
+    const input = window.prompt(
+        '请输入主后台 APP SCRIPT URL\n（用于读取 Google Sheet 中 PAYROLLURL 表的 Name / URL 列表）:\n\n' +
+        '示例: https://script.google.com/macros/s/xxxxx/exec',
+        current
+    );
+    if (input === null) return;  // 取消
+    const url = String(input).trim();
+
+    if (!url) {
+        if (confirm('确定清空主 URL？')) {
+            try { localStorage.removeItem(MASTER_URL_KEY); } catch (e) {}
+            try { localStorage.removeItem(ACTIVE_NAME_KEY); } catch (e) {}
+            MASTER_URL = '';
+            SCRIPT_URL = '';
+            activePayrollName = '';
+            payrollList = [];
+            const sel = document.getElementById('payrollSelect');
+            if (sel) sel.innerHTML = '<option value="">请先设置主 URL</option>';
+            setSyncBadge('err', '主 URL 已清空');
+            showEmptyState('请点击右上角 ⚙️ 设置主后台 URL');
+        }
+        return;
+    }
+
     try {
-        localStorage.setItem(URL_KEY, url);
-        SCRIPT_URL = url;
-        setSyncBadge('ok', 'URL disimpan');
-        loadData();
-        loadNoticeBoard();
-    } catch (e) { alert('Gagal menyimpan URL.'); }
+        localStorage.setItem(MASTER_URL_KEY, url);
+        MASTER_URL = url;
+        setSyncBadge('ok', '主 URL 已保存');
+        loadPayrollList();
+    } catch (e) {
+        alert('保存失败: ' + e.message);
+    }
 }
 
 /* ============================================================
-   数据加载
+   Payroll 列表管理（来自 PAYROLLURL）
+   ============================================================ */
+async function loadPayrollList() {
+    const sel = document.getElementById('payrollSelect');
+    if (!MASTER_URL) {
+        if (sel) sel.innerHTML = '<option value="">请先设置主 URL</option>';
+        setSyncBadge('err', '未设置主 URL');
+        showEmptyState('请点击右上角 ⚙️ 设置主后台 URL');
+        return;
+    }
+    if (sel) sel.innerHTML = '<option value="">载入中...</option>';
+    setSyncBadge('busy', '读取 Payroll 列表...');
+
+    try {
+        const res = await fetch(`${MASTER_URL}?action=getPayrollUrlList&_t=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || '读取失败');
+
+        payrollList = Array.isArray(json.data) ? json.data : [];
+
+        // 渲染下拉框
+        let html = '';
+        if (payrollList.length === 0) {
+            html = '<option value="">（PAYROLLURL 为空）</option>';
+        } else {
+            html = '<option value="">-- 请选择 Payroll --</option>';
+            payrollList.forEach(p => {
+                html += `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`;
+            });
+        }
+        if (sel) sel.innerHTML = html;
+
+        // 恢复上次选择
+        let savedName = '';
+        try { savedName = (localStorage.getItem(ACTIVE_NAME_KEY) || '').trim(); } catch (e) {}
+        const exists = savedName && payrollList.some(p => p.name === savedName);
+
+        if (exists) {
+            selectPayroll(savedName);
+        } else if (payrollList.length === 0) {
+            setSyncBadge('err', 'PAYROLLURL 列表为空');
+            showEmptyState('请在 Google Sheet 的 PAYROLLURL 表中添加 Name / URL');
+        } else {
+            setSyncBadge('ok', `已加载 ${payrollList.length} 个 Payroll 选项`);
+            showEmptyState('请从上方下拉框选择一个 Payroll');
+        }
+    } catch (err) {
+        console.error('Load payroll list error:', err);
+        if (sel) sel.innerHTML = '<option value="">读取失败</option>';
+        setSyncBadge('err', '读取列表失败');
+        showEmptyState('读取 Payroll 列表失败，请检查主 URL 或网络');
+    }
+}
+
+function onPayrollSelectChange() {
+    const sel = document.getElementById('payrollSelect');
+    if (!sel) return;
+    const name = sel.value;
+    if (!name) {
+        SCRIPT_URL = '';
+        activePayrollName = '';
+        try { localStorage.removeItem(ACTIVE_NAME_KEY); } catch (e) {}
+        setSyncBadge('', 'Sedia');
+        showEmptyState('请从上方下拉框选择一个 Payroll');
+        return;
+    }
+    selectPayroll(name);
+}
+
+function selectPayroll(name) {
+    const item = payrollList.find(p => p.name === name);
+    if (!item) { setSyncBadge('err', '找不到该 Payroll'); return; }
+    if (!item.url) { alert('该 Payroll 未配置 URL，请联系管理员。'); return; }
+
+    activePayrollName = name;
+    SCRIPT_URL = item.url;
+    try { localStorage.setItem(ACTIVE_NAME_KEY, name); } catch (e) {}
+
+    const sel = document.getElementById('payrollSelect');
+    if (sel) sel.value = name;
+
+    setSyncBadge('ok', `已选择: ${name}`);
+    loadData();
+}
+
+/* ============================================================
+   数据加载（使用 SCRIPT_URL，来自选中 Payroll）
    ============================================================ */
 async function fetchJson(actions) {
     const list = Array.isArray(actions) ? actions : [actions];
@@ -958,7 +1094,7 @@ function extractArray(json) {
 }
 
 async function loadData() {
-    if (!SCRIPT_URL) { showEmptyState(); return; }
+    if (!SCRIPT_URL) { showEmptyState('请从上方下拉框选择一个 Payroll'); return; }
 
     setSyncBadge('busy', '加载数据中...');
     document.getElementById('dataTableBody').innerHTML =
@@ -1027,7 +1163,7 @@ async function loadData() {
         setSyncBadge('err', '加载失败');
         document.getElementById('dataTableBody').innerHTML =
             `<tr><td colspan="${HEADERS.length}" style="text-align:center;padding:2rem;color:#ef4444;">
-                加载失败，请检查网络或 URL 配置<br><br>
+                加载失败，请检查网络或 Payroll URL 配置<br><br>
                 <button class="btn" onclick="loadData()">🔄 重试</button>
             </td></tr>`;
     }
@@ -1127,7 +1263,6 @@ function populateGroupFilter() {
     });
     const groups = [...counts.keys()].sort();
 
-    // 清理已不存在的小组选择
     selectedGroups = new Set([...selectedGroups].filter(g => counts.has(g)));
 
     listEl.innerHTML = groups.length
@@ -1196,12 +1331,10 @@ function applyFilter() {
     const q = searchTerm;
     const useGroups = selectedGroups.size > 0;
 
-    // 统计行：仅 KUMPULAN 筛选
     statsRows = useGroups
         ? mergedRows.filter(r => selectedGroups.has(groupKey(r)))
         : [...mergedRows];
 
-    // 表格行：KUMPULAN + 搜索
     filteredRows = q
         ? statsRows.filter(r => rowMatchesSearch(r, q))
         : [...statsRows];
@@ -1209,7 +1342,6 @@ function applyFilter() {
     renderTable();
     updateStats();
 
-    // 只有 KUMPULAN 变化时才重绘统计/图表，避免搜索时闪烁
     const sig = [...selectedGroups].sort().join('|');
     if (sig !== lastFilterSig) {
         lastFilterSig = sig;
@@ -1273,7 +1405,6 @@ function computeStats(rows) {
     return s;
 }
 
-/* 按 KUMPULAN 聚合 */
 function aggregateByCompany(rows) {
     const map = new Map();
     rows.forEach(r => {
@@ -1308,7 +1439,6 @@ function aggregateByCompany(rows) {
     return [...map.values()].sort((a, b) => b.net - a.net);
 }
 
-/* 按银行聚合 */
 function aggregateByBank(rows) {
     const map = new Map();
     rows.forEach(r => {
@@ -1411,15 +1541,13 @@ function baseScales(yCallback) {
     return {
         x: {
             grid: { display: false },
-            ticks: { 
-                font: { size: 9 }, 
-                maxRotation: 0, 
+            ticks: {
+                font: { size: 9 },
+                maxRotation: 0,
                 autoSkip: false,
-                // 【核心修改】启用截断并设置最大宽度
-                callback: function(value, index) {
+                callback: function(value) {
                     const label = this.getLabelForValue(value);
-                    const maxWidth = 80; // 每个标签最大像素宽度
-                    return truncateLabel(label, maxWidth);
+                    return truncateLabel(label, 80);
                 }
             }
         },
@@ -1431,14 +1559,13 @@ function baseScales(yCallback) {
     };
 }
 
-// 【新增】智能截断函数
 function truncateLabel(label, maxWidth) {
     if (!label) return '';
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = '9px "Segoe UI", Roboto, sans-serif';
-    
+
     if (ctx.measureText(label).width <= maxWidth) return label;
-    
+
     let truncated = label;
     while (ctx.measureText(truncated + '...').width > maxWidth && truncated.length > 0) {
         truncated = truncated.slice(0, -1);
@@ -1446,7 +1573,6 @@ function truncateLabel(label, maxWidth) {
     return truncated + '...';
 }
 
-/* 图1：开销分布（付款类型 / 银行） */
 function renderExpenseChart(rows) {
     const cv = document.getElementById('chartExpense');
     if (!cv || !chartsReady()) return;
@@ -1490,7 +1616,6 @@ function renderExpenseChart(rows) {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        // 【核心修改】在Tooltip中显示完整名称
                         title: function(context) {
                             const index = context[0].dataIndex;
                             return labels[index] || '';
@@ -1507,11 +1632,10 @@ function renderExpenseChart(rows) {
                 },
                 y: {
                     grid: { display: false },
-                    ticks: { 
-                        font: { size: 9.5 }, 
+                    ticks: {
+                        font: { size: 9.5 },
                         autoSkip: false,
-                        // Y轴标签也应用截断
-                        callback: function(value, index) {
+                        callback: function(value) {
                             const label = this.getLabelForValue(value);
                             return truncateLabel(label, 100);
                         }
@@ -1522,7 +1646,6 @@ function renderExpenseChart(rows) {
     });
 }
 
-/* 图2：各 KUMPULAN 薪资对比 */
 function renderSalaryChart(rows) {
     const cv = document.getElementById('chartSalary');
     if (!cv || !chartsReady()) return;
@@ -1569,13 +1692,12 @@ function renderSalaryChart(rows) {
                     labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 9 } }
                 },
                 tooltip: {
-                    callbacks: { 
-                        // 【核心修改】显示完整名称
+                    callbacks: {
                         title: function(context) {
                             const index = context[0].dataIndex;
                             return labels[index] || '';
                         },
-                        label: c => `${c.dataset.label}: ${fmtRM(c.raw)}` 
+                        label: c => `${c.dataset.label}: ${fmtRM(c.raw)}`
                     }
                 }
             },
@@ -1584,7 +1706,6 @@ function renderSalaryChart(rows) {
     });
 }
 
-/* 图3：各 KUMPULAN 缴纳对比 */
 function renderCarumanChart(rows) {
     const cv = document.getElementById('chartCaruman');
     if (!cv || !chartsReady()) return;
@@ -1614,7 +1735,6 @@ function renderCarumanChart(rows) {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        // 【核心修改】显示完整名称
                         title: function(context) {
                             const index = context[0].dataIndex;
                             return labels[index] || '';
@@ -1635,7 +1755,6 @@ function renderCarumanChart(rows) {
     });
 }
 
-/* 图4：各 KUMPULAN 假期对比 */
 function renderLeaveChart(rows) {
     const cv = document.getElementById('chartLeave');
     if (!cv || !chartsReady()) return;
@@ -1676,7 +1795,6 @@ function renderLeaveChart(rows) {
                 },
                 tooltip: {
                     callbacks: {
-                        // 【核心修改】显示完整名称
                         title: function(context) {
                             const index = context[0].dataIndex;
                             return labels[index] || '';
@@ -1690,18 +1808,17 @@ function renderLeaveChart(rows) {
                 }
             },
             scales: {
-                x: { 
-                    grid: { display: false }, 
-                    ticks: { 
-                        font: { size: 9 }, 
-                        maxRotation: 0, 
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        font: { size: 9 },
+                        maxRotation: 0,
                         autoSkip: false,
-                        // X轴标签截断
-                        callback: function(value, index) {
+                        callback: function(value) {
                             const label = this.getLabelForValue(value);
                             return truncateLabel(label, 80);
                         }
-                    } 
+                    }
                 },
                 y: { beginAtZero: true, grid: { color: '#eef4fb' }, ticks: { font: { size: 9 } } }
             }
@@ -1835,6 +1952,8 @@ function openDetail(code) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows));
         localStorage.setItem(SELECTED_CODE_KEY, emp.Code || '');
         localStorage.setItem(SELECTED_EMP_KEY, JSON.stringify(emp));
+        // 同时把当前 SCRIPT_URL 也传给详情页
+        localStorage.setItem('payrollScriptUrl', SCRIPT_URL);
     } catch (err) { console.error('localStorage save failed:', err); }
     window.open(DETAIL_URL, '_blank');
 }
@@ -1888,17 +2007,20 @@ function toggleNoticeDetail() {
 /* ============================================================
    空状态
    ============================================================ */
-function showEmptyState() {
+function showEmptyState(msg) {
+    const message = msg || (MASTER_URL
+        ? '请从上方下拉框选择一个 Payroll'
+        : '请点击右上角 ⚙️ 设置主后台 URL');
     const tbody = document.getElementById('dataTableBody');
     if (tbody) {
         tbody.innerHTML =
             `<tr><td colspan="${HEADERS.length}" style="text-align:center;padding:2rem;color:#94a3b8;">
-                请先在顶部输入 Deploy URL 并点击 Apply。
+                ${escapeHtml(message)}
             </td></tr>`;
     }
     const kpi = document.getElementById('kpiGrid');
     if (kpi) {
-        kpi.innerHTML = kpiCard('尚未连接', '—', '请输入 Deploy URL', 'c-blue', 'fa-plug');
+        kpi.innerHTML = kpiCard('尚未选择 Payroll', '—', '请从上方下拉框选择', 'c-blue', 'fa-plug');
     }
     const c1 = document.getElementById('statsGridCaruman');
     const c2 = document.getElementById('statsGridOthers');
@@ -1906,7 +2028,6 @@ function showEmptyState() {
     if (c2) c2.innerHTML = '';
 
     Object.keys(charts).forEach(k => destroyChart(k));
-    setSyncBadge('err', 'URL belum ditetapkan');
     updateStats();
 }
 
@@ -1947,7 +2068,6 @@ function initNavbar() {
    筛选交互初始化
    ============================================================ */
 function initFilters() {
-    // 搜索（防抖 + 多字段）
     const si = document.getElementById('searchInput');
     if (si) {
         si.addEventListener('input', e => {
@@ -1960,7 +2080,6 @@ function initFilters() {
         });
     }
 
-    // KUMPULAN 多选面板
     const groupBtn = document.getElementById('groupBtn');
     const groupPanel = document.getElementById('groupPanel');
     if (groupBtn && groupPanel) {
@@ -1983,7 +2102,6 @@ function initFilters() {
     const gs = document.getElementById('groupSearch');
     if (gs) gs.addEventListener('input', e => filterGroupList(e.target.value));
 
-    // 开销分布切换（付款类型 / 银行）
     const expenseSeg = document.getElementById('expenseSeg');
     if (expenseSeg) {
         expenseSeg.addEventListener('click', e => {
@@ -1995,7 +2113,6 @@ function initFilters() {
         });
     }
 
-    // 缴纳指标切换
     const carumanSeg = document.getElementById('carumanSeg');
     if (carumanSeg) {
         carumanSeg.addEventListener('click', e => {
@@ -2029,6 +2146,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // 主 URL 按钮
+    const masterBtn = document.getElementById('masterUrlBtn');
+    if (masterBtn) masterBtn.addEventListener('click', promptMasterUrl);
+
+    // 刷新 Payroll 列表按钮
+    const refreshBtn = document.getElementById('refreshListBtn');
+    if (refreshBtn) refreshBtn.addEventListener('click', loadPayrollList);
+
+    // Payroll 选择
+    const payrollSel = document.getElementById('payrollSelect');
+    if (payrollSel) payrollSel.addEventListener('change', onPayrollSelectChange);
+
     // Ctrl/Cmd + K 聚焦搜索
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -2038,21 +2167,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 跨标签页同步 URL
+    // 跨标签页同步主 URL 变更
     window.addEventListener('storage', (e) => {
-        if (e.key === URL_KEY && e.newValue) {
-            SCRIPT_URL = e.newValue;
-            const inp = document.getElementById('deployUrlInput');
-            if (inp) inp.value = e.newValue;
-            loadData();
+        if (e.key === MASTER_URL_KEY && e.newValue) {
+            MASTER_URL = e.newValue;
+            loadPayrollList();
         }
     });
 
-    loadSavedUrl();
-    if (SCRIPT_URL) {
-        loadData();
+    // 启动
+    loadMasterUrl();
+    if (MASTER_URL) {
+        loadPayrollList();
     } else {
-        showEmptyState();
+        const sel = document.getElementById('payrollSelect');
+        if (sel) sel.innerHTML = '<option value="">请先设置主 URL</option>';
+        setSyncBadge('err', '未设置主 URL');
+        showEmptyState('请点击右上角 ⚙️ 设置主后台 URL');
     }
 });
 </script>
