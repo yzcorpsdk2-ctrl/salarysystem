@@ -6,7 +6,7 @@
 <title>Take Leave · 请假申请系统</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ==================== 复用 Dashboard 样式 ==================== */
+/* ==================== CORE STYLES ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
     --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
@@ -17,7 +17,7 @@
 }
 body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); color: var(--epf-text); min-height: 100vh; }
 
-/* Navbar Styles (Identical to Dashboard) */
+/* Navbar (Identical to Dashboard) */
 .navbar { position: sticky; top: 0; z-index: 200; display: flex; align-items: stretch; background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%); padding: 0 1rem; height: 52px; box-shadow: 0 2px 12px rgba(0,0,0,0.25); border-bottom: 1px solid rgba(77,159,255,0.18); }
 .navbar .nav-brand { display: flex; align-items: center; gap: 0.55rem; color: #fff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding-right: 1.1rem; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
 .navbar .nav-brand .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4d9fff, #1a4f8a); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem; font-weight: 800; }
@@ -38,19 +38,10 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .nav-chat .pulse { width: 7px; height: 7px; border-radius: 50%; background: #6ef0a8; box-shadow: 0 0 0 0 rgba(110,240,168,0.75); animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(110,240,168,0.7); } 70% { box-shadow: 0 0 0 7px rgba(110,240,168,0); } 100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); } }
 
-/* ==================== Take Leave Specific Styles ==================== */
+/* Take Leave Specifics */
 .main-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
-
-/* Login Overlay */
-#loginOverlay {
-    position: fixed; inset: 0; z-index: 9999;
-    background: rgba(11, 27, 48, 0.95); backdrop-filter: blur(5px);
-    display: flex; align-items: center; justify-content: center;
-}
-.login-box {
-    background: #fff; padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 400px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center;
-}
+#loginOverlay { position: fixed; inset: 0; z-index: 9999; background: rgba(11, 27, 48, 0.95); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; }
+.login-box { background: #fff; padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center; }
 .login-box h2 { color: var(--epf-blue); margin-bottom: 1.5rem; font-size: 1.4rem; }
 .form-group { margin-bottom: 1.2rem; text-align: left; }
 .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--epf-muted); margin-bottom: 0.4rem; text-transform: uppercase; }
@@ -60,38 +51,20 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .btn-primary:hover { background: #123a66; }
 .login-error { color: #dc2626; font-size: 0.85rem; margin-top: 1rem; display: none; }
 
-/* Top Action Bar */
-.top-action-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #fff; padding: 1rem 1.5rem; border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 1.5rem;
-    border: 1px solid var(--epf-border);
-}
+.top-action-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 1rem 1.5rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 1.5rem; border: 1px solid var(--epf-border); }
 .user-info { display: flex; align-items: center; gap: 0.8rem; font-weight: 600; color: var(--epf-text); }
 .user-badge { background: var(--epf-blue-soft); color: var(--epf-blue); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
-.btn-new-leave {
-    background: linear-gradient(135deg, #2f7fe0, #1a4f8a); color: #fff;
-    border: none; padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 700;
-    cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
-    box-shadow: 0 4px 12px rgba(26,79,138,0.2); transition: 0.2s;
-}
+.btn-new-leave { background: linear-gradient(135deg, #2f7fe0, #1a4f8a); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(26,79,138,0.2); transition: 0.2s; }
 .btn-new-leave:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(26,79,138,0.3); }
 
-/* Application Form Panel */
-#appPanel {
-    display: none; background: #fff; border-radius: 10px; padding: 2rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 2rem;
-    border: 1px solid var(--epf-border); animation: slideDown 0.3s ease;
-}
+#appPanel { display: none; background: #fff; border-radius: 10px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 2rem; border: 1px solid var(--epf-border); animation: slideDown 0.3s ease; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--epf-border); padding-bottom: 1rem; }
 .app-header h3 { color: var(--epf-blue); display: flex; align-items: center; gap: 0.5rem; }
 .close-btn { background: none; border: none; font-size: 1.2rem; color: var(--epf-muted); cursor: pointer; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.2rem; }
 .form-full { grid-column: 1 / -1; }
-select.form-input { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 1em; }
 
-/* Records Table */
 .records-section { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid var(--epf-border); }
 .section-head { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--epf-border); display: flex; justify-content: space-between; align-items: center; }
 .section-head h3 { font-size: 1.1rem; color: var(--epf-text); }
@@ -102,7 +75,6 @@ select.form-input { appearance: none; background-image: url("data:image/svg+xml;
 .data-table tr:last-child td { border-bottom: none; }
 .data-table tr:hover td { background: #f4f8fd; }
 
-/* Status Badges & Actions */
 .status-select { padding: 0.3rem 0.6rem; border-radius: 4px; border: 1px solid var(--epf-border); font-size: 0.8rem; font-weight: 600; cursor: pointer; outline: none; }
 .status-pending { background: #fefcbf; color: #975a16; border-color: #fde68a; }
 .status-approved { background: #c6f6d5; color: #22543d; border-color: #9ae6b4; }
@@ -112,19 +84,17 @@ select.form-input { appearance: none; background-image: url("data:image/svg+xml;
 .history-btn { background: none; border: 1px solid var(--epf-border); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; color: var(--epf-muted); cursor: pointer; transition: 0.2s; }
 .history-btn:hover { background: var(--epf-blue-soft); color: var(--epf-blue); border-color: var(--epf-blue); }
 
-/* Modal for History */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
 .modal-overlay.show { display: flex; }
-.modal-box { background: #fff; width: 90%; max-width: 500px; border-radius: 10px; padding: 1.5rem; max-height: 80vh; overflow-y: auto; }
+.modal-box { background: #fff; width: 90%; max-width: 600px; border-radius: 10px; padding: 1.5rem; max-height: 80vh; overflow-y: auto; }
 .modal-head { display: flex; justify-content: space-between; margin-bottom: 1rem; }
 .timeline { border-left: 2px solid var(--epf-border); padding-left: 1rem; margin-left: 0.5rem; }
-.timeline-item { position: relative; margin-bottom: 1.2rem; }
-.timeline-item::before { content: ''; position: absolute; left: -1.35rem; top: 0.3rem; width: 10px; height: 10px; border-radius: 50%; background: var(--epf-blue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--epf-border); }
+.timeline-item { position: relative; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px dashed #eee; }
+.timeline-item:last-child { border-bottom: none; }
 .t-time { font-size: 0.75rem; color: var(--epf-muted); margin-bottom: 0.2rem; }
-.t-content { font-size: 0.85rem; color: var(--epf-text); }
+.t-content { font-size: 0.85rem; color: var(--epf-text); white-space: pre-wrap; }
 .t-by { font-weight: 700; color: var(--epf-blue); }
 
-/* Loading Spinner */
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 10px; }
@@ -138,140 +108,62 @@ select.form-input { appearance: none; background-image: url("data:image/svg+xml;
 </head>
 <body>
 
-<!-- ================= NAVBAR (Identical to Dashboard) ================= -->
+<!-- NAVBAR -->
 <nav class="navbar">
     <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
-    <div class="nav-links" id="navLinks">
+    <div class="nav-links">
         <button class="nav-back" onclick="window.history.back()" title="Kembali">⏎</button>
-        
-        <div class="nav-dropdown">
-            <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">FILES <i class="fas fa-caret-down"></i></button>
-            <div class="dropdown-menu">
-                <a href="dashboard.html">📊 DASHBOARD</a>
-                <a href="staffinfo.html">👥 EMPLOYEES</a>
-                <a href="leave.html">📅 TIMECARD REPORT</a>
-                <a href="overtime.html">⏱️ OVERTIME SHEET</a>
-                <div class="divider"></div>
-                <a href="epf.html">🏦 EPF</a>
-                <a href="socso.html">🛡️ SOCSO</a>
-                <a href="eis.html">📋 EIS</a>
-                <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
-                <div class="divider"></div>
-                <a href="setting.html">⚙️ SETTING</a>
-                <a href="public.html">📰 Public Days Setting</a>
-                <a href="hrdcorp.html">📓 HRD Corp</a>
-                <a href="salarysumview.html">📊 Salary View</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
-            </div>
-        </div>
-
+        <div class="nav-dropdown"><button class="nav-item" onclick="this.parentElement.classList.toggle('open')">FILES <i class="fas fa-caret-down"></i></button><div class="dropdown-menu"><a href="dashboard.html">📊 DASHBOARD</a><a href="staffinfo.html">👥 EMPLOYEES</a><a href="leave.html">📅 TIMECARD REPORT</a><a href="overtime.html">⏱️ OVERTIME SHEET</a><div class="divider"></div><a href="epf.html">🏦 EPF</a><a href="socso.html">🛡️ SOCSO</a><a href="eis.html">📋 EIS</a><a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a><div class="divider"></div><a href="setting.html">⚙️ SETTING</a><a href="public.html">📰 Public Days Setting</a><a href="hrdcorp.html">📓 HRD Corp</a><a href="salarysumview.html">📊 Salary View</a><a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a></div></div>
         <a class="nav-item" href="dashboard.html">DASHBOARD</a>
         <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
         <a class="nav-item" href="leave.html">TIMECARD REPORT</a>
-
-        <div class="nav-dropdown">
-            <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OVERTIME <i class="fas fa-caret-down"></i></button>
-            <div class="dropdown-menu">
-                <a href="overtime.html">⏱️ TIME / DAILY OT</a>
-                <a href="publicOT.html">📅 PUBLIC OT</a>
-            </div>
-        </div>
-
-        <div class="nav-dropdown">
-            <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">CARUMAN <i class="fas fa-caret-down"></i></button>
-            <div class="dropdown-menu">
-                <a href="epf.html">🏦 EPF</a>
-                <a href="socso.html">🛡️ SOCSO</a>
-                <a href="eis.html">📋 EIS</a>
-                <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
-            </div>
-        </div>
-
+        <div class="nav-dropdown"><button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OVERTIME <i class="fas fa-caret-down"></i></button><div class="dropdown-menu"><a href="overtime.html">⏱️ TIME / DAILY OT</a><a href="publicOT.html">📅 PUBLIC OT</a></div></div>
+        <div class="nav-dropdown"><button class="nav-item" onclick="this.parentElement.classList.toggle('open')">CARUMAN <i class="fas fa-caret-down"></i></button><div class="dropdown-menu"><a href="epf.html">🏦 EPF</a><a href="socso.html">🛡️ SOCSO</a><a href="eis.html">📋 EIS</a><a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a></div></div>
         <a class="nav-item" href="setting.html">SETTING</a>
-
-        <div class="nav-dropdown">
-            <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OTHERS <i class="fas fa-caret-down"></i></button>
-            <div class="dropdown-menu">
-                <a href="index.html">📝 Menu</a>
-                <div class="divider"></div>
-                <a href="public.html">📰 Public Days Setting</a>
-                <a href="hrdcorp.html">📓 HRD Corp</a>
-                <a href="salarysumview.html">📊 Salary View</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
-            </div>
-        </div>
+        <div class="nav-dropdown"><button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OTHERS <i class="fas fa-caret-down"></i></button><div class="dropdown-menu"><a href="index.html">📝 Menu</a><div class="divider"></div><a href="public.html">📰 Public Days Setting</a><a href="hrdcorp.html">📓 HRD Corp</a><a href="salarysumview.html">📊 Salary View</a><a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a></div></div>
     </div>
-    <button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
-        <span class="pulse"></span> 💬 Request Chat
-    </button>
+    <button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')"><span class="pulse"></span> 💬 Request Chat</button>
 </nav>
 
-<!-- ================= LOGIN OVERLAY ================= -->
+<!-- LOGIN OVERLAY -->
 <div id="loginOverlay">
     <div class="login-box">
         <h2><i class="fas fa-lock"></i> 系统登录</h2>
-        <div class="form-group">
-            <label>Admin ID</label>
-            <input type="text" id="loginId" class="form-input" placeholder="例如: YAT001ManYee" autocomplete="off">
-        </div>
-        <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="loginPwd" class="form-input" placeholder="输入密码">
-        </div>
-        <button class="btn-primary" id="loginBtn" onclick="handleLogin()">
-            <span id="loginBtnText">进入系统</span>
-        </button>
+        <div class="form-group"><label>Admin ID</label><input type="text" id="loginId" class="form-input" placeholder="例如: YAT001ManYee" autocomplete="off"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPwd" class="form-input" placeholder="输入密码"></div>
+        <button class="btn-primary" id="loginBtn" onclick="handleLogin()"><span id="loginBtnText">进入系统</span></button>
         <div class="login-error" id="loginError">ID 或密码错误，请重试</div>
     </div>
 </div>
 
-<!-- ================= MAIN CONTENT ================= -->
+<!-- MAIN CONTENT -->
 <div class="main-container" id="mainContent" style="display:none; position:relative;">
+    <div class="loading-overlay" id="dataLoader"><div class="spinner" style="border-top-color:var(--epf-blue); width:30px; height:30px;"></div></div>
     
-    <!-- Loading Overlay for Data -->
-    <div class="loading-overlay" id="dataLoader">
-        <div class="spinner" style="border-top-color:var(--epf-blue); width:30px; height:30px;"></div>
-    </div>
-
-    <!-- Top Action Bar -->
     <div class="top-action-bar">
-        <div class="user-info">
-            <i class="fas fa-user-shield" style="color:var(--epf-blue); font-size:1.2rem;"></i>
-            <span>当前用户:</span>
-            <span class="user-badge" id="currentUserDisplay">--</span>
-        </div>
-        <button class="btn-new-leave" onclick="toggleAppPanel(true)">
-            <i class="fas fa-plus-circle"></i> 新建请假申请
-        </button>
+        <div class="user-info"><i class="fas fa-user-shield" style="color:var(--epf-blue); font-size:1.2rem;"></i><span>当前用户:</span><span class="user-badge" id="currentUserDisplay">--</span></div>
+        <button class="btn-new-leave" onclick="toggleAppPanel(true)"><i class="fas fa-plus-circle"></i> 新建请假申请</button>
     </div>
 
-    <!-- Application Form Panel -->
+    <!-- APPLICATION FORM -->
     <div id="appPanel">
-        <div class="app-header">
-            <h3><i class="fas fa-file-signature"></i> 填写请假申请</h3>
-            <button class="close-btn" onclick="toggleAppPanel(false)"><i class="fas fa-times"></i></button>
-        </div>
+        <div class="app-header"><h3><i class="fas fa-file-signature"></i> 填写请假申请</h3><button class="close-btn" onclick="toggleAppPanel(false)"><i class="fas fa-times"></i></button></div>
         <div class="form-grid">
             <div class="form-group">
-                <label>选择员工 (Name)</label>
-                <select id="appName" class="form-input" onchange="onNameChange()">
-                    <option value="">-- 请选择 --</option>
-                </select>
+                <label>员工姓名 (Name)</label>
+                <input type="text" id="appName" class="form-input" list="nameList" placeholder="输入或选择姓名..." oninput="onNameInput()">
+                <datalist id="nameList"></datalist>
             </div>
             <div class="form-group">
                 <label>员工编号 (Code)</label>
-                <select id="appCode" class="form-input" onchange="onCodeChange()">
-                    <option value="">-- 请选择 --</option>
-                </select>
+                <input type="text" id="appCode" class="form-input" list="codeList" placeholder="输入或选择编号..." oninput="onCodeInput()">
+                <datalist id="codeList"></datalist>
             </div>
             <div class="form-group">
                 <label>所属小组 (GroupName)</label>
-                <input type="text" id="appGroup" class="form-input" readonly placeholder="自动填充" style="background:#f8fafc;">
+                <input type="text" id="appGroup" class="form-input" readonly placeholder="自动填充" style="background:#f8fafc; color:var(--epf-blue); font-weight:600;">
             </div>
-            <div class="form-group">
-                <label>请假日期</label>
-                <input type="date" id="appDate" class="form-input">
-            </div>
+            <div class="form-group"><label>请假日期</label><input type="date" id="appDate" class="form-input"></div>
             <div class="form-group">
                 <label>请假类型</label>
                 <select id="appType" class="form-input">
@@ -282,64 +174,37 @@ select.form-input { appearance: none; background-image: url("data:image/svg+xml;
                     <option value="Others">其他 (Others)</option>
                 </select>
             </div>
-            <div class="form-group form-full">
-                <label>备注 (Remark)</label>
-                <input type="text" id="appRemark" class="form-input" placeholder="选填：如医生纸编号、事由等">
-            </div>
+            <div class="form-group form-full"><label>备注 (Remark)</label><input type="text" id="appRemark" class="form-input" placeholder="选填：如医生纸编号、事由等"></div>
         </div>
-        <div style="margin-top:1.5rem; text-align:right;">
-            <button class="btn-primary" style="width:auto; padding:0.7rem 2rem;" id="submitBtn" onclick="submitLeave()">
-                确认提交申请
-            </button>
-        </div>
+        <div style="margin-top:1.5rem; text-align:right;"><button class="btn-primary" style="width:auto; padding:0.7rem 2rem;" id="submitBtn" onclick="submitLeave()">确认提交申请</button></div>
     </div>
 
-    <!-- Records Section -->
+    <!-- RECORDS TABLE -->
     <div class="records-section">
-        <div class="section-head">
-            <h3><i class="fas fa-list-alt"></i> 近期请假申请记录</h3>
-            <button class="history-btn" onclick="loadRecords()" style="font-size:0.8rem;"><i class="fas fa-sync-alt"></i> 刷新</button>
-        </div>
+        <div class="section-head"><h3><i class="fas fa-list-alt"></i> 近期请假申请记录</h3><button class="history-btn" onclick="loadRecords()" style="font-size:0.8rem;"><i class="fas fa-sync-alt"></i> 刷新</button></div>
         <div class="table-responsive">
             <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>姓名 / 编号</th>
-                        <th>小组</th>
-                        <th>日期</th>
-                        <th>类型</th>
-                        <th>备注</th>
-                        <th>状态</th>
-                        <th>操作</th>
-                    </tr>
-                </thead>
-                <tbody id="recordsBody">
-                    <tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">加载中...</td></tr>
-                </tbody>
+                <thead><tr><th>姓名 / 编号</th><th>小组</th><th>日期</th><th>类型</th><th>备注</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody id="recordsBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">加载中...</td></tr></tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- ================= HISTORY MODAL ================= -->
+<!-- HISTORY MODAL -->
 <div class="modal-overlay" id="historyModal" onclick="if(event.target===this) this.classList.remove('show')">
     <div class="modal-box">
-        <div class="modal-head">
-            <h3 style="color:var(--epf-blue);"><i class="fas fa-history"></i> 状态变更历史</h3>
-            <button class="close-btn" onclick="document.getElementById('historyModal').classList.remove('show')"><i class="fas fa-times"></i></button>
-        </div>
+        <div class="modal-head"><h3 style="color:var(--epf-blue);"><i class="fas fa-history"></i> 状态变更历史</h3><button class="close-btn" onclick="document.getElementById('historyModal').classList.remove('show')"><i class="fas fa-times"></i></button></div>
         <div class="timeline" id="historyTimeline"></div>
     </div>
 </div>
 
 <script>
 /* ============================================================
-   CONFIGURATION
+   CONFIGURATION & STATE
    ============================================================ */
-// ★ 重要：请替换为你部署后的 Web App URL (执行 doPost/doGet 的那个)
 const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyEtFe1lOavStxhoO34LRaftbX7Dmy3DXQvFV-h3K3LQGNtG6h-74V-5WgADxHxD_1tzw/exec"; 
-
-let currentUser = null; // {id, name}
+let currentUser = null;
 let staffList = [];
 let leaveRecords = [];
 
@@ -347,19 +212,9 @@ let leaveRecords = [];
    INITIALIZATION & LOGIN
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
-    // Check if already logged in (optional session persistence)
     const savedUser = sessionStorage.getItem('tl_user');
-    if (savedUser) {
-        currentUser = JSON.parse(savedUser);
-        showMainContent();
-    }
-    
-    // Close dropdowns when clicking outside
-    document.addEventListener('click', e => {
-        if (!e.target.closest('.nav-dropdown')) {
-            document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
-        }
-    });
+    if (savedUser) { currentUser = JSON.parse(savedUser); showMainContent(); }
+    document.addEventListener('click', e => { if (!e.target.closest('.nav-dropdown')) document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open')); });
 });
 
 async function handleLogin() {
@@ -367,44 +222,26 @@ async function handleLogin() {
     const pwd = document.getElementById('loginPwd').value.trim();
     const btn = document.getElementById('loginBtn');
     const err = document.getElementById('loginError');
-    
     if (!id || !pwd) { err.style.display = 'block'; err.textContent = '请填写完整信息'; return; }
     
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> 验证中...';
-    err.style.display = 'none';
-    
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 验证中...'; err.style.display = 'none';
     try {
         const res = await fetch(`${APP_SCRIPT_URL}?action=login&id=${encodeURIComponent(id)}&pwd=${encodeURIComponent(pwd)}`);
         const json = await res.json();
-        
         if (json.status === 'success') {
             currentUser = { id: json.id, name: json.user };
             sessionStorage.setItem('tl_user', JSON.stringify(currentUser));
             showMainContent();
-        } else {
-            err.style.display = 'block';
-            err.textContent = json.message || '验证失败';
-        }
-    } catch (e) {
-        err.style.display = 'block';
-        err.textContent = '网络连接失败，请检查 URL 配置';
-        console.error(e);
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span id="loginBtnText">进入系统</span>';
-    }
+        } else { err.style.display = 'block'; err.textContent = json.message || '验证失败'; }
+    } catch (e) { err.style.display = 'block'; err.textContent = '网络连接失败'; }
+    finally { btn.disabled = false; btn.innerHTML = '<span id="loginBtnText">进入系统</span>'; }
 }
 
 function showMainContent() {
     document.getElementById('loginOverlay').style.display = 'none';
     document.getElementById('mainContent').style.display = 'block';
     document.getElementById('currentUserDisplay').textContent = currentUser.name;
-    
-    // Load initial data
-    Promise.all([loadStaffList(), loadRecords()]).then(() => {
-        document.getElementById('dataLoader').style.display = 'none';
-    });
+    Promise.all([loadStaffList(), loadRecords()]).then(() => document.getElementById('dataLoader').style.display = 'none');
 }
 
 /* ============================================================
@@ -414,94 +251,74 @@ async function loadStaffList() {
     try {
         const res = await fetch(`${APP_SCRIPT_URL}?action=getStaffList`);
         const json = await res.json();
-        if (json.status === 'success') {
-            staffList = json.data;
-            populateStaffDropdowns();
-        }
+        if (json.status === 'success') { staffList = json.data; populateDatalists(); }
     } catch (e) { console.error('Load staff failed', e); }
 }
 
 async function loadRecords() {
     const tbody = document.getElementById('recordsBody');
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;"><span class="spinner" style="border-top-color:var(--epf-blue)"></span> 加载记录中...</td></tr>';
-    
     try {
         const res = await fetch(`${APP_SCRIPT_URL}?action=getLeaveRecords`);
         const json = await res.json();
-        if (json.status === 'success') {
-            leaveRecords = json.data;
-            renderRecords();
-        }
-    } catch (e) { 
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#ef4444;">加载失败</td></tr>';
-    }
+        if (json.status === 'success') { leaveRecords = json.data; renderRecords(); }
+    } catch (e) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#ef4444;">加载失败</td></tr>'; }
 }
 
 /* ============================================================
-   FORM LOGIC (Bidirectional Binding)
+   FORM LOGIC (INPUT + DATALIST BIDIRECTIONAL)
    ============================================================ */
-function populateStaffDropdowns() {
-    const nameSel = document.getElementById('appName');
-    const codeSel = document.getElementById('appCode');
+function populateDatalists() {
+    const nameDL = document.getElementById('nameList');
+    const codeDL = document.getElementById('codeList');
     
-    // Sort alphabetically
-    staffList.sort((a,b) => a.name.localeCompare(b.name));
+    // Sort for better UX
+    const sortedByName = [...staffList].sort((a,b) => a.name.localeCompare(b.name));
+    const sortedByCode = [...staffList].sort((a,b) => a.code.localeCompare(b.code));
     
-    let opts = '<option value="">-- 请选择 --</option>';
-    staffList.forEach(s => {
-        opts += `<option value="${escapeHtml(s.name)}" data-code="${escapeHtml(s.code)}">${escapeHtml(s.name)}</option>`;
-    });
-    nameSel.innerHTML = opts;
-    
-    // Sort by code for code dropdown
-    staffList.sort((a,b) => a.code.localeCompare(b.code));
-    opts = '<option value="">-- 请选择 --</option>';
-    staffList.forEach(s => {
-        opts += `<option value="${escapeHtml(s.code)}" data-name="${escapeHtml(s.name)}">${escapeHtml(s.code)} - ${escapeHtml(s.name)}</option>`;
-    });
-    codeSel.innerHTML = opts;
+    nameDL.innerHTML = sortedByName.map(s => `<option value="${escapeHtml(s.name)}" data-code="${escapeHtml(s.code)}">`).join('');
+    codeDL.innerHTML = sortedByCode.map(s => `<option value="${escapeHtml(s.code)}" data-name="${escapeHtml(s.name)}">`).join('');
 }
 
-function onNameChange() {
-    const sel = document.getElementById('appName');
-    const opt = sel.options[sel.selectedIndex];
-    const code = opt.getAttribute('data-code');
-    
-    document.getElementById('appCode').value = code || '';
-    updateGroup(code || '');
+// Helper to find staff object by name or code
+function findStaff(key, type) {
+    return staffList.find(s => (type === 'name' ? s.name : s.code) === key);
 }
 
-function onCodeChange() {
-    const sel = document.getElementById('appCode');
-    const opt = sel.options[sel.selectedIndex];
-    const name = opt.getAttribute('data-name');
-    
-    document.getElementById('appName').value = name || '';
-    updateGroup(sel.value);
+function onNameInput() {
+    const val = document.getElementById('appName').value.trim();
+    const staff = findStaff(val, 'name');
+    if (staff) {
+        document.getElementById('appCode').value = staff.code;
+        document.getElementById('appGroup').value = staff.group;
+    } else {
+        // If manual input doesn't match, clear dependent fields unless user is typing
+        // Optional: You might want to keep group if they just typed a partial name
+    }
 }
 
-function updateGroup(code) {
-    const staff = staffList.find(s => s.code === code);
-    document.getElementById('appGroup').value = staff ? staff.group : '';
+function onCodeInput() {
+    const val = document.getElementById('appCode').value.trim();
+    const staff = findStaff(val, 'code');
+    if (staff) {
+        document.getElementById('appName').value = staff.name;
+        document.getElementById('appGroup').value = staff.group;
+    }
 }
 
 function toggleAppPanel(show) {
     const panel = document.getElementById('appPanel');
     panel.style.display = show ? 'block' : 'none';
     if (show) {
-        // Reset form
-        document.getElementById('appName').value = '';
-        document.getElementById('appCode').value = '';
-        document.getElementById('appGroup').value = '';
-        document.getElementById('appDate').value = '';
-        document.getElementById('appRemark').value = '';
+        ['appName','appCode','appGroup','appDate','appRemark'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('appType').selectedIndex = 0;
     }
 }
 
 async function submitLeave() {
-    const name = document.getElementById('appName').value;
-    const code = document.getElementById('appCode').value;
-    const group = document.getElementById('appGroup').value;
+    const name = document.getElementById('appName').value.trim();
+    const code = document.getElementById('appCode').value.trim();
+    const group = document.getElementById('appGroup').value.trim();
     const date = document.getElementById('appDate').value;
     const type = document.getElementById('appType').value;
     const remark = document.getElementById('appRemark').value;
@@ -510,47 +327,31 @@ async function submitLeave() {
     
     const btn = document.getElementById('submitBtn');
     const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> 提交中...';
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 提交中...';
     
     try {
         const payload = { name, code, group, date, typeLeave: type, remark, appliedBy: currentUser.id };
-        const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, {
-            method: 'POST', body: JSON.stringify(payload)
-        });
+        const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, { method: 'POST', body: JSON.stringify(payload) });
         const json = await res.json();
-        
         if (json.status === 'success') {
             alert('✅ 申请已提交！系统将自动发送邮件通知。');
-            toggleAppPanel(false);
-            loadRecords(); // Refresh list
-        } else {
-            alert('❌ 提交失败: ' + json.message);
-        }
-    } catch (e) {
-        alert('网络错误，请稍后重试');
-        console.error(e);
-    } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-    }
+            toggleAppPanel(false); loadRecords();
+        } else { alert('❌ 提交失败: ' + json.message); }
+    } catch (e) { alert('网络错误，请稍后重试'); }
+    finally { btn.disabled = false; btn.textContent = originalText; }
 }
 
 /* ============================================================
-   RECORDS RENDERING & STATUS UPDATE
+   RECORDS & STATUS UPDATE
    ============================================================ */
 function renderRecords() {
     const tbody = document.getElementById('recordsBody');
-    if (leaveRecords.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">暂无记录</td></tr>';
-        return;
-    }
+    if (leaveRecords.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">暂无记录</td></tr>'; return; }
     
     let html = '';
     leaveRecords.forEach((r, idx) => {
         const statusClass = getStatusClass(r.status);
-        html += `
-        <tr>
+        html += `<tr>
             <td><strong>${escapeHtml(r.name)}</strong><br><span style="font-size:0.75rem;color:var(--epf-muted)">${escapeHtml(r.code)}</span></td>
             <td>${escapeHtml(r.group)}</td>
             <td>${escapeHtml(r.date)}</td>
@@ -564,9 +365,7 @@ function renderRecords() {
                     <option value="特殊状态" ${r.status==='特殊状态'?'selected':''}>特殊状态</option>
                 </select>
             </td>
-            <td>
-                <button class="history-btn" onclick="showHistory(${idx})"><i class="fas fa-history"></i> 历史</button>
-            </td>
+            <td><button class="history-btn" onclick="showHistory(${idx})"><i class="fas fa-history"></i> 历史</button></td>
         </tr>`;
     });
     tbody.innerHTML = html;
@@ -581,37 +380,30 @@ function getStatusClass(status) {
 
 async function updateRecordStatus(idx, newStatus) {
     const r = leaveRecords[idx];
-    if (r.status === newStatus) return; // No change
+    if (r.status === newStatus) return;
     
-    const note = prompt(`切换状态至 [${newStatus}]\n请输入变更原因/备注 (可选):`, '');
-    if (note === null) { 
-        // Cancelled, revert select
-        loadRecords(); 
-        return; 
-    }
+    // Direct update without prompt
+    const selectEl = document.querySelector(`select[data-idx="${idx}"]`);
+    const originalStatus = r.status;
     
     try {
-        const payload = {
-            name: r.name, code: r.code, date: r.date,
-            newStatus: newStatus, updatedBy: currentUser.id, note: note
-        };
-        const res = await fetch(`${APP_SCRIPT_URL}?action=updateStatus`, {
-            method: 'POST', body: JSON.stringify(payload)
-        });
+        const payload = { name: r.name, code: r.code, date: r.date, newStatus, updatedBy: currentUser.id, note: '' };
+        const res = await fetch(`${APP_SCRIPT_URL}?action=updateStatus`, { method: 'POST', body: JSON.stringify(payload) });
         const json = await res.json();
         
         if (json.status === 'success') {
-            // Update local record and re-render to show new badge color
             r.status = newStatus;
             r.history = json.history;
-            renderRecords();
+            renderRecords(); // Re-render to update badge color
         } else {
             alert('更新失败: ' + json.message);
-            loadRecords(); // Revert
+            r.status = originalStatus; // Revert locally
+            renderRecords();
         }
     } catch (e) {
         alert('网络错误');
-        loadRecords();
+        r.status = originalStatus;
+        renderRecords();
     }
 }
 
@@ -620,29 +412,20 @@ function showHistory(idx) {
     const modal = document.getElementById('historyModal');
     const timeline = document.getElementById('historyTimeline');
     
-    if (!r.history || r.history.length === 0) {
+    if (!r.history) {
         timeline.innerHTML = '<p style="color:#94a3b8;text-align:center;">暂无历史记录</p>';
     } else {
-        // Show newest first
-        const sorted = [...r.history].reverse();
-        timeline.innerHTML = sorted.map(h => `
-            <div class="timeline-item">
-                <div class="t-time">${escapeHtml(h.time)}</div>
-                <div class="t-content">
-                    <span class="t-by">${escapeHtml(h.by)}</span> 
-                    将状态从 <strong>${escapeHtml(h.from)}</strong> 改为 <strong>${escapeHtml(h.to)}</strong>
-                    ${h.note ? `<br><span style="color:var(--epf-muted);font-size:0.8rem;">备注: ${escapeHtml(h.note)}</span>` : ''}
-                </div>
-            </div>
-        `).join('');
+        // Split by newline since backend now stores as multi-line text
+        const lines = r.history.split('\n').reverse();
+        timeline.innerHTML = lines.map(line => {
+            // Parse simple format: [Time] User changed ...
+            // Or just display raw line with styling
+            return `<div class="timeline-item"><div class="t-content">${escapeHtml(line)}</div></div>`;
+        }).join('');
     }
-    
     modal.classList.add('show');
 }
 
-/* ============================================================
-   UTILS
-   ============================================================ */
 function escapeHtml(str) {
     if (!str) return '';
     return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
