@@ -925,6 +925,103 @@ let carumanMetric = 'epf';
 /* ============================================================
    工具函数
    ============================================================ */
+/* ============================================================
+   常量与配置
+   ============================================================ */
+const FIXED_MASTER_URL = "https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec";
+
+const ACTIVE_NAME_KEY   = 'payrollActiveName';
+const STORAGE_KEY       = 'payrollEmployees';
+const SELECTED_CODE_KEY = 'payrollSelectedCode';
+const SELECTED_EMP_KEY  = 'payrollSelectedEmployee';
+const DETAIL_URL        = 'detail.html';
+
+const HEADERS = [
+    'Situation','GroupName','Code','Name','BasicSalary','TimeOTHour','TimeOTAmount',
+    'DailyOTDay','DailyOTAmount','Allowance2','Commission','Incentives','UnpaidLeave',
+    'Pinjaman','Deduction','PotonganLain2','AnnualLeaveDays','SickLeaveDays',
+    'EPFSalary','SOCSOSalary','EISSalary','LindungSalary','EPF_Employee','EPF_Employer',
+    'SOCSO_Employee','SOCSO_Employer','EIS_Employee','EIS_Employer','Lindung24Jam',
+    'SLRBankNama','SLRBankAccountNo','SLREPF','SLRPERKESO','SLREIS',
+    'TotalGajiKasar','TotalPotongan','TotalSalaryPay','LastUpdated'
+];
+
+const HEADER_LABELS = {
+    Situation: '状态', GroupName: '小组', Code: '编号', Name: '姓名',
+    BasicSalary: '基本薪资',
+    TimeOTHour: 'OT时数', TimeOTAmount: 'OT金额',
+    DailyOTDay: '日OT天数', DailyOTAmount: '日OT金额',
+    Allowance2: '津贴2', Commission: '佣金', Incentives: '奖励',
+    UnpaidLeave: '无薪假',
+    Pinjaman: '借粮', Deduction: '扣除', PotonganLain2: '其他扣除',
+    AnnualLeaveDays: '年假天数', SickLeaveDays: '病假天数',
+    EPFSalary: 'EPF薪资', SOCSOSalary: 'SOCSO薪资', EISSalary: 'EIS薪资',
+    LindungSalary: '保障薪资',
+    EPF_Employee: 'EPF(员工)', EPF_Employer: 'EPF(雇主)',
+    SOCSO_Employee: 'SOCSO(员工)', SOCSO_Employer: 'SOCSO(雇主)',
+    EIS_Employee: 'EIS(员工)', EIS_Employer: 'EIS(雇主)',
+    Lindung24Jam: '24小时保障',
+    SLRBankNama: '银行名称', SLRBankAccountNo: '银行账号',
+    SLREPF: 'EPF参考', SLRPERKESO: 'PERKESO参考', SLREIS: 'EIS参考',
+    TotalGajiKasar: '总毛收入', TotalPotongan: '总扣除', TotalSalaryPay: '净薪资',
+    LastUpdated: '最后更新'
+};
+
+const MONEY_FIELDS = new Set([
+    'BasicSalary','TimeOTAmount','DailyOTAmount','Allowance2','Commission','Incentives',
+    'Pinjaman','Deduction','PotonganLain2','EPFSalary','SOCSOSalary','EISSalary',
+    'LindungSalary','EPF_Employee','EPF_Employer','SOCSO_Employee','SOCSO_Employer',
+    'EIS_Employee','EIS_Employer','Lindung24Jam','SLREPF','SLRPERKESO','SLREIS',
+    'TotalGajiKasar','TotalPotongan','TotalSalaryPay'
+]);
+
+const COUNT_FIELDS = new Set([
+    'TimeOTHour','DailyOTDay','UnpaidLeave','AnnualLeaveDays','SickLeaveDays'
+]);
+
+const BASIC_FIELDS_KEEP = new Set(['Situation','GroupName','Code','Name','BasicSalary']);
+
+const PAYMENT_TYPES = [
+    { field: 'BasicSalary',   label: '基本薪资', color: '#1a4f8a' },
+    { field: 'TimeOTAmount',  label: 'OT金额',   color: '#2f7fe0' },
+    { field: 'DailyOTAmount', label: '日OT金额', color: '#0891b2' },
+    { field: 'Allowance2',    label: '津贴2',    color: '#0f7a54' },
+    { field: 'Commission',    label: '佣金',     color: '#d97706' },
+    { field: 'Incentives',    label: '奖励',     color: '#7c3aed' }
+];
+let selectedPayments = new Set(PAYMENT_TYPES.map(p => p.field));
+
+const CARUMAN_METRICS = {
+    epf:     { label: 'EPF',       color: '#7c3aed', emp: c => c.epfEmp,   er: c => c.epfEr },
+    socso:   { label: 'SOCSO',     color: '#ea580c', emp: c => c.socsoEmp, er: c => c.socsoEr },
+    eis:     { label: 'EIS',       color: '#0891b2', emp: c => c.eisEmp,   er: c => c.eisEr },
+    lindung: { label: '24 JAM',    color: '#64748b', emp: c => c.lindung,  er: () => 0 }
+};
+
+/* ============================================================
+   状态
+   ============================================================ */
+let SCRIPT_URL = '';
+let payrollList = [];
+let activePayrollName = '';
+
+let mergedRows = [];
+let filteredRows = [];
+let statsRows = [];
+let headerInitialized = false;
+
+let selectedGroups = new Set();
+let searchTerm = '';
+let searchDebounceTimer = null;
+let lastFilterSig = null;
+
+let charts = {};
+let expenseMode = 'payment';
+let carumanMetric = 'epf';
+
+/* ============================================================
+   工具函数
+   ============================================================ */
 function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function escapeHtml(s) {
     if (s === null || s === undefined) return '';
@@ -936,6 +1033,35 @@ function pick(obj, keys) {
     }
     return undefined;
 }
+
+// [新增] 字段名兼容：大小写 + 别名
+function pickField(obj, candidates) {
+    if (!obj) return undefined;
+    for (const k of candidates) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k];
+    }
+    const keys = Object.keys(obj);
+    for (const cand of candidates) {
+        const lower = cand.toLowerCase();
+        const found = keys.find(key => key.trim().toLowerCase() === lower);
+        if (found && obj[found] !== undefined && obj[found] !== null && obj[found] !== '') return obj[found];
+    }
+    return undefined;
+}
+
+// [新增] Payroll 名称归一化：把 "Fri Jan 01 2027 00:00:00 GMT+0800 (...)" 变成 "JAN 2027"
+function normalizePayrollName(name) {
+    if (!name) return '';
+    const s = String(name).trim();
+    // 长日期串
+    const m1 = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+\d{1,2}\s+(\d{4})/);
+    if (m1) return (m1[1] + ' ' + m1[2]).toUpperCase();
+    // 已是 "Jan 2027" 或 "JAN 2027"
+    const m2 = s.match(/^([A-Za-z]{3})\s+(\d{4})$/);
+    if (m2) return (m2[1] + ' ' + m2[2]).toUpperCase();
+    return s;
+}
+
 function fmtRM(v) {
     return 'RM ' + Number(v || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -973,7 +1099,7 @@ function setSyncBadge(state, text) {
 }
 
 /* ============================================================
-   Payroll 列表管理（来自固定的 FIXED_MASTER_URL）
+   Payroll 列表管理
    ============================================================ */
 async function loadPayrollList() {
     const sel = document.getElementById('payrollSelect');
@@ -981,7 +1107,6 @@ async function loadPayrollList() {
     setSyncBadge('busy', '读取 Payroll 列表...');
 
     try {
-        // 调用固定 URL 的 getPayrollUrlRecords 接口
         const res = await fetch(`${FIXED_MASTER_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
@@ -989,25 +1114,29 @@ async function loadPayrollList() {
 
         payrollList = Array.isArray(json.data) ? json.data : [];
 
-        // 渲染下拉框
         let html = '';
         if (payrollList.length === 0) {
             html = '<option value="">（PAYROLLURL 为空）</option>';
         } else {
             html = '<option value="">-- 请选择 Payroll --</option>';
             payrollList.forEach(p => {
-                html += `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`;
+                const displayName = normalizePayrollName(p.name);
+                html += `<option value="${escapeHtml(p.name)}">${escapeHtml(displayName)}</option>`;
             });
         }
         if (sel) sel.innerHTML = html;
 
-        // 恢复上次选择
+        // 恢复上次选择（兼容旧的长日期串）
         let savedName = '';
         try { savedName = (localStorage.getItem(ACTIVE_NAME_KEY) || '').trim(); } catch (e) {}
-        const exists = savedName && payrollList.some(p => p.name === savedName);
+        let match = savedName ? payrollList.find(p => p.name === savedName) : null;
+        if (!match && savedName) {
+            const norm = normalizePayrollName(savedName);
+            match = payrollList.find(p => normalizePayrollName(p.name) === norm);
+        }
 
-        if (exists) {
-            selectPayroll(savedName);
+        if (match) {
+            selectPayroll(match.name);
         } else if (payrollList.length === 0) {
             setSyncBadge('err', 'PAYROLLURL 列表为空');
             showEmptyState('请在 Google Sheet 的 PAYROLLURL 表中添加 Name / URL');
@@ -1027,8 +1156,7 @@ function onPayrollSelectChange() {
     const sel = document.getElementById('payrollSelect');
     if (!sel) return;
     const name = sel.value;
-    
-    // ★ 新增：清空 URL 显示框 ★
+
     const urlInput = document.getElementById('currentUrlDisplay');
     if (urlInput) urlInput.value = '';
 
@@ -1050,12 +1178,10 @@ function selectPayroll(name) {
 
     activePayrollName = name;
     SCRIPT_URL = item.url;
-    
-    // ★ 新增：更新 URL 显示框 ★
+
     const urlInput = document.getElementById('currentUrlDisplay');
     if (urlInput) {
-        urlInput.value = item.url; 
-        // 如果想让用户能复制，可以加个 tooltip 或者点击全选效果
+        urlInput.value = item.url;
         urlInput.title = "当前数据源: " + item.url;
     }
 
@@ -1064,12 +1190,12 @@ function selectPayroll(name) {
     const sel = document.getElementById('payrollSelect');
     if (sel) sel.value = name;
 
-    setSyncBadge('ok', `已选择: ${name}`);
+    setSyncBadge('ok', `已选择: ${normalizePayrollName(name)}`);
     loadData();
 }
 
 /* ============================================================
-   数据加载（使用 SCRIPT_URL，来自选中 Payroll）
+   数据加载
    ============================================================ */
 async function fetchJson(actions) {
     const list = Array.isArray(actions) ? actions : [actions];
@@ -1112,38 +1238,40 @@ async function loadData() {
         const alsRaw   = extractArray(alsJson);
         const otRaw    = extractArray(otJson);
 
+        // [修复] 用 pickField 兼容多种表头
         const activeStaff = staffRaw
-            .map(r => ({
-                Code: String(r.Code || '').trim(),
-                Name: String(r.Name || '').trim(),
-                GroupName: String(r.GroupName || '').trim(),
-                Situation: String(r.Situation || 'ACTIVE').toUpperCase(),
-                Salary: parseFloat(r.Salary) || 0
-            }))
+            .map(r => {
+                const code = String(pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || '').trim().replace(/^'/, '');
+                const name = String(pickField(r, ['Name','NAME','StaffName','Nama']) || '').trim();
+                const group = String(pickField(r, ['GroupName','Group','GROUP','KUMPULAN','Kumpulan']) || '').trim();
+                const situation = String(pickField(r, ['Situation','SITUATION','Status','STATUS']) || 'ACTIVE').trim().toUpperCase();
+                const salary = parseFloat(pickField(r, ['Salary','SALARY','BasicSalary','GAJI','Gaji']) || 0) || 0;
+                return { Code: code, Name: name, GroupName: group, Situation: situation, Salary: salary };
+            })
             .filter(s => s.Code && s.Name && s.Situation === 'ACTIVE');
 
         const alsMap = {};
         alsRaw.forEach(r => {
-            const code = String(r.Code || '').trim();
-            const nk = String(r.Name || '').trim().toLowerCase();
+            const code = String(pickField(r, ['Code','ID KOD','IDKOD']) || '').trim().replace(/^'/, '');
+            const nk = String(pickField(r, ['Name','NAME']) || '').trim().toLowerCase();
             const key = code || nk;
             if (!key) return;
             if (!alsMap[key]) alsMap[key] = { annual: 0, sick: 0 };
-            alsMap[key].annual += num(pick(r, ['AnnualLeaveRemain','AnnualLeave','AnnualLeaveDays','AL','ALDays']));
-            alsMap[key].sick   += num(pick(r, ['SickLeaveRemain','SickLeave','SickLeaveDays','SL','SLDays']));
+            alsMap[key].annual += num(pick(r, ['AnnualLeaveRemain','AnnualLeave','AnnualLeaveDays','AL','ALDays','REMAINAL']));
+            alsMap[key].sick   += num(pick(r, ['SickLeaveRemain','SickLeave','SickLeaveDays','SL','SLDays','REMAINSL']));
         });
 
         const otMap = {};
         otRaw.forEach(r => {
-            const code = String(r.Code || '').trim();
-            const nk = String(r.Name || '').trim().toLowerCase();
+            const code = String(pickField(r, ['Code','ID KOD','IDKOD']) || '').trim().replace(/^'/, '');
+            const nk = String(pickField(r, ['Name','NAME']) || '').trim().toLowerCase();
             const key = code || nk;
             if (!key) return;
             if (!otMap[key]) otMap[key] = { hour: 0, amount: 0, day: 0, dayAmount: 0 };
-            otMap[key].hour      += num(pick(r, ['TimeOTHour','OTHour','OTHours','Hours']));
-            otMap[key].amount    += num(pick(r, ['TimeOTAmount','OTAmount','Amount']));
-            otMap[key].day       += num(pick(r, ['DailyOTDay','OTDay','Day']));
-            otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount']));
+            otMap[key].hour      += num(pick(r, ['TimeOTHour','OTHour','OTHours','Hours','TOTAL_OT_TIME_H']));
+            otMap[key].amount    += num(pick(r, ['TimeOTAmount','OTAmount','Amount','TIME_OT_AMOUNT']));
+            otMap[key].day       += num(pick(r, ['DailyOTDay','OTDay','Day','DAILY_OT_DAY']));
+            otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount','DAILY_OT_AMOUNT']));
         });
 
         mergedRows = mergeData(activeStaff, calcRaw);
@@ -1168,6 +1296,7 @@ async function loadData() {
     }
 }
 
+// [修复] 纯 fallback：LISTCALCULATION 有数据只显示它；没有才用 STAFF 的 ACTIVE
 function mergeData(activeStaff, calcData) {
     const activeByCode = {};
     const activeByName = {};
@@ -1181,47 +1310,51 @@ function mergeData(activeStaff, calcData) {
     const seenCodes = new Set();
     const seenNames = new Set();
 
-    calcData.forEach(c => {
-        const code = String(c.Code || '').trim();
-        const nk = String(c.Name || '').trim().toLowerCase();
-        if (!code && !nk) return;
-        if (code && seenCodes.has(code)) return;
-        if (nk && seenNames.has(nk)) return;
+    if (calcData.length > 0) {
+        calcData.forEach(c => {
+            const code = String(c.Code || '').trim().replace(/^'/, '');
+            const nk = String(c.Name || '').trim().toLowerCase();
+            if (!code && !nk) return;
+            if (code && seenCodes.has(code)) return;
+            if (nk && seenNames.has(nk)) return;
 
-        const emp = (code && activeByCode[code]) || (nk && activeByName[nk]) || null;
-        const situation = String(c.Situation || (emp ? emp.Situation : '') || '').toUpperCase();
+            const emp = (code && activeByCode[code]) || (nk && activeByName[nk]) || null;
 
-        if (emp || situation === 'ACTIVE') {
+            let situation = String(c.Situation || '').trim().toUpperCase();
+            if (!situation && emp) situation = String(emp.Situation || '').toUpperCase();
+            if (!situation) situation = 'ACTIVE';
+
             result.push({
                 ...(emp || {}),
                 ...c,
-                Situation: situation || (emp ? emp.Situation : 'ACTIVE'),
+                Situation: situation,
                 GroupName: c.GroupName || (emp ? emp.GroupName : ''),
                 Code: code || (emp ? emp.Code : ''),
                 Name: c.Name || (emp ? emp.Name : ''),
                 BasicSalary: (c.BasicSalary !== undefined && c.BasicSalary !== null && c.BasicSalary !== '')
                     ? c.BasicSalary : (emp ? emp.Salary : 0),
-                _placeholder: !emp
+                _placeholder: false
             });
             if (code) seenCodes.add(code);
             if (nk) seenNames.add(nk);
-        }
-    });
-
-    activeStaff.forEach(emp => {
-        const nk = emp.Name.toLowerCase();
-        if (seenCodes.has(emp.Code) || seenNames.has(nk)) return;
-        result.push({
-            Situation: emp.Situation,
-            GroupName: emp.GroupName,
-            Code: emp.Code,
-            Name: emp.Name,
-            BasicSalary: emp.Salary,
-            _placeholder: true
         });
-        seenCodes.add(emp.Code);
-        seenNames.add(nk);
-    });
+    } else {
+        // LISTCALCULATION 为空，才用 STAFF 的 ACTIVE 员工占位
+        activeStaff.forEach(emp => {
+            const nk = emp.Name.toLowerCase();
+            if (seenCodes.has(emp.Code) || seenNames.has(nk)) return;
+            result.push({
+                Situation: emp.Situation,
+                GroupName: emp.GroupName,
+                Code: emp.Code,
+                Name: emp.Name,
+                BasicSalary: emp.Salary,
+                _placeholder: true
+            });
+            seenCodes.add(emp.Code);
+            seenNames.add(nk);
+        });
+    }
 
     return result;
 }
@@ -1514,7 +1647,7 @@ function renderStatGrids(s) {
 }
 
 /* ============================================================
-   图表渲染
+   图表渲染（保持不变）
    ============================================================ */
 function destroyChart(key) {
     if (charts[key]) {
@@ -1522,11 +1655,7 @@ function destroyChart(key) {
         charts[key] = null;
     }
 }
-
-function chartsReady() {
-    return typeof window.Chart !== 'undefined';
-}
-
+function chartsReady() { return typeof window.Chart !== 'undefined'; }
 function showChartFallback() {
     document.querySelectorAll('.chart-body canvas').forEach(cv => {
         const body = cv.parentElement;
@@ -1535,7 +1664,6 @@ function showChartFallback() {
         body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:.75rem;">图表库未加载，请检查网络</div>';
     });
 }
-
 function baseScales(yCallback) {
     return {
         x: {
@@ -1557,14 +1685,11 @@ function baseScales(yCallback) {
         }
     };
 }
-
 function truncateLabel(label, maxWidth) {
     if (!label) return '';
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = '9px "Segoe UI", Roboto, sans-serif';
-
     if (ctx.measureText(label).width <= maxWidth) return label;
-
     let truncated = label;
     while (ctx.measureText(truncated + '...').width > maxWidth && truncated.length > 0) {
         truncated = truncated.slice(0, -1);
@@ -1578,7 +1703,6 @@ function renderExpenseChart(rows) {
     destroyChart('expense');
 
     let labels, data, colors, tipLabel;
-
     if (expenseMode === 'bank') {
         const banks = aggregateByBank(rows).slice(0, 8);
         labels = banks.map(b => b.name);
@@ -1592,52 +1716,29 @@ function renderExpenseChart(rows) {
         colors = fields.map(p => p.color);
         tipLabel = '金额';
     }
-
     if (!labels.length) { labels = ['无数据']; data = [0]; colors = ['#cbd5e1']; }
 
     charts.expense = new Chart(cv, {
         type: 'bar',
-        data: {
-            labels,
-            datasets: [{
-                data,
-                backgroundColor: colors,
-                borderRadius: 4,
-                maxBarThickness: 16
-            }]
-        },
+        data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 4, maxBarThickness: 16 }] },
         options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 350 },
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
             plugins: {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        title: function(context) {
-                            const index = context[0].dataIndex;
-                            return labels[index] || '';
-                        },
+                        title: context => labels[context[0].dataIndex] || '',
                         label: c => `${tipLabel}: ${fmtRM(c.raw)}`
                     }
                 }
             },
             scales: {
-                x: {
-                    beginAtZero: true,
-                    grid: { color: '#eef4fb' },
-                    ticks: { font: { size: 9 }, callback: v => shortMoney(v) }
-                },
+                x: { beginAtZero: true, grid: { color: '#eef4fb' }, ticks: { font: { size: 9 }, callback: v => shortMoney(v) } },
                 y: {
                     grid: { display: false },
                     ticks: {
-                        font: { size: 9.5 },
-                        autoSkip: false,
-                        callback: function(value) {
-                            const label = this.getLabelForValue(value);
-                            return truncateLabel(label, 100);
-                        }
+                        font: { size: 9.5 }, autoSkip: false,
+                        callback: function(value) { return truncateLabel(this.getLabelForValue(value), 100); }
                     }
                 }
             }
@@ -1658,44 +1759,18 @@ function renderSalaryChart(rows) {
         data: {
             labels,
             datasets: [
-                {
-                    label: '净薪资',
-                    data: companies.map(c => +c.net.toFixed(2)),
-                    backgroundColor: '#1a4f8a',
-                    borderRadius: 3,
-                    maxBarThickness: 20
-                },
-                {
-                    label: '基本薪资',
-                    data: companies.map(c => +c.basic.toFixed(2)),
-                    backgroundColor: '#7fb3ec',
-                    borderRadius: 3,
-                    maxBarThickness: 20
-                },
-                {
-                    label: '总扣除',
-                    data: companies.map(c => +c.deduction.toFixed(2)),
-                    backgroundColor: '#ef4444',
-                    borderRadius: 3,
-                    maxBarThickness: 20
-                }
+                { label: '净薪资', data: companies.map(c => +c.net.toFixed(2)), backgroundColor: '#1a4f8a', borderRadius: 3, maxBarThickness: 20 },
+                { label: '基本薪资', data: companies.map(c => +c.basic.toFixed(2)), backgroundColor: '#7fb3ec', borderRadius: 3, maxBarThickness: 20 },
+                { label: '总扣除', data: companies.map(c => +c.deduction.toFixed(2)), backgroundColor: '#ef4444', borderRadius: 3, maxBarThickness: 20 }
             ]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 350 },
+            responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 9 } }
-                },
+                legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 9 } } },
                 tooltip: {
                     callbacks: {
-                        title: function(context) {
-                            const index = context[0].dataIndex;
-                            return labels[index] || '';
-                        },
+                        title: context => labels[context[0].dataIndex] || '',
                         label: c => `${c.dataset.label}: ${fmtRM(c.raw)}`
                     }
                 }
@@ -1716,35 +1791,19 @@ function renderCarumanChart(rows) {
 
     charts.caruman = new Chart(cv, {
         type: 'bar',
-        data: {
-            labels,
-            datasets: [{
-                label: m.label,
-                data: companies.map(c => +(m.emp(c) + m.er(c)).toFixed(2)),
-                backgroundColor: m.color,
-                borderRadius: 4,
-                maxBarThickness: 26
-            }]
-        },
+        data: { labels, datasets: [{ label: m.label, data: companies.map(c => +(m.emp(c) + m.er(c)).toFixed(2)), backgroundColor: m.color, borderRadius: 4, maxBarThickness: 26 }] },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 350 },
+            responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
             plugins: {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        title: function(context) {
-                            const index = context[0].dataIndex;
-                            return labels[index] || '';
-                        },
+                        title: context => labels[context[0].dataIndex] || '',
                         label: ctx => {
                             const c = companies[ctx.dataIndex];
                             if (!c) return `${m.label}: ${fmtRM(ctx.raw)}`;
                             const e = m.emp(c), r = m.er(c);
-                            return r > 0
-                                ? `${m.label} 合计: ${fmtRM(ctx.raw)}（员工 ${fmtRM(e)} / 雇主 ${fmtRM(r)}）`
-                                : `${m.label}: ${fmtRM(ctx.raw)}`;
+                            return r > 0 ? `${m.label} 合计: ${fmtRM(ctx.raw)}（员工 ${fmtRM(e)} / 雇主 ${fmtRM(r)}）` : `${m.label}: ${fmtRM(ctx.raw)}`;
                         }
                     }
                 }
@@ -1767,37 +1826,17 @@ function renderLeaveChart(rows) {
         data: {
             labels,
             datasets: [
-                {
-                    label: '年假(天)',
-                    data: companies.map(c => +c.annual.toFixed(1)),
-                    backgroundColor: '#0ea5e9',
-                    borderRadius: 3,
-                    maxBarThickness: 20
-                },
-                {
-                    label: '病假(天)',
-                    data: companies.map(c => +c.sick.toFixed(1)),
-                    backgroundColor: '#f59e0b',
-                    borderRadius: 3,
-                    maxBarThickness: 20
-                }
+                { label: '年假(天)', data: companies.map(c => +c.annual.toFixed(1)), backgroundColor: '#0ea5e9', borderRadius: 3, maxBarThickness: 20 },
+                { label: '病假(天)', data: companies.map(c => +c.sick.toFixed(1)), backgroundColor: '#f59e0b', borderRadius: 3, maxBarThickness: 20 }
             ]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 350 },
+            responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 9 } }
-                },
+                legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 9 } } },
                 tooltip: {
                     callbacks: {
-                        title: function(context) {
-                            const index = context[0].dataIndex;
-                            return labels[index] || '';
-                        },
+                        title: context => labels[context[0].dataIndex] || '',
                         label: ctx => {
                             const c = companies[ctx.dataIndex];
                             const avg = c && c.count ? (ctx.raw / c.count) : 0;
@@ -1810,13 +1849,8 @@ function renderLeaveChart(rows) {
                 x: {
                     grid: { display: false },
                     ticks: {
-                        font: { size: 9 },
-                        maxRotation: 0,
-                        autoSkip: false,
-                        callback: function(value) {
-                            const label = this.getLabelForValue(value);
-                            return truncateLabel(label, 80);
-                        }
+                        font: { size: 9 }, maxRotation: 0, autoSkip: false,
+                        callback: function(value) { return truncateLabel(this.getLabelForValue(value), 80); }
                     }
                 },
                 y: { beginAtZero: true, grid: { color: '#eef4fb' }, ticks: { font: { size: 9 } } }
@@ -1902,7 +1936,7 @@ function renderTable() {
 
     if (filteredRows.length === 0) {
         const msg = mergedRows.length === 0
-            ? '暂无员工数据，请确认 STAFF 登录记录中有 ACTIVE 员工。'
+            ? '暂无员工数据，请确认 STAFF 登录记录中有 ACTIVE 员工，或 LISTCALCULATION 中已有记录。'
             : '没有匹配的结果，试试调整筛选条件。';
         tbody.innerHTML = `<tr><td colspan="${HEADERS.length}" style="text-align:center;padding:2rem;color:#94a3b8;">${msg}</td></tr>`;
         return;
@@ -1951,14 +1985,13 @@ function openDetail(code) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows));
         localStorage.setItem(SELECTED_CODE_KEY, emp.Code || '');
         localStorage.setItem(SELECTED_EMP_KEY, JSON.stringify(emp));
-        // 同时把当前 SCRIPT_URL 也传给详情页
         localStorage.setItem('payrollScriptUrl', SCRIPT_URL);
     } catch (err) { console.error('localStorage save failed:', err); }
     window.open(DETAIL_URL, '_blank');
 }
 
 /* ============================================================
-   超时提醒
+   超时提醒（保留原逻辑，无对应 DOM 时自动跳过）
    ============================================================ */
 async function loadNoticeBoard() {
     const banner = document.getElementById('noticeBanner');
@@ -2038,8 +2071,7 @@ function initNavbar() {
         window.history.back();
     });
 
-    const dropdownToggles = document.querySelectorAll('[data-dropdown-toggle]');
-    dropdownToggles.forEach(function (toggle) {
+    document.querySelectorAll('[data-dropdown-toggle]').forEach(function (toggle) {
         toggle.addEventListener('click', function (e) {
             e.stopPropagation();
             const dropdownId = this.getAttribute('data-dropdown-toggle');
@@ -2130,7 +2162,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initFilters();
     renderPaymentChips();
 
-    // 姓名点击跳转
     const tbody = document.getElementById('dataTableBody');
     if (tbody) {
         tbody.addEventListener('click', (e) => {
@@ -2143,15 +2174,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 刷新 Payroll 列表按钮
     const refreshBtn = document.getElementById('refreshListBtn');
     if (refreshBtn) refreshBtn.addEventListener('click', loadPayrollList);
 
-    // Payroll 选择
     const payrollSel = document.getElementById('payrollSelect');
     if (payrollSel) payrollSel.addEventListener('change', onPayrollSelectChange);
 
-    // Ctrl/Cmd + K 聚焦搜索
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
@@ -2160,7 +2188,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 启动：直接加载 Payroll 列表
     loadPayrollList();
 });
 </script>
