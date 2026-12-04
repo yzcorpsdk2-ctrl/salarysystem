@@ -7,18 +7,17 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
+/* ==================== CSS (保持原样) ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
 --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
 --epf-border: #d4e0ee; --epf-border-soft: #e6eef7;
 --epf-text: #1f2d3d; --epf-muted: #64748b; --epf-bg: #f7fafd;
-
 --nav-h: 52px;
 --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
 --nav-text: #cbd9ea; --nav-accent: #4d9fff;
 --dropdown-bg: #ffffff;
 --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
-
 --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
 --shadow-md: 0 8px 24px rgba(16,32,56,.10);
 }
@@ -29,10 +28,6 @@ min-height: 100vh; line-height: 1.5; font-size: 14px;
 -webkit-font-smoothing: antialiased;
 overflow: hidden;
 }
-
-/* ============================================================
-   NAVBAR
-   ============================================================ */
 .navbar {
 position: sticky; top: 0; z-index: 200;
 display: flex; align-items: stretch; flex-wrap: wrap;
@@ -101,7 +96,6 @@ font-weight: 500; transition: background 0.12s; white-space: nowrap;
 }
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
-
 .nav-chat {
 margin-left: auto; align-self: center;
 display: inline-flex; align-items: center; gap: 0.45rem;
@@ -123,8 +117,6 @@ box-shadow: 0 0 0 0 rgba(110,240,168,0.75); animation: pulse 2s infinite;
 70% { box-shadow: 0 0 0 7px rgba(110,240,168,0); }
 100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); }
 }
-
-/* TOPBAR — ★ FIX: top 不再与 navbar 重叠 */
 .topbar {
 position: sticky;
 top: var(--nav-h);
@@ -164,7 +156,6 @@ white-space: nowrap;
 .sync-badge.ok .dot { background: #22c55e; }
 .sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
 .sync-badge.err .dot { background: #ef4444; }
-
 .payroll-selector { display: inline-flex; align-items: center; gap: 0.5rem; padding: 2px; }
 .payroll-selector > label {
 font-size: 0.72rem; font-weight: 700; color: var(--epf-muted);
@@ -188,7 +179,6 @@ position: absolute; right: 0.7rem; top: 50%;
 transform: translateY(-50%); font-size: 0.65rem;
 color: var(--epf-muted); pointer-events: none;
 }
-
 .url-display-wrap { display: inline-flex; align-items: center; margin-left: 8px; }
 .url-display-wrap input {
     background: #f8fafc; border: 1px solid var(--epf-border);
@@ -200,18 +190,15 @@ color: var(--epf-muted); pointer-events: none;
 }
 .url-display-wrap input:hover { border-color: #b8cfe8; color: var(--epf-text); }
 .url-display-wrap input:not([value=""]) { color: var(--epf-blue); background: #fff; }
-
 .main-layout {
 display: flex; flex-direction: column;
 height: calc(100vh - 120px);
 max-width: 1900px; margin: 0 auto;
 padding: 0.85rem 1.75rem 0.85rem; gap: 0.75rem;
 }
-
 .dashboard-stats { flex-shrink: 0; max-height: 62vh; overflow-y: auto; padding-right: 4px; }
 .dashboard-stats::-webkit-scrollbar { width: 8px; }
 .dashboard-stats::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-
 .stats-section-title {
 display: flex; align-items: center; gap: 0.5rem;
 font-size: 0.72rem; font-weight: 700; color: var(--epf-muted);
@@ -219,7 +206,6 @@ text-transform: uppercase; letter-spacing: 0.08em;
 margin: 0.4rem 0 0.35rem;
 }
 .stats-section-title::after { content: ''; flex: 1; height: 1px; background: var(--epf-border-soft); }
-
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 10px; }
 .kpi-card {
 background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
@@ -254,7 +240,6 @@ white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 .kpi-card.c-purple { --kpi-c1: #a78bfa; --kpi-c2: #7c3aed; }
 .kpi-card.c-orange { --kpi-c1: #fbbf24; --kpi-c2: #ea580c; }
 .kpi-card.c-cyan   { --kpi-c1: #22d3ee; --kpi-c2: #0891b2; }
-
 .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .chart-card {
 background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
@@ -274,8 +259,6 @@ display: flex; align-items: center; gap: 6px; white-space: nowrap;
 .chart-title i { color: var(--epf-blue); font-size: 0.72rem; }
 .chart-sub { font-size: 0.62rem; color: var(--epf-muted); white-space: nowrap; }
 .chart-body { position: relative; height: 172px; }
-
-/* ★ FIX: 提示层不覆盖 canvas */
 .chart-fallback-tip {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
@@ -283,7 +266,6 @@ display: flex; align-items: center; gap: 6px; white-space: nowrap;
     background: rgba(255,255,255,0.85);
     pointer-events: none; text-align: center; padding: 0 1rem;
 }
-
 .seg { display: inline-flex; background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft); border-radius: 6px; padding: 2px; gap: 2px; }
 .seg button {
 border: none; background: transparent; font-family: inherit;
@@ -292,7 +274,6 @@ padding: 3px 8px; border-radius: 4px; cursor: pointer; transition: .12s; white-s
 }
 .seg button:hover { color: var(--epf-blue); }
 .seg button.active { background: #fff; color: var(--epf-blue); box-shadow: 0 1px 3px rgba(16,32,56,.12); }
-
 .stats-details { margin-top: 10px; border-top: 1px solid var(--epf-border-soft); padding-top: 6px; }
 .stats-details > summary {
 cursor: pointer; font-size: 0.72rem; font-weight: 700; color: var(--epf-muted);
@@ -304,7 +285,6 @@ user-select: none; list-style: none;
 .stats-details > summary::after { content: '▾'; margin-left: auto; transition: transform .15s; }
 .stats-details[open] > summary::after { transform: rotate(180deg); }
 .stats-details > summary:hover { color: var(--epf-blue); }
-
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
 .stat-card {
 background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
@@ -334,7 +314,6 @@ font-variant-numeric: tabular-nums; line-height: 1.15; word-break: break-all;
 .stat-card.ot       { --stat-color: #4f46e5; }
 .stat-card.custom   { --stat-color: #db2777; }
 .stat-card.neutral  { --stat-color: #64748b; }
-
 .filter-row {
 flex-shrink: 0; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
 background: #fff; border: 1px solid var(--epf-border); border-radius: 8px;
@@ -349,7 +328,6 @@ background: #fff; transition: 0.15s;
 }
 .search-box input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
 .search-box i { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--epf-muted); font-size: 0.82rem; }
-
 .group-filter-wrap { position: relative; }
 .group-btn {
 display: inline-flex; align-items: center; gap: 0.4rem;
@@ -387,7 +365,6 @@ color: var(--epf-blue); cursor: pointer; transition: .12s;
 .group-list input[type=checkbox] { accent-color: var(--epf-blue); cursor: pointer; }
 .group-list .gtext { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .group-list .gcount { font-size: 0.64rem; color: var(--epf-muted); font-weight: 700; }
-
 .payment-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; flex: 1 1 auto; }
 .chips-label { font-size: 0.7rem; font-weight: 700; color: var(--epf-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 3px; white-space: nowrap; }
 .chip {
@@ -398,7 +375,6 @@ color: var(--epf-muted); cursor: pointer; transition: 0.12s; user-select: none; 
 }
 .chip:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
 .chip.active { background: var(--epf-blue); color: #fff; border-color: var(--epf-blue); }
-
 .btn-clear {
 background: #fff; border: 1px solid var(--epf-border); color: var(--epf-muted);
 padding: 0.42rem 0.7rem; border-radius: 5px; font-size: 0.72rem; font-weight: 600;
@@ -406,10 +382,8 @@ cursor: pointer; font-family: inherit; display: inline-flex; align-items: center
 transition: .12s; white-space: nowrap;
 }
 .btn-clear:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-
 .filter-stats { display: flex; gap: 0.55rem; align-items: center; margin-left: auto; font-size: 0.74rem; color: var(--epf-muted); white-space: nowrap; }
 .filter-stats strong { color: var(--epf-blue); font-weight: 800; }
-
 .table-wrapper {
 flex: 1; background: #ffffff; border: 1px solid var(--epf-border); border-radius: 10px;
 box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
@@ -420,7 +394,6 @@ overflow: hidden; min-height: 0;
 .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
 .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid #f1f5f9; }
 .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
 .data-table { border-collapse: separate; border-spacing: 0; font-size: 0.78rem; width: max-content; min-width: 100%; }
 .data-table th {
 position: sticky; top: 0; z-index: 3; background: #f8fafc;
@@ -435,7 +408,6 @@ border-bottom: 1px solid var(--epf-border); white-space: nowrap; font-size: 0.72
 .data-table tbody tr:hover td { background: #f4f8fd; }
 .data-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table .col-name { font-weight: 600; }
-
 .name-link { color: var(--epf-blue); text-decoration: none; border-bottom: 1px dashed transparent; transition: 0.15s; cursor: pointer; }
 .name-link:hover { border-bottom-color: var(--epf-blue); }
 mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
@@ -445,10 +417,8 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
 .status-badge.pending { background: #fefcbf; color: #975a16; }
 .status-badge.inactive { background: #fee2e2; color: #991b1b; }
 .placeholder { color: #a7b7c9; font-style: italic; font-size: 0.72rem; }
-
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
 @media (max-width: 1200px) { .charts-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .dashboard-stats { max-height: none; } .stats-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); } }
 @media (max-width: 900px) {
@@ -703,7 +673,9 @@ body { overflow: auto; }
 
 <script>
 /* ============================================================
-   ★ FIX: 常量与配置（只声明一次）
+   ★ FIX: 常量与配置
+   FIXED_MASTER_URL 仅用于获取 Payroll 列表（即读取 PAYROLLURL Sheet）
+   SCRIPT_URL 将在用户选择 Payroll 后动态更新为该 Payroll 对应的 App Script URL
    ============================================================ */
 const FIXED_MASTER_URL = "https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec";
 
@@ -776,9 +748,10 @@ const CARUMAN_METRICS = {
 };
 
 /* ============================================================
-   ★ FIX: 状态（只声明一次）
+   ★ FIX: 状态管理
+   SCRIPT_URL 初始为空，必须由用户选择 Payroll 后填充
    ============================================================ */
-let SCRIPT_URL = '';
+let SCRIPT_URL = ''; 
 let payrollList = [];
 let activePayrollName = '';
 
@@ -877,6 +850,7 @@ async function loadPayrollList() {
     setSyncBadge('busy', '读取 Payroll 列表...');
 
     try {
+        // 使用 FIXED_MASTER_URL 获取列表
         const res = await fetch(`${FIXED_MASTER_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
@@ -891,11 +865,13 @@ async function loadPayrollList() {
             html = '<option value="">-- 请选择 Payroll --</option>';
             payrollList.forEach(p => {
                 const displayName = normalizePayrollName(p.name);
+                // value 存 name，以便后续查找
                 html += `<option value="${escapeHtml(p.name)}">${escapeHtml(displayName)}</option>`;
             });
         }
         if (sel) sel.innerHTML = html;
 
+        // 尝试恢复上次选择
         let savedName = '';
         try { savedName = (localStorage.getItem(ACTIVE_NAME_KEY) || '').trim(); } catch (e) {}
         let match = savedName ? payrollList.find(p => p.name === savedName) : null;
@@ -940,18 +916,33 @@ function onPayrollSelectChange() {
     selectPayroll(name);
 }
 
+/**
+ * ★ 核心修复：selectPayroll
+ * 从 payrollList 中找到对应的项，提取其 url 字段（即 App Script URL）
+ * 并将其赋值给全局变量 SCRIPT_URL
+ */
 function selectPayroll(name) {
     const item = payrollList.find(p => p.name === name);
-    if (!item) { setSyncBadge('err', '找不到该 Payroll'); return; }
-    if (!item.url) { alert('该 Payroll 未配置 URL，请联系管理员。'); return; }
+    if (!item) { 
+        setSyncBadge('err', '找不到该 Payroll'); 
+        return; 
+    }
+    
+    // 检查 URL 是否存在且有效
+    if (!item.url) { 
+        alert('该 Payroll 未配置 URL，请联系管理员。'); 
+        return; 
+    }
 
     activePayrollName = name;
+    
+    // ★ 关键：将 SCRIPT_URL 设置为 PAYROLLURL Sheet 中 B 列的 URL
     SCRIPT_URL = item.url;
 
     const urlInput = document.getElementById('currentUrlDisplay');
     if (urlInput) {
         urlInput.value = item.url;
-        urlInput.title = "当前数据源: " + item.url;
+        urlInput.title = "当前数据源 App Script URL: " + item.url;
     }
 
     try { localStorage.setItem(ACTIVE_NAME_KEY, name); } catch (e) {}
@@ -960,17 +951,26 @@ function selectPayroll(name) {
     if (sel) sel.value = name;
 
     setSyncBadge('ok', `已选择: ${normalizePayrollName(name)}`);
+    
+    // 立即加载数据
     loadData();
 }
 
 /* ============================================================
    ★ FIX: fetchJson — 遇到 Unknown action 时继续试下一个别名
+   所有请求都使用全局变量 SCRIPT_URL
    ============================================================ */
 async function fetchJson(actions) {
+    if (!SCRIPT_URL) {
+        console.warn("SCRIPT_URL is empty. Please select a payroll first.");
+        return null;
+    }
+    
     const list = Array.isArray(actions) ? actions : [actions];
     let lastJson = null;
     for (const action of list) {
         try {
+            // 使用动态的 SCRIPT_URL
             const res = await fetch(`${SCRIPT_URL}?action=${action}&_t=${Date.now()}`);
             if (!res.ok) continue;
             const json = await res.json();
@@ -984,6 +984,7 @@ async function fetchJson(actions) {
     }
     return lastJson;
 }
+
 function extractArray(json) {
     if (!json) return [];
     if (Array.isArray(json)) return json;
@@ -994,7 +995,10 @@ function extractArray(json) {
 }
 
 async function loadData() {
-    if (!SCRIPT_URL) { showEmptyState('请从上方下拉框选择一个 Payroll'); return; }
+    if (!SCRIPT_URL) { 
+        showEmptyState('请从上方下拉框选择一个 Payroll'); 
+        return; 
+    }
 
     setSyncBadge('busy', '加载数据中...');
     document.getElementById('dataTableBody').innerHTML =
@@ -1301,7 +1305,7 @@ function computeStats(rows) {
         s.otAmount     += num(r.TimeOTAmount) + num(r.DailyOTAmount);
         s.otDay        += num(r.DailyOTDay);
         s.annualLeave  += num(r.AnnualLeaveDays);
-        s.sickLeave    += num(r.SickLeaveDays);        // ★ FIX: r 不是 row
+        s.sickLeave    += num(r.SickLeaveDays);
         selectedPayments.forEach(f => { s.customPayment += num(r[f]); });
     });
     return s;
@@ -1754,6 +1758,7 @@ function openDetail(code) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows));
         localStorage.setItem(SELECTED_CODE_KEY, emp.Code || '');
         localStorage.setItem(SELECTED_EMP_KEY, JSON.stringify(emp));
+        // ★ FIX: 保存当前的 SCRIPT_URL 到 localStorage，供 detail.html 使用
         localStorage.setItem('payrollScriptUrl', SCRIPT_URL);
     } catch (err) { console.error('localStorage save failed:', err); }
     window.open(DETAIL_URL, '_blank');
@@ -1957,6 +1962,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 启动时加载 Payroll 列表
     loadPayrollList();
 });
 </script>
