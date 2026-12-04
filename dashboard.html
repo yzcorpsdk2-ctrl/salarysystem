@@ -842,6 +842,21 @@ function setSyncBadge(state, text) {
 }
 
 /* ============================================================
+   ★ NEW: Code Formatting Logic
+   ============================================================ */
+function formatCodeDisplay(code) {
+    if (!code) return '-';
+    const str = String(code).trim();
+    // Check if pure number
+    if (/^\d+$/.test(str)) {
+        // Pad with zeros to 4 digits
+        return str.padStart(4, '0');
+    }
+    // Otherwise return as is (e.g., OUT001)
+    return str;
+}
+
+/* ============================================================
    Payroll 列表管理
    ============================================================ */
 async function loadPayrollList() {
@@ -1018,6 +1033,8 @@ async function loadData() {
         const alsRaw   = extractArray(alsJson);
         const otRaw    = extractArray(otJson);
 
+        // Note: With the new backend logic, calcRaw should already contain synced staff from STAFF LOGIN RECORD
+        // We still map them to ensure consistency in our local object structure
         const activeStaff = staffRaw
             .map(r => {
                 const code = String(pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || '').trim().replace(/^'/, '');
@@ -1053,7 +1070,20 @@ async function loadData() {
             otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount','DAILY_OT_AMOUNT']));
         });
 
-        mergedRows = mergeData(activeStaff, calcRaw);
+        // Merge logic: Since backend now syncs, calcRaw is the primary source.
+        // We enrich it with ALS/OT data.
+        mergedRows = calcRaw.map(c => {
+             // Ensure basic fields exist even if backend sent minimal data
+             return {
+                 Situation: c.Situation || 'ACTIVE',
+                 GroupName: c.GroupName || '',
+                 Code: c.Code || '',
+                 Name: c.Name || '',
+                 BasicSalary: c.BasicSalary !== undefined ? c.BasicSalary : 0,
+                 ...c // Override with any other fields from calculation sheet
+             };
+        });
+        
         mergedRows.forEach(row => enrichRow(row, alsMap, otMap));
 
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows)); } catch (e) {}
@@ -1075,67 +1105,7 @@ async function loadData() {
     }
 }
 
-function mergeData(activeStaff, calcData) {
-    const activeByCode = {};
-    const activeByName = {};
-    activeStaff.forEach(e => {
-        if (e.Code) activeByCode[e.Code] = e;
-        const nk = e.Name.toLowerCase();
-        if (nk && !activeByName[nk]) activeByName[nk] = e;
-    });
-
-    const result = [];
-    const seenCodes = new Set();
-    const seenNames = new Set();
-
-    if (calcData.length > 0) {
-        calcData.forEach(c => {
-            const code = String(c.Code || '').trim().replace(/^'/, '');
-            const nk = String(c.Name || '').trim().toLowerCase();
-            if (!code && !nk) return;
-            if (code && seenCodes.has(code)) return;
-            if (nk && seenNames.has(nk)) return;
-
-            const emp = (code && activeByCode[code]) || (nk && activeByName[nk]) || null;
-
-            let situation = String(c.Situation || '').trim().toUpperCase();
-            if (!situation && emp) situation = String(emp.Situation || '').toUpperCase();
-            if (!situation) situation = 'ACTIVE';
-
-            result.push({
-                ...(emp || {}),
-                ...c,
-                Situation: situation,
-                GroupName: c.GroupName || (emp ? emp.GroupName : ''),
-                Code: code || (emp ? emp.Code : ''),
-                Name: c.Name || (emp ? emp.Name : ''),
-                BasicSalary: (c.BasicSalary !== undefined && c.BasicSalary !== null && c.BasicSalary !== '')
-                    ? c.BasicSalary : (emp ? emp.Salary : 0),
-                _placeholder: false
-            });
-            if (code) seenCodes.add(code);
-            if (nk) seenNames.add(nk);
-        });
-    } else {
-        activeStaff.forEach(emp => {
-            const nk = emp.Name.toLowerCase();
-            if (seenCodes.has(emp.Code) || seenNames.has(nk)) return;
-            result.push({
-                Situation: emp.Situation,
-                GroupName: emp.GroupName,
-                Code: emp.Code,
-                Name: emp.Name,
-                BasicSalary: emp.Salary,
-                _placeholder: true
-            });
-            seenCodes.add(emp.Code);
-            seenNames.add(nk);
-        });
-    }
-
-    return result;
-}
-
+// Simplified merge since backend does the heavy lifting now
 function enrichRow(row, alsMap, otMap) {
     const code = String(row.Code || '').trim();
     const nk = String(row.Name || '').trim().toLowerCase();
@@ -1730,7 +1700,9 @@ function renderTable() {
                 const badgeCls = st === 'ACTIVE' ? 'active' : (st === 'PENDING' ? 'pending' : 'inactive');
                 cell = `<span class="status-badge ${badgeCls}">${escapeHtml(emp.Situation || '-')}</span>`;
             } else if (h === 'Code') {
-                cell = `<span class="code-badge">${highlight(emp.Code || '-', searchTerm)}</span>`;
+                // ★ FIX: Use formatCodeDisplay for 0000 formatting
+                const displayCode = formatCodeDisplay(emp.Code);
+                cell = `<span class="code-badge">${highlight(displayCode, searchTerm)}</span>`;
             } else if (h === 'GroupName') {
                 cell = highlight(emp.GroupName || '-', searchTerm);
             } else if (h === 'LastUpdated') {
