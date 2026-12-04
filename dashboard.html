@@ -1033,41 +1033,47 @@ async function loadData() {
         const alsRaw   = extractArray(alsJson);
         const otRaw    = extractArray(otJson);
 
-        // Note: With the new backend logic, calcRaw should already contain synced staff from STAFF LOGIN RECORD
-        // We still map them to ensure consistency in our local object structure
-        
         // ★ OPTIMIZATION: 严格过滤 Situation 必须为 ACTIVE
-        // 同时增加了对银行和社保参考信息的提取
-        const activeStaff = staffRaw
-            .map(r => {
+        // 1. 构建允许列表 (White List)
+        const allowedCodes = new Set();
+        const activeStaffMap = new Map(); // 用于快速查找基础信息
+
+        staffRaw.forEach(r => {
+            // 兼容多种状态字段名
+            const situation = String(pickField(r, ['Situation','SITUATION','Status','STATUS']) || 'ACTIVE').trim().toUpperCase();
+            
+            // 只有 ACTIVE 的才纳入
+            if (situation === 'ACTIVE') {
                 const code = String(pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || '').trim().replace(/^'/, '');
                 const name = String(pickField(r, ['Name','NAME','StaffName','Nama']) || '').trim();
-                const group = String(pickField(r, ['GroupName','Group','GROUP','KUMPULAN','Kumpulan']) || '').trim();
-                const situation = String(pickField(r, ['Situation','SITUATION','Status','STATUS']) || 'ACTIVE').trim().toUpperCase();
-                const salary = parseFloat(pickField(r, ['Salary','SALARY','BasicSalary','GAJI','Gaji']) || 0) || 0;
                 
-                // ★ 新增：提取银行和社保参考信息
-                const bankName = String(pickField(r, ['BankNama','BankName','SLRBankNama']) || '').trim();
-                const bankAcc = String(pickField(r, ['BankAccountNo','BankAcc','SLRBankAccountNo']) || '').trim();
-                const epfRef = String(pickField(r, ['EPF','EPFNo','SLREPF']) || '').trim();
-                const perkesoRef = String(pickField(r, ['PERKESO','SOCSO','SLRPERKESO']) || '').trim();
-                const eisRef = String(pickField(r, ['EIS','SLREIS']) || '').trim();
+                if (code && name) {
+                    allowedCodes.add(code);
+                    
+                    // 存储基础信息用于后续合并
+                    const bankName = String(pickField(r, ['BankNama','BankName','SLRBankNama']) || '').trim();
+                    const bankAcc = String(pickField(r, ['BankAccountNo','BankAcc','SLRBankAccountNo']) || '').trim();
+                    const epfRef = String(pickField(r, ['EPF','EPFNo','SLREPF']) || '').trim();
+                    const perkesoRef = String(pickField(r, ['PERKESO','SOCSO','SLRPERKESO']) || '').trim();
+                    const eisRef = String(pickField(r, ['EIS','SLREIS']) || '').trim();
+                    const group = String(pickField(r, ['GroupName','Group','GROUP','KUMPULAN','Kumpulan']) || '').trim();
+                    const salary = parseFloat(pickField(r, ['Salary','SALARY','BasicSalary','GAJI','Gaji']) || 0) || 0;
 
-                return { 
-                    Code: code, 
-                    Name: name, 
-                    GroupName: group, 
-                    Situation: situation, 
-                    Salary: salary,
-                    // 映射到目标字段
-                    SLRBankNama: bankName,
-                    SLRBankAccountNo: bankAcc,
-                    SLREPF: epfRef,
-                    SLRPERKESO: perkesoRef,
-                    SLREIS: eisRef
-                };
-            })
-            .filter(s => s.Code && s.Name && s.Situation === 'ACTIVE');
+                    activeStaffMap.set(code, {
+                        Code: code,
+                        Name: name,
+                        GroupName: group,
+                        Situation: situation,
+                        Salary: salary,
+                        SLRBankNama: bankName,
+                        SLRBankAccountNo: bankAcc,
+                        SLREPF: epfRef,
+                        SLRPERKESO: perkesoRef,
+                        SLREIS: eisRef
+                    });
+                }
+            }
+        });
 
         const alsMap = {};
         alsRaw.forEach(r => {
@@ -1093,21 +1099,28 @@ async function loadData() {
             otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount','DAILY_OT_AMOUNT']));
         });
 
-        // Merge logic: Since backend now syncs, calcRaw is the primary source.
-        // We enrich it with ALS/OT data and Staff Info (Bank/Social Security).
-        mergedRows = calcRaw.map(c => {
-             // Ensure basic fields exist even if backend sent minimal data
-             return {
-                 Situation: c.Situation || 'ACTIVE',
-                 GroupName: c.GroupName || '',
-                 Code: c.Code || '',
-                 Name: c.Name || '',
-                 BasicSalary: c.BasicSalary !== undefined ? c.BasicSalary : 0,
-                 ...c // Override with any other fields from calculation sheet
-             };
-        });
+        // Merge logic: 
+        // 1. 遍历计算表 (calcRaw)
+        // 2. 只有当 Code 在 allowedCodes 中，或者该行本身标记为 ACTIVE 时才保留
+        mergedRows = calcRaw
+            .filter(c => {
+                const code = String(c.Code || '').trim();
+                const sit = String(c.Situation || '').toUpperCase();
+                // 白名单机制：必须在 STAFF LOGIN RECORD 中是 ACTIVE，或者当前行明确标记为 ACTIVE
+                return allowedCodes.has(code) || sit === 'ACTIVE';
+            })
+            .map(c => {
+                 return {
+                     Situation: c.Situation || 'ACTIVE',
+                     GroupName: c.GroupName || '',
+                     Code: c.Code || '',
+                     Name: c.Name || '',
+                     BasicSalary: c.BasicSalary !== undefined ? c.BasicSalary : 0,
+                     ...c // Override with any other fields from calculation sheet
+                 };
+            });
         
-        mergedRows.forEach(row => enrichRow(row, alsMap, otMap, activeStaff));
+        mergedRows.forEach(row => enrichRow(row, alsMap, otMap, activeStaffMap));
 
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows)); } catch (e) {}
 
@@ -1129,13 +1142,13 @@ async function loadData() {
 }
 
 // Simplified merge since backend does the heavy lifting now
-// ★ Updated to accept activeStaff for bank/social security info enrichment
-function enrichRow(row, alsMap, otMap, activeStaff) {
+// ★ Updated to accept activeStaffMap for bank/social security info enrichment
+function enrichRow(row, alsMap, otMap, activeStaffMap) {
     const code = String(row.Code || '').trim();
     const nk = String(row.Name || '').trim().toLowerCase();
     
-    // Find matching staff from the filtered active list
-    const staffInfo = activeStaff.find(s => s.Code === code || s.Name.toLowerCase() === nk);
+    // Find matching staff from the filtered active map
+    const staffInfo = activeStaffMap.get(code);
 
     const als = alsMap[code] || alsMap[nk];
     const ot  = otMap[code]  || otMap[nk];
@@ -1162,6 +1175,7 @@ function enrichRow(row, alsMap, otMap, activeStaff) {
         // Also ensure Basic Info is up to date
         if (!row.GroupName) row.GroupName = staffInfo.GroupName;
         if (!row.Situation) row.Situation = staffInfo.Situation;
+        if (!row.BasicSalary && staffInfo.Salary) row.BasicSalary = staffInfo.Salary;
     }
 }
 
