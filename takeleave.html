@@ -290,7 +290,7 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                 <input type="text" id="appRemark" class="form-input" placeholder="选填：如医生纸编号、事由等">
             </div>
             <div class="form-group form-full">
-                <label>上传附件（仅限 1 张图片：JPG / PNG 等）</label>
+                <label>上传附件（仅限 1 张图片：JPG / PNG 等，< 1MB）</label>
                 <div class="file-input-wrap">
                     <input type="file" id="appFile" accept="image/*" onchange="handleFileSelect(this, 'appFilePreview')">
                 </div>
@@ -541,6 +541,13 @@ function handleFileSelect(input, previewId) {
         return;
     }
 
+    // 检查文件大小 (1MB = 1024 * 1024 bytes)
+    if (file.size > 1024 * 1024) {
+        alert('图片太大！请上传小于 1MB 的图片。');
+        input.value = '';
+        return;
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
         preview.style.display = 'flex';
@@ -617,7 +624,14 @@ async function submitLeave() {
        console.log("Response received:", json);
 
        if (json.status === 'success') {
-           alert(`✅ 申请已提交！\n申请编号: #${json.acch}\n附件已上传至 GitHub。`);
+           let msg = `✅ 申请已提交！\n申请编号: #${json.acch}\n`;
+           if (json.fileUrl && json.fileUrl.startsWith('http')) {
+               msg += '📎 附件已成功上传至 GitHub。\n';
+           } else if (json.fileUrl) {
+               msg += '⚠️ 附件上传遇到问题: ' + json.fileUrl + '\n';
+           }
+           
+           alert(msg);
            
            toggleAppPanel(false);
            
@@ -637,7 +651,7 @@ async function submitLeave() {
         btn.textContent = originalText;
     }
 }
-    
+
 function renderRecords() {
     const tbody = document.getElementById('recordsBody');
     if (leaveRecords.length === 0) {
@@ -664,7 +678,7 @@ function renderViewRow(r, idx) {
     if (r.fileUrl && r.fileUrl.startsWith('http')) {
         fileHtml = `<a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 查看附件</a>`;
     } else if (r.fileUrl) {
-        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;">上传错误</span>`;
+        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;" title="${escapeHtml(r.fileUrl)}">上传错误</span>`;
     }
 
     return `
