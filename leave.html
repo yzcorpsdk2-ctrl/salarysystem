@@ -27,7 +27,7 @@
   body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; min-height: 100vh; padding-bottom: 50px; }
 
   /* ============================================================
-     NAVBAR STYLES
+     NAVBAR STYLES (完全复刻 dashboard.html)
      ============================================================ */
   .navbar {
     position: sticky; top: 0; z-index: 200;
@@ -105,9 +105,19 @@
   .dropdown-menu a:hover { background: var(--navy-soft); color: var(--navy); }
   .dropdown-menu .divider { height: 1px; background: var(--line-soft); margin: 0.3rem 0.5rem; }
 
-  /* TIPS BUTTON */
+  /* NAV ACTIONS (Tips + MENU 靠右并排) */
+  .nav-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    align-self: center;
+    flex-wrap: nowrap;
+  }
+  .nav-actions .nav-chat { margin-left: 0; }
+
+  /* NAV CHAT BUTTON (通用样式，同时用于 Tips 和 MENU) */
   .nav-chat {
-    margin-left: auto; align-self: center;
     display: inline-flex; align-items: center; gap: 0.45rem;
     padding: 0.5rem 1rem; border: none; border-radius: 20px;
     background: linear-gradient(135deg, #2f7fe0 0%, #1a4f8a 100%);
@@ -116,6 +126,7 @@
     cursor: pointer; white-space: nowrap;
     box-shadow: 0 3px 12px rgba(47,127,224,0.4);
     transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    text-decoration: none;
   }
   .nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
   .nav-chat .pulse {
@@ -260,12 +271,15 @@
     .navbar .nav-brand .brand-text { display: none; }
     .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
     .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
+    .nav-actions { gap: 6px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ✅ 顶端导航栏开始 (Updated to match Dashboard) -->
+<!-- ============================================================
+     NAVBAR (完全按 dashboard.html 复刻 + Tips & MENU 并排靠右)
+     ============================================================ -->
 <nav class="navbar">
     <div class="nav-brand">
         <span class="logo">G</span>
@@ -273,7 +287,7 @@
     </div>
     <div class="nav-links" id="navLinks">
         <button class="nav-back" id="backBtn" title="返回上一页">⏎</button>
-        
+
         <!-- FILES Dropdown -->
         <div class="nav-dropdown" id="filesDropdown">
             <button class="nav-item" data-dropdown-toggle="files">FILES <i class="fas fa-caret-down"></i></button>
@@ -288,11 +302,11 @@
                 <a href="eis.html">📋 EIS</a>
                 <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
                 <div class="divider"></div>
-                <a href="companysetting.html">⚙️ COMPANY SETTING</a>
+                <a href="setting.html">⚙️ SETTING</a>
                 <a href="public.html">📰 Public Days Setting</a>
-                <a href="hrdcorp.html">📓 HRD Corp</a>
+                <a href="takeleave.html">📓 Take Leave Record</a>
                 <a href="salarysumview.html">📊 Salary View</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
             </div>
         </div>
 
@@ -300,7 +314,7 @@
         <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
         <a class="nav-item active" href="leave.html">TIMECARD REPORT</a>
 
-        <!-- OVERTIME Dropdown (Split into two) -->
+        <!-- OVERTIME Dropdown -->
         <div class="nav-dropdown" id="overtimeDropdown">
             <button class="nav-item" data-dropdown-toggle="overtime">OVERTIME <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
@@ -320,13 +334,8 @@
             </div>
         </div>
 
-        <!-- SETTING Dropdown (Modified as requested) -->
-        <div class="nav-dropdown" id="settingDropdown">
-            <button class="nav-item" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
-            <div class="dropdown-menu">
-                <a href="javascript:void(0)" onclick="openSettingCenter()">⚙️ COMPANY SETTING</a>
-            </div>
-        </div>
+        <!-- SETTING (独立 nav-item, 保留 openSettingCenter 原有功能) -->
+        <button class="nav-item" onclick="openSettingCenter()" title="Buka Setting Center">SETTING</button>
 
         <!-- OTHERS Dropdown -->
         <div class="nav-dropdown" id="othersDropdown">
@@ -335,19 +344,23 @@
                 <a href="index.html">📝 Menu</a>
                 <div class="divider"></div>
                 <a href="public.html">📰 Public Days Setting</a>
-                <a href="hrdcorp.html">📓 HRD Corp</a>
+                <a href="takeleave.html">📓 Take Leave Record</a>
                 <a href="salarysumview.html">📊 Salary View</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
             </div>
         </div>
     </div>
 
-    <!-- Tips Button -->
-    <button class="nav-chat" type="button" onclick="openTipsChoice()">
-        <span class="pulse"></span> 💬 Tips & Panduan
-    </button>
+    <!-- 右侧动作区：Tips & Panduan + MENU 并排靠右 -->
+    <div class="nav-actions">
+        <button class="nav-chat" type="button" onclick="openTipsChoice()" title="Tips & Panduan">
+            <span class="pulse"></span> 💬 Tips &amp; Panduan
+        </button>
+        <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+            <span class="pulse"></span> 🍽️ MENU
+        </a>
+    </div>
 </nav>
-<!-- ✅ 顶端导航栏结束 -->
 
 <div class="toolbar" id="tour-toolbar">
   <div class="toolbar-left">
@@ -362,7 +375,6 @@
       <input type="text" id="deployUrlInput" placeholder="Apps Script URL...">
       <button onclick="applyUrl()">🔗 Apply</button>
     </div>
-    <!-- Removed standalone SETTING button as it's now in Navbar -->
     <button class="btn-outline btn-primary" id="manualSaveBtn" onclick="manualSave()">💾 Simpan</button>
     <span class="sync-badge" id="syncBadge"><span class="dot"></span><span id="syncText">Sedia</span></span>
     <button class="btn-outline btn-success" onclick="loadData()">🔄 Muat Semula</button>
@@ -629,13 +641,12 @@ const READONLY_COLS = ['ID KOD','SITUATION','GROUP','NAME','SHIF','GAJI',
   'Total Break Time(h)','Total Work Time(h)','Total Over/Less Time (h)',
   'SITUATION WORK TIME','TOTAL DEDUCTION(RM)','THIS AL REMAIN','THIS SL REMAIN'];
 
-// ✅ 修复：在 STATUS_OPTIONS 中添加 HALF ANNUAL LEAVE
 const STATUS_OPTIONS = ['', 'ANNUAL LEAVE','UNPAID LEAVE','HALF DAY LEAVE','HALF ANNUAL LEAVE','SICK LEAVE','OFF DAY','UNDEDUCTION LEAVE','MATERNITY LEAVE'];
 const STATUS_COLORS = {
   'ANNUAL LEAVE': { bg: '#fca5a5', color: '#7f1d1d' },
   'UNPAID LEAVE': { bg: '#bbf7d0', color: '#14532d' },
   'HALF DAY LEAVE': { bg: '#bae6fd', color: '#0c4a6e' },
-  'HALF ANNUAL LEAVE': { bg: '#fed7aa', color: '#7c2d12' }, // 新增：半日年假颜色
+  'HALF ANNUAL LEAVE': { bg: '#fed7aa', color: '#7c2d12' },
   'SICK LEAVE': { bg: '#fef08a', color: '#713f12' },
   'OFF DAY': { bg: '#1e3a8a', color: '#ffffff' },
   'UNDEDUCTION LEAVE': { bg: '#c7d2fe', color: '#312e81' },
@@ -739,7 +750,7 @@ function startTour() {
 function nextTourStep() {
   tourStepIndex++;
   if (tourStepIndex >= tourSteps.length) { endTour(); return; }
-  
+
   const step = tourSteps[tourStepIndex];
   const el = document.getElementById(step.elementId);
   const highlight = document.getElementById('tourHighlight');
@@ -783,9 +794,8 @@ function getObfuscatedPass() {
 }
 
 function openSettingCenter() {
-  // Close any open dropdowns first
   document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
-  
+
   document.getElementById('settingModal').classList.add('show');
   document.getElementById('settingStep1').style.display = 'block';
   document.getElementById('settingStep2').style.display = 'none';
@@ -960,7 +970,6 @@ function computeRow(r) {
     const hourly = (gaji/30)/7.5;
     deduct = hourly * hrs;
   }
-  // ✅ 修复：HALF ANNUAL LEAVE 不扣款，只扣年假
 
   return { segH, workMin, otMin: overLessMin, swt, hl, deduct };
 }
@@ -1080,10 +1089,9 @@ function updateDashboardStats() {
       if (s === 'UNPAID LEAVE') countUNPL++;
       if (s === 'OFF DAY') countOFF++;
       if (s === 'HALF DAY LEAVE') countHALF++;
-      // ✅ 修复：HALF ANNUAL LEAVE 算作 0.5 天年假
       if (s === 'HALF ANNUAL LEAVE') {
         countAL += 0.5;
-        countHALF++; // 也计入 HALF 统计
+        countHALF++;
       }
       if (s === 'UNDEDUCTION LEAVE') countUNDD++;
       if (s === 'MATERNITY LEAVE') countMTNT++;
