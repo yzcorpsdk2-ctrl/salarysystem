@@ -29,7 +29,7 @@
             -webkit-font-smoothing: antialiased; font-size: 14px;
         }
 
-        /* ==================== NAVBAR ==================== */
+        /* ==================== NAVBAR (与 dashboard.html 完全一致) ==================== */
         .navbar {
             position: sticky; top: 0; z-index: 200;
             display: flex; align-items: stretch; flex-wrap: wrap;
@@ -85,21 +85,22 @@
         .nav-dropdown > .nav-item { padding-right: 0.55rem; }
         .nav-dropdown > .nav-item .fa-caret-down { font-size: 0.6rem; margin-left: 0.2rem; opacity: 0.7; }
         .dropdown-menu {
-            display: none; position: absolute; top: 100%; left: 0; min-width: 180px;
-            background: var(--dropdown-bg); border-radius: 8px;
-            box-shadow: var(--dropdown-shadow); padding: 0.4rem 0;
-            z-index: 300; border: 1px solid var(--line); animation: fadeSlide 0.15s ease;
+            display: none; position: absolute; top: 100%; left: 0;
+            min-width: 180px; background: var(--dropdown-bg);
+            border-radius: 8px; box-shadow: var(--dropdown-shadow);
+            padding: 0.4rem 0; z-index: 300; border: 1px solid var(--epf-border);
+            animation: fadeSlide 0.15s ease;
         }
         .nav-dropdown.open .dropdown-menu { display: block; }
         @keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
         .dropdown-menu a {
-            display: flex; align-items: center; gap: 0.5rem;
-            padding: 0.5rem 1rem; color: #1e293b; text-decoration: none;
-            font-size: 0.78rem; font-weight: 500; transition: background 0.12s; white-space: nowrap;
+            display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+            color: var(--epf-text); text-decoration: none; font-size: 0.78rem;
+            font-weight: 500; transition: background 0.12s; white-space: nowrap;
         }
-        .dropdown-menu a:hover { background: var(--navy-soft); color: var(--navy); }
-        .dropdown-menu .divider { height: 1px; background: var(--line-soft); margin: 0.3rem 0.5rem; }
+        .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+        .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
 
         .nav-chat {
             margin-left: auto; align-self: center;
@@ -111,6 +112,7 @@
             cursor: pointer; white-space: nowrap;
             box-shadow: 0 3px 12px rgba(47,127,224,0.4);
             transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+            text-decoration: none;
         }
         .nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
         .nav-chat .pulse {
@@ -418,7 +420,7 @@
 </head>
 <body>
 
-<!-- ==================== 顶部深色导航栏 ==================== -->
+<!-- ==================== 顶部深色导航栏 (完全复刻 dashboard.html) ==================== -->
 <nav class="navbar">
     <div class="nav-brand">
         <span class="logo">G</span>
@@ -441,11 +443,11 @@
                 <a href="eis.html">📋 EIS</a>
                 <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
                 <div class="divider"></div>
-                <a href="companysetting.html">⚙️ COMPANY SETTING</a>
+                <a href="setting.html">⚙️ SETTING</a>
                 <a href="public.html">📰 Public Days Setting</a>
-                <a href="hrdcorp.html">📓 HRD Corp</a>
+                <a href="takeleave.html">📓 Take Leave Record</a>
                 <a href="salarysumview.html">📊 Salary View</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
             </div>
         </div>
 
@@ -453,7 +455,7 @@
         <a class="nav-item active" href="staffinfo.html">EMPLOYEES</a>
         <a class="nav-item" href="leave.html">TIMECARD REPORT</a>
 
-        <!-- MODIFIED: OVERTIME Dropdown -->
+        <!-- OVERTIME Dropdown -->
         <div class="nav-dropdown" id="overtimeDropdown">
             <button class="nav-item" data-dropdown-toggle="overtime">OVERTIME <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
@@ -462,6 +464,7 @@
             </div>
         </div>
 
+        <!-- CARUMAN Dropdown -->
         <div class="nav-dropdown" id="carumanDropdown">
             <button class="nav-item" data-dropdown-toggle="caruman">CARUMAN <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
@@ -472,27 +475,25 @@
             </div>
         </div>
 
-        <!-- REMOVED: Independent SETTING Link -->
-        <!-- <a class="nav-item" href="companysetting.html">SETTING</a> -->
+        <a class="nav-item" href="setting.html">SETTING</a>
 
-        <!-- MODIFIED: OTHERS Dropdown (Includes Settings) -->
+        <!-- OTHERS Dropdown -->
         <div class="nav-dropdown" id="othersDropdown">
             <button class="nav-item" data-dropdown-toggle="others">OTHERS <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
                 <a href="index.html">📝 Menu</a>
                 <div class="divider"></div>
-                <a href="companysetting.html">⚙️ COMPANY SETTING</a>
                 <a href="public.html">📰 Public Days Setting</a>
-                <a href="hrdcorp.html">📓 HRD Corp</a>
+                <a href="takeleave.html">📓 Take Leave Record</a>
                 <a href="salarysumview.html">📊 Salary View</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
             </div>
         </div>
     </div>
 
-    <button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
-        <span class="pulse"></span> 💬 Request Chat
-    </button>
+    <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+        <span class="pulse"></span> 🍽️ MENU
+    </a>
 </nav>
 
 <!-- ==================== 工具栏 ==================== -->
@@ -559,13 +560,13 @@
                     <option value="Pending">Pending</option>
                 </select>
             </div>
-            
+
             <!-- [新增] 搜索框 -->
             <div class="filter-group">
                 <label for="searchInput">🔍 Cari Nama / Code</label>
                 <input type="text" id="searchInput" placeholder="Taip nama atau code...">
             </div>
-            
+
             <div class="filter-group" style="flex:0 1 auto;min-width:80px;">
                 <button class="btn btn-gray" style="width:100%;" onclick="goBackToIndex()">← Kembali</button>
             </div>
@@ -627,7 +628,7 @@
 
 <script>
     /* ============================================================
-       NAVBAR LOGIC
+       NAVBAR LOGIC (与 dashboard 完全一致)
        ============================================================ */
     document.addEventListener('DOMContentLoaded', function() {
         const backBtn = document.getElementById('backBtn');
@@ -695,7 +696,7 @@
     // DOM Elements
     const branchSelect = document.getElementById('branchSelect');
     const statusSelect = document.getElementById('statusSelect');
-    const searchInput = document.getElementById('searchInput'); // [新增] 获取搜索框元素
+    const searchInput = document.getElementById('searchInput');
     const staffListEl = document.getElementById('staffList');
     const statusBar = document.getElementById('statusBar');
     const otherBranchContainer = document.getElementById('otherBranchContainer');
@@ -949,7 +950,6 @@
             let staff = [];
             const branchSet = new Set();
 
-            // 如果是对象数组（你的 Apps Script 返回的就是这种格式）
             if (typeof firstRow === 'object' && !Array.isArray(firstRow)) {
                 for (const row of dataArray) {
                     const code = (row.Code || '').toString().trim();
@@ -985,7 +985,6 @@
                         PhoneType: (row.PhoneType || '').toString().trim(),
                         SignupDate: (row.SignupDate || '').toString().trim(),
                         UpdateDate: (row.UpdateDate || '').toString().trim(),
-                        // 新增的预设字段
                         PresetSituation: (row.PresetSituation || '').toString().trim(),
                         PresetDateTime: (row.PresetDateTime || '').toString().trim(),
                         IsPresetApplied: (row.IsPresetApplied || 'FALSE').toString().trim().toUpperCase(),
@@ -997,7 +996,6 @@
                     }
                 }
             } else {
-                // 数组格式（旧版备份）
                 const idx = {
                     situation: 1, loginPwd: 28, name: 4, code: 3, group: 2,
                     jantina: 5, tarikhLahir: 6, salary: 7, ic: 8, jawatan: 9,
@@ -1060,7 +1058,6 @@
             const msg = t('connected').replace('{count}', staff.length);
             updateStatus(msg, 'success');
 
-            // 加载完成后检查预设提醒
             checkPresetReminders();
 
             return true;
@@ -1080,12 +1077,11 @@
     //  预设提醒逻辑
     // ============================================================
     function checkPresetReminders() {
-        // 检查是否在2小时冷却期内
         const lastCloseTime = localStorage.getItem('presetToastClosedAt');
         if (lastCloseTime) {
             const hoursDiff = (new Date().getTime() - parseInt(lastCloseTime)) / (1000 * 60 * 60);
             if (hoursDiff < 2) {
-                return; // 2小时内不再提醒
+                return;
             }
         }
 
@@ -1093,15 +1089,12 @@
         const overdueStaff = [];
 
         allStaff.forEach(staff => {
-            // 必须有预设时间、预设状态，且未完成
             if (staff.PresetDateTime && staff.PresetSituation && staff.IsPresetApplied !== 'TRUE') {
-                // 处理时间格式，兼容 datetime-local (YYYY-MM-DDTHH:mm) 和标准格式
                 let presetTime = new Date(staff.PresetDateTime).getTime();
                 if (isNaN(presetTime)) {
-                    // 尝试替换空格为 T
                     presetTime = new Date(staff.PresetDateTime.replace(' ', 'T')).getTime();
                 }
-                
+
                 if (!isNaN(presetTime) && now >= presetTime) {
                     overdueStaff.push(staff);
                 }
@@ -1118,7 +1111,7 @@
     function showReminderToast(staffList) {
         const toast = document.getElementById('reminderToast');
         const body = document.getElementById('reminderBody');
-        
+
         let html = '';
         staffList.forEach(s => {
             let dateStr = s.PresetDateTime;
@@ -1126,7 +1119,7 @@
                 const d = new Date(s.PresetDateTime);
                 if (!isNaN(d.getTime())) dateStr = d.toLocaleString();
             } catch(e) {}
-            
+
             html += `
                 <div class="reminder-item">
                     <strong>${s.Name} (${s.Code})</strong><br>
@@ -1135,18 +1128,16 @@
                 </div>
             `;
         });
-        
+
         body.innerHTML = html;
         toast.style.display = 'block';
     }
 
     function closeReminderToast() {
         document.getElementById('reminderToast').style.display = 'none';
-        // 记录关闭时间，2小时后才允许再次弹出
         localStorage.setItem('presetToastClosedAt', new Date().getTime().toString());
     }
 
-    // 每 10 分钟自动检查一次
     setInterval(checkPresetReminders, 10 * 60 * 1000);
 
     // ============================================================
@@ -1165,19 +1156,16 @@
         }
 
         const selectedStatus = statusSelect.value;
-        // [新增] 获取搜索关键词并转为小写
         const searchTerm = (searchInput.value || '').toLowerCase().trim();
 
         let filtered = allStaff;
-        
-        // 原有筛选
+
         if (selectedBranch) filtered = filtered.filter(s => s.GroupName === selectedBranch);
         if (selectedStatus) filtered = filtered.filter(s => s.Situation.toLowerCase() === selectedStatus.toLowerCase());
-        
-        // [新增] 搜索筛选：匹配 Name 或 Code
+
         if (searchTerm) {
-            filtered = filtered.filter(s => 
-                (s.Name && s.Name.toLowerCase().includes(searchTerm)) || 
+            filtered = filtered.filter(s =>
+                (s.Name && s.Name.toLowerCase().includes(searchTerm)) ||
                 (s.Code && s.Code.toLowerCase().includes(searchTerm))
             );
         }
@@ -1305,7 +1293,7 @@
     });
 
     // ============================================================
-    //  SHOW PROFILE (包含预设字段)
+    //  SHOW PROFILE
     // ============================================================
     function showProfile(user) {
         filterSection.style.display = 'none';
@@ -1314,11 +1302,11 @@
         profileFields.innerHTML = '';
 
         const fields = [
-            'Situation', 
-            'PresetSituation', 
-            'PresetDateTime', 
-            'IsPresetApplied', 
-            'PresetNotifiedAt', // 新增的预设字段
+            'Situation',
+            'PresetSituation',
+            'PresetDateTime',
+            'IsPresetApplied',
+            'PresetNotifiedAt',
             'GroupName', 'Code', 'Name', 'Jantina', 'TarikhLahir',
             'Salary', 'IC', 'Jawatan', 'TarikhMasukKerja', 'TelefonNo', 'Email',
             'ShiftType', 'OffDay', 'AlamatTetap', 'NamaWaris', 'AlamatWaris',
@@ -1328,10 +1316,10 @@
         ];
 
         const labels = {
-            Situation: '📌 Situation (Status)', 
-            PresetSituation: '⏰ 预设状态 (Preset Situation)', 
-            PresetDateTime: '📅 预设时间 (Preset DateTime)', 
-            IsPresetApplied: '✅ 已完成预设 (IsPresetApplied)', 
+            Situation: '📌 Situation (Status)',
+            PresetSituation: '⏰ 预设状态 (Preset Situation)',
+            PresetDateTime: '📅 预设时间 (Preset DateTime)',
+            IsPresetApplied: '✅ 已完成预设 (IsPresetApplied)',
             PresetNotifiedAt: '🔔 上次提醒时间',
             GroupName: 'Group Name', Code: 'Code',
             Name: 'Name', Jantina: 'Jantina', TarikhLahir: 'Tarikh Lahir',
@@ -1368,7 +1356,6 @@
                     if (String(val).toUpperCase() === opt) option.selected = true;
                     input.appendChild(option);
                 });
-                // 允许清空预设
                 const emptyOpt = document.createElement('option');
                 emptyOpt.value = '';
                 emptyOpt.textContent = '-- 无预设 --';
@@ -1397,10 +1384,8 @@
                 input.value = val;
                 input.readOnly = true;
             } else if (key === 'PresetDateTime') {
-                // 使用 datetime-local 格式方便选择时间
                 input = document.createElement('input');
                 input.type = 'datetime-local';
-                // 处理日期格式转换
                 if (val) {
                     try {
                         const d = new Date(val);
@@ -1450,7 +1435,6 @@
                 input.placeholder = 'Klik untuk sunting';
             }
 
-            // 针对所有输入框（除了只读的），添加 change 事件
             if (key !== 'Situation' && key !== 'PresetSituation' && key !== 'PresetDateTime' && key !== 'IsPresetApplied' && key !== 'Code' && key !== 'SignupDate' && key !== 'UpdateDate' && key !== 'PresetNotifiedAt') {
                 input.addEventListener('change', function() {
                     currentUser[key] = this.value;
@@ -1475,7 +1459,7 @@
     }
 
     // ============================================================
-    //  SAVE PROFILE (含自动完成检测)
+    //  SAVE PROFILE
     // ============================================================
     function saveProfile() {
         if (!currentUser || !currentUser.Code) {
@@ -1491,9 +1475,8 @@
         inputs.forEach(el => {
             const field = el.dataset.field;
             if (field && field !== 'Code' && field !== 'SignupDate' && field !== 'UpdateDate' && field !== 'PresetNotifiedAt') {
-                // datetime-local 的值需要转成标准格式
                 if (field === 'PresetDateTime' && el.value) {
-                    currentUser[field] = el.value; // 例如 2026-11-12T17:20
+                    currentUser[field] = el.value;
                 } else {
                     currentUser[field] = el.value;
                 }
@@ -1508,7 +1491,6 @@
 
         currentUser.UpdateDate = new Date().toISOString();
 
-        // 自动完成检测：如果当前状态等于预设状态，自动设为 TRUE
         if (currentUser.PresetSituation && currentUser.Situation === currentUser.PresetSituation) {
             currentUser.IsPresetApplied = 'TRUE';
         }
@@ -1543,7 +1525,6 @@
             Situation: currentUser.Situation || 'Unknown',
             SignupDate: currentUser.SignupDate || '',
             UpdateDate: currentUser.UpdateDate || '',
-            // 新增的预设字段
             PresetSituation: currentUser.PresetSituation || '',
             PresetDateTime: currentUser.PresetDateTime || '',
             IsPresetApplied: currentUser.IsPresetApplied || 'FALSE',
@@ -1572,7 +1553,6 @@
                 const idx = allStaff.findIndex(s => s.Code === currentUser.Code);
                 if (idx !== -1) allStaff[idx] = { ...currentUser };
 
-                // 更新完成后，刷新提醒
                 checkPresetReminders();
 
                 setTimeout(() => {
@@ -1649,8 +1629,8 @@
         { key: 'YellowCard',       label: '🟨 Kad Kebersihan (Yellow Card)' },
         { key: 'LoginPassword',    label: '🔒 Login Password' },
         { key: 'PhoneType',        label: '📱 Phone Type' },
-        { key: 'PresetSituation',  label: '⏰ 预设状态' }, // 新增
-        { key: 'PresetDateTime',   label: '📅 预设时间' }  // 新增
+        { key: 'PresetSituation',  label: '⏰ 预设状态' },
+        { key: 'PresetDateTime',   label: '📅 预设时间' }
     ];
 
     function openAddStaffModal() {
@@ -1691,8 +1671,7 @@
             const el = document.getElementById('add_' + f.key);
             payload[f.key] = el ? el.value.trim() : '';
         });
-        
-        // 确保新员工默认未完成预设
+
         payload.IsPresetApplied = 'FALSE';
 
         if (!payload.Code || !payload.Name) {
@@ -1817,11 +1796,9 @@
 
         branchSelect.addEventListener('change', handleBranchChange);
         statusSelect.addEventListener('change', renderStaffList);
-        
-        // [新增] 监听搜索框输入事件
+
         searchInput.addEventListener('input', renderStaffList);
 
-        // 弹窗外部点击关闭
         const addOverlay = document.getElementById('addStaffOverlay');
         if (addOverlay) {
             addOverlay.addEventListener('click', function(e) {
@@ -1830,10 +1807,8 @@
         }
     }
 
-    // 每 10 分钟自动检查一次预设
     setInterval(checkPresetReminders, 10 * 60 * 1000);
 
-    // START
     init();
 </script>
 </body>
