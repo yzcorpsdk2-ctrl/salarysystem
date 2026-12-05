@@ -559,7 +559,6 @@ function clearFileInput(inputId, previewId) {
     preview.style.display = 'none';
 }
 
-// ★ 修复：将 readFileAsBase64 移到全局作用域
 function readFileAsBase64(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -591,31 +590,48 @@ async function submitLeave() {
 
     try {
        let fileData = null;
-if (fileInput.files[0]) {
-    fileData = await readFileAsBase64(fileInput.files[0]);
-}
-const payload = { name, code, group, date, typeLeave: type, remark, appliedBy: currentUser.id, fileData };
-        const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, {
-            method: 'POST', body: JSON.stringify(payload)
-        });
-        const json = await res.json();
+       if (fileInput.files[0]) {
+           console.log("Reading file...");
+           fileData = await readFileAsBase64(fileInput.files[0]);
+       }
 
-        if (json.status === 'success') {
-            let alertMsg = `✅ 申请已提交！\n申请编号: #${json.acch}\n`;
-            if (json.fileUrl) {
-                alertMsg += '📎 附件已成功上传。\n';
-            } else if (fileInput.files[0]) {
-                alertMsg += '⚠️ 警告：你选择了附件，但后端未返回链接！\n';
-            }
-            alertMsg += '\n系统将自动发送邮件通知。';
-            alert(alertMsg);
-            toggleAppPanel(false);
-            loadRecords();
-        } else {
-            alert('❌ 提交失败: ' + json.message);
-        }
+       const payload = { 
+           name, code, group, date, 
+           typeLeave: type, 
+           remark, 
+           appliedBy: currentUser.id, 
+           fileData 
+       };
+
+       console.log("Sending request to GAS...");
+       const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, {
+           method: 'POST', 
+           body: JSON.stringify(payload)
+       });
+       
+       if (!res.ok) {
+           throw new Error(`HTTP error! status: ${res.status}`);
+       }
+
+       const json = await res.json();
+       console.log("Response received:", json);
+
+       if (json.status === 'success') {
+           alert(`✅ 申请已提交！\n申请编号: #${json.acch}\n系统正在保存附件...`);
+           
+           toggleAppPanel(false);
+           
+           // 等待 1 秒确保 Sheet 完全写入，然后刷新列表
+           setTimeout(() => {
+               loadRecords(); 
+           }, 1000);
+           
+       } else {
+           alert('❌ 提交失败: ' + json.message);
+       }
     } catch (e) {
-        alert('网络错误，请稍后重试');
+        console.error(e);
+        alert('网络错误或服务器繁忙，请稍后重试。\n错误详情: ' + e.message);
     } finally {
         btn.disabled = false;
         btn.textContent = originalText;
@@ -644,10 +660,11 @@ function renderRecords() {
 function renderViewRow(r, idx) {
     const statusClass = getStatusClass(r.status);
     
-    // ★ 显示可点击的链接，鼠标悬停时可查看完整路径
     let fileHtml = '-';
-    if (r.fileUrl) {
+    if (r.fileUrl && r.fileUrl.startsWith('http')) {
         fileHtml = `<a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 查看附件</a>`;
+    } else if (r.fileUrl) {
+        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;">上传错误</span>`;
     }
 
     return `
@@ -676,7 +693,7 @@ function renderViewRow(r, idx) {
 
 function renderEditRow(r, idx) {
     let fileHtml = '';
-    if (r.fileUrl) {
+    if (r.fileUrl && r.fileUrl.startsWith('http')) {
         fileHtml = `
             <div style="display:flex;flex-direction:column;gap:0.3rem;">
                <a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 现有附件</a>
