@@ -559,6 +559,20 @@ function clearFileInput(inputId, previewId) {
     preview.style.display = 'none';
 }
 
+// ★ 修复：将 readFileAsBase64 移到全局作用域
+function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+            base64: reader.result,        
+            fileName: file.name,
+            mimeType: file.type
+        });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
 async function submitLeave() {
     const name = document.getElementById('appName').value.trim();
     const code = document.getElementById('appCode').value.trim();
@@ -576,18 +590,17 @@ async function submitLeave() {
     btn.innerHTML = '<span class="spinner"></span> 提交中...';
 
     try {
-        let fileData = null;
-        if (fileInput.files[0]) {
-            fileData = await readFileAsBase64(fileInput.files[0]);
-        }
-
-        const payload = { name, code, group, date, typeLeave: type, remark, appliedBy: currentUser.id, fileData };
+       let fileData = null;
+if (fileInput.files[0]) {
+    fileData = await readFileAsBase64(fileInput.files[0]);
+}
+const payload = { name, code, group, date, typeLeave: type, remark, appliedBy: currentUser.id, fileData };
         const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, {
             method: 'POST', body: JSON.stringify(payload)
         });
         const json = await res.json();
 
-                if (json.status === 'success') {
+        if (json.status === 'success') {
             let alertMsg = `✅ 申请已提交！\n申请编号: #${json.acch}\n`;
             if (json.fileUrl) {
                 alertMsg += '📎 附件已成功上传。\n';
@@ -601,18 +614,12 @@ async function submitLeave() {
         } else {
             alert('❌ 提交失败: ' + json.message);
         }
-
-function readFileAsBase64(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({
-            base64: reader.result,        
-            fileName: file.name,
-            mimeType: file.type
-        });
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
+    } catch (e) {
+        alert('网络错误，请稍后重试');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+    }
 }
 
 function renderRecords() {
