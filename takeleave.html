@@ -617,7 +617,7 @@ async function submitLeave() {
        console.log("Response received:", json);
 
        if (json.status === 'success') {
-           alert(`✅ 申请已提交！\n申请编号: #${json.acch}\n系统正在保存附件...`);
+           alert(`✅ 申请已提交！\n申请编号: #${json.acch}\n附件已上传至 GitHub。`);
            
            toggleAppPanel(false);
            
@@ -637,7 +637,7 @@ async function submitLeave() {
         btn.textContent = originalText;
     }
 }
-
+    
 function renderRecords() {
     const tbody = document.getElementById('recordsBody');
     if (leaveRecords.length === 0) {
