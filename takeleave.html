@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Take Leave · 请假申请系统</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
@@ -13,12 +13,13 @@
     --nav-text: #cbd9ea; --nav-accent: #4d9fff;
     --epf-blue: #1a4f8a; --epf-blue-soft: #f4f8fd;
     --epf-border: #d4e0ee; --epf-text: #1f2d3d; --epf-muted: #64748b;
-    --epf-bg: #f7fafd; --danger: #ef4444;
+    --epf-bg: #f7fafd; --danger: #ef4444; --success: #22c55e;
 }
 body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); color: var(--epf-text); min-height: 100vh; }
 
-/* Navbar (与 Dashboard 完全一致) */
-.navbar { position: sticky; top: 0; z-index: 200; display: flex; align-items: stretch; background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%); padding: 0 1rem; height: 52px; box-shadow: 0 2px 12px rgba(0,0,0,0.25); border-bottom: 1px solid rgba(77,159,255,0.18); }
+/* Navbar */
+.navbar { position: sticky; top: 0; z-index: 200; display: flex; align-items: stretch; background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%); padding: 0 1rem; height: 52px; box-shadow: 0 2px 12px rgba(0,0,0,0.25); border-bottom: 1px solid rgba(77,159,255,0.18); transition: all 0.3s; }
+.navbar.hidden { display: none; } /* ★ 用于 MODE=NO */
 .navbar .nav-brand { display: flex; align-items: center; gap: 0.55rem; color: #fff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding-right: 1.1rem; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
 .navbar .nav-brand .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4d9fff, #1a4f8a); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem; font-weight: 800; }
 .nav-links { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; position: relative; }
@@ -77,6 +78,15 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .form-full { grid-column: 1 / -1; }
 select.form-input, input[list].form-input { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 1em; }
 
+/* File Upload Styling */
+.file-upload-wrapper { position: relative; border: 2px dashed var(--epf-border); border-radius: 6px; padding: 1rem; text-align: center; transition: 0.2s; background: #fafafa; }
+.file-upload-wrapper:hover { border-color: var(--epf-blue); background: var(--epf-blue-soft); }
+.file-upload-input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-preview { margin-top: 0.5rem; max-height: 100px; display: none; }
+.file-preview img { max-height: 100%; border-radius: 4px; border: 1px solid var(--epf-border); }
+.file-actions { margin-top: 0.5rem; display: none; }
+.file-actions button { font-size: 0.75rem; padding: 2px 8px; margin-right: 5px; cursor: pointer; }
+
 /* Records Table */
 .records-section { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid var(--epf-border); }
 .section-head { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--epf-border); display: flex; justify-content: space-between; align-items: center; }
@@ -95,8 +105,9 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
 .status-void { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
 .status-special { background: #e9d8fd; color: #553c9a; border-color: #d6bcfa; }
 
-.history-btn { background: none; border: 1px solid var(--epf-border); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; color: var(--epf-muted); cursor: pointer; transition: 0.2s; }
+.history-btn, .edit-btn { background: none; border: 1px solid var(--epf-border); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; color: var(--epf-muted); cursor: pointer; transition: 0.2s; margin-right: 4px; }
 .history-btn:hover { background: var(--epf-blue-soft); color: var(--epf-blue); border-color: var(--epf-blue); }
+.edit-btn:hover { background: #f0fdf4; color: var(--success); border-color: var(--success); }
 
 /* Modal for History */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
@@ -117,22 +128,43 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 10px; }
 
+/* ==================== ★ Mobile Responsiveness ★ ==================== */
 @media (max-width: 768px) {
-    .navbar .nav-brand .brand-text { display: none; }
-    .form-grid { grid-template-columns: 1fr; }
-    .top-action-bar { flex-direction: column; gap: 1rem; align-items: stretch; }
+    /* Navbar Adjustments */
+    .navbar { height: auto; flex-wrap: wrap; padding: 0.5rem; }
+    .navbar .nav-brand { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; margin-bottom: 0.5rem; justify-content: center; }
+    .nav-links { width: 100%; justify-content: center; }
+    .nav-item { padding: 0 0.5rem; font-size: 0.65rem; }
+    .nav-chat { display: none; } /* Hide chat on mobile to save space */
+    
+    /* Layout Adjustments */
+    .main-container { margin: 1rem auto; padding: 0 0.5rem; }
+    .top-action-bar { flex-direction: column; gap: 1rem; align-items: stretch; padding: 1rem; }
     .user-section { justify-content: space-between; width: 100%; }
+    
+    /* Form Adjustments */
+    .form-grid { grid-template-columns: 1fr; gap: 0.8rem; }
+    #appPanel { padding: 1.2rem; }
+    
+    /* Table to Card View for Mobile */
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table { font-size: 0.8rem; }
+    .data-table th, .data-table td { padding: 0.6rem 0.5rem; }
+    
+    /* Hide less important columns on very small screens if needed, or keep scroll */
 }
 </style>
 </head>
 <body>
 
 <!-- ================= NAVBAR ================= -->
-<nav class="navbar">
+<nav class="navbar" id="mainNavbar">
     <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
     <div class="nav-links" id="navLinks">
         <button class="nav-back" onclick="window.history.back()" title="Kembali">⏎</button>
-        <div class="nav-dropdown">
+        
+        <!-- ★ FILES Dropdown (Controlled by JS) -->
+        <div class="nav-dropdown mode-full">
             <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">FILES <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
                 <a href="dashboard.html">📊 DASHBOARD</a>
@@ -152,17 +184,23 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                 <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
             </div>
         </div>
-        <a class="nav-item" href="dashboard.html">DASHBOARD</a>
-        <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
-        <a class="nav-item" href="leave.html">TIMECARD REPORT</a>
-        <div class="nav-dropdown">
+        
+        <a class="nav-item mode-full" href="dashboard.html">DASHBOARD</a>
+        
+        <!-- ★ EMPLOYEES Link (Visible in HALF and FULL) -->
+        <a class="nav-item mode-half mode-full" href="staffinfo.html">EMPLOYEES</a>
+        
+        <a class="nav-item mode-full" href="leave.html">TIMECARD REPORT</a>
+        
+        <div class="nav-dropdown mode-full">
             <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OVERTIME <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
                 <a href="overtime.html">⏱️ TIME / DAILY OT</a>
                 <a href="publicOT.html">📅 PUBLIC OT</a>
             </div>
         </div>
-        <div class="nav-dropdown">
+        
+        <div class="nav-dropdown mode-full">
             <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">CARUMAN <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
                 <a href="epf.html">🏦 EPF</a>
@@ -171,8 +209,10 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                 <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
             </div>
         </div>
-        <a class="nav-item" href="setting.html">SETTING</a>
-        <div class="nav-dropdown">
+        
+        <a class="nav-item mode-full" href="setting.html">SETTING</a>
+        
+        <div class="nav-dropdown mode-full">
             <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OTHERS <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
                 <a href="index.html">📝 Menu</a>
@@ -184,7 +224,7 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
             </div>
         </div>
     </div>
-    <button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
+    <button class="nav-chat mode-full" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
         <span class="pulse"></span> 💬 Request Chat
     </button>
 </nav>
@@ -234,7 +274,7 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
     <!-- Application Form Panel -->
     <div id="appPanel">
         <div class="app-header">
-            <h3><i class="fas fa-file-signature"></i> 填写请假申请</h3>
+            <h3 id="formTitle"><i class="fas fa-file-signature"></i> 填写请假申请</h3>
             <button class="close-btn" onclick="toggleAppPanel(false)"><i class="fas fa-times"></i></button>
         </div>
         <div class="form-grid">
@@ -266,6 +306,22 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                     <option value="Others">其他 (Others)</option>
                 </select>
             </div>
+            
+            <!-- ★ File Upload Section -->
+            <div class="form-group form-full">
+                <label>附件证明 (JPG/PNG, Max 1)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" id="appFile" class="file-upload-input" accept="image/*" onchange="handleFileSelect(this)">
+                    <div id="filePlaceholder"><i class="fas fa-cloud-upload-alt"></i> 点击或拖拽上传图片</div>
+                    <div class="file-preview" id="filePreviewContainer">
+                        <img id="filePreviewImg" src="" alt="Preview">
+                    </div>
+                    <div class="file-actions" id="fileActions">
+                        <button type="button" onclick="clearFileSelection()" style="color:var(--danger); border:1px solid var(--danger); background:#fff;">删除图片</button>
+                    </div>
+                </div>
+            </div>
+
             <div class="form-group form-full">
                 <label>备注 (Remark)</label>
                 <input type="text" id="appRemark" class="form-input" placeholder="选填：如医生纸编号、事由等">
@@ -294,12 +350,13 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                         <th>日期</th>
                         <th>类型</th>
                         <th>备注</th>
+                        <th>附件</th> <!-- ★ 新增附件列 -->
                         <th>状态</th>
                         <th>操作</th>
                     </tr>
                 </thead>
                 <tbody id="recordsBody">
-                    <tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">加载中...</td></tr>
+                    <tr><td colspan="9" style="text-align:center;padding:2rem;color:#94a3b8;">加载中...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -326,6 +383,9 @@ const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-PV9eodTDK2cd9
 let currentUser = null;
 let staffList = [];
 let leaveRecords = [];
+let isEditMode = false; // ★ 编辑模式标志
+let editingAcch = null; // ★ 正在编辑的记录 ACCH
+let currentFileBase64 = null; // ★ 暂存文件 Base64
 
 /* ============================================================
    INITIALIZATION & LOGIN / LOGOUT
@@ -334,6 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedUser = sessionStorage.getItem('tl_user');
     if (savedUser) {
         currentUser = JSON.parse(savedUser);
+        applyModeRestrictions(currentUser.mode); // ★ 应用模式限制
         showMainContent();
     }
     document.addEventListener('click', e => {
@@ -360,8 +421,9 @@ async function handleLogin() {
         const json = await res.json();
         
         if (json.status === 'success') {
-            currentUser = { id: json.id, name: json.user };
+            currentUser = { id: json.id, name: json.user, mode: json.mode };
             sessionStorage.setItem('tl_user', JSON.stringify(currentUser));
+            applyModeRestrictions(json.mode); // ★ 应用模式限制
             showMainContent();
         } else {
             err.style.display = 'block';
@@ -376,23 +438,45 @@ async function handleLogin() {
     }
 }
 
-// ★ 新增：退出登录功能
+// ★ 根据 MODE 隐藏/显示 Navbar 元素
+function applyModeRestrictions(mode) {
+    const navbar = document.getElementById('mainNavbar');
+    const fullElements = document.querySelectorAll('.mode-full');
+    const halfElements = document.querySelectorAll('.mode-half');
+    
+    // 重置所有显示
+    fullElements.forEach(el => el.style.display = '');
+    halfElements.forEach(el => el.style.display = '');
+    navbar.classList.remove('hidden');
+
+    if (mode === 'NO') {
+        // 隐藏整个 Navbar
+        navbar.classList.add('hidden');
+    } else if (mode === 'HALF') {
+        // 隐藏所有 mode-full 元素，只保留 mode-half (Employees) 和默认的 Take Leave 页面内容
+        fullElements.forEach(el => el.style.display = 'none');
+        // 注意：因为当前页面就是 takeleave.html，所以主要内容区(mainContent)不受影响
+    }
+    // YES: 什么都不做，全部显示
+}
+
 function handleLogout() {
     if (!confirm('确定要退出登录吗？')) return;
-    
-    // 清除 Session 和用户状态
     sessionStorage.removeItem('tl_user');
     currentUser = null;
     staffList = [];
     leaveRecords = [];
-    
-    // 重置 UI
     document.getElementById('loginId').value = '';
     document.getElementById('loginPwd').value = '';
     document.getElementById('loginError').style.display = 'none';
     document.getElementById('loginOverlay').style.display = 'flex';
     document.getElementById('mainContent').style.display = 'none';
     toggleAppPanel(false);
+    
+    // 重置 Navbar 显示状态
+    const navbar = document.getElementById('mainNavbar');
+    navbar.classList.remove('hidden');
+    document.querySelectorAll('.mode-full, .mode-half').forEach(el => el.style.display = '');
 }
 
 function showMainContent() {
@@ -420,7 +504,7 @@ async function loadStaffList() {
 
 async function loadRecords() {
     const tbody = document.getElementById('recordsBody');
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;"><span class="spinner" style="border-top-color:var(--epf-blue)"></span> 加载记录中...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;"><span class="spinner" style="border-top-color:var(--epf-blue)"></span> 加载记录中...</td></tr>';
     try {
         const res = await fetch(`${APP_SCRIPT_URL}?action=getLeaveRecords`);
         const json = await res.json();
@@ -429,12 +513,12 @@ async function loadRecords() {
             renderRecords();
         }
     } catch (e) { 
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:#ef4444;">加载失败</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:#ef4444;">加载失败</td></tr>';
     }
 }
 
 /* ============================================================
-   FORM LOGIC
+   FORM LOGIC & FILE HANDLING
    ============================================================ */
 function populateStaffInputs() {
     const nameDl = document.getElementById('nameList');
@@ -470,15 +554,79 @@ function updateGroup(code) {
     document.getElementById('appGroup').value = staff ? staff.group : '';
 }
 
-function toggleAppPanel(show) {
+// ★ 文件处理逻辑
+function handleFileSelect(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            currentFileBase64 = e.target.result;
+            document.getElementById('filePreviewImg').src = currentFileBase64;
+            document.getElementById('filePreviewContainer').style.display = 'block';
+            document.getElementById('fileActions').style.display = 'block';
+            document.getElementById('filePlaceholder').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function clearFileSelection() {
+    document.getElementById('appFile').value = '';
+    currentFileBase64 = null;
+    document.getElementById('filePreviewContainer').style.display = 'none';
+    document.getElementById('fileActions').style.display = 'none';
+    document.getElementById('filePlaceholder').style.display = 'block';
+}
+
+function toggleAppPanel(show, recordToEdit = null) {
     const panel = document.getElementById('appPanel');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    
     panel.style.display = show ? 'block' : 'none';
+    
     if (show) {
-        document.getElementById('appName').value = '';
-        document.getElementById('appCode').value = '';
-        document.getElementById('appGroup').value = '';
-        document.getElementById('appDate').value = '';
-        document.getElementById('appRemark').value = '';
+        if (recordToEdit) {
+            // ★ 进入编辑模式
+            isEditMode = true;
+            editingAcch = recordToEdit.acch;
+            formTitle.innerHTML = '<i class="fas fa-edit"></i> 编辑请假申请 #' + recordToEdit.acch;
+            submitBtn.textContent = '保存修改';
+            submitBtn.onclick = saveEditLeave;
+            
+            // 填充数据
+            document.getElementById('appName').value = recordToEdit.name;
+            document.getElementById('appCode').value = recordToEdit.code;
+            document.getElementById('appGroup').value = recordToEdit.group;
+            document.getElementById('appDate').value = recordToEdit.date;
+            document.getElementById('appType').value = recordToEdit.typeLeave;
+            document.getElementById('appRemark').value = recordToEdit.remark;
+            
+            // 处理已有文件
+            if (recordToEdit.fileUrl) {
+                document.getElementById('filePreviewImg').src = recordToEdit.fileUrl;
+                document.getElementById('filePreviewContainer').style.display = 'block';
+                document.getElementById('fileActions').style.display = 'block';
+                document.getElementById('filePlaceholder').style.display = 'none';
+                currentFileBase64 = null; // 编辑模式下，如果不重新上传，则保持原文件或标记删除
+            } else {
+                clearFileSelection();
+            }
+        } else {
+            // ★ 新建模式
+            isEditMode = false;
+            editingAcch = null;
+            formTitle.innerHTML = '<i class="fas fa-file-signature"></i> 填写请假申请';
+            submitBtn.textContent = '确认提交申请';
+            submitBtn.onclick = submitLeave;
+            
+            document.getElementById('appName').value = '';
+            document.getElementById('appCode').value = '';
+            document.getElementById('appGroup').value = '';
+            document.getElementById('appDate').value = '';
+            document.getElementById('appRemark').value = '';
+            clearFileSelection();
+        }
     }
 }
 
@@ -498,7 +646,12 @@ async function submitLeave() {
     btn.innerHTML = '<span class="spinner"></span> 提交中...';
     
     try {
-        const payload = { name, code, group, date, typeLeave: type, remark, appliedBy: currentUser.id };
+        const payload = { 
+            name, code, group, date, typeLeave: type, remark, 
+            appliedBy: currentUser.id,
+            fileData: currentFileBase64,
+            fileName: document.getElementById('appFile').files[0] ? document.getElementById('appFile').files[0].name : ''
+        };
         const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, {
             method: 'POST', body: JSON.stringify(payload)
         });
@@ -519,19 +672,66 @@ async function submitLeave() {
     }
 }
 
+// ★ 保存编辑
+async function saveEditLeave() {
+    const name = document.getElementById('appName').value.trim();
+    const code = document.getElementById('appCode').value.trim();
+    const group = document.getElementById('appGroup').value.trim();
+    const date = document.getElementById('appDate').value;
+    const type = document.getElementById('appType').value;
+    const remark = document.getElementById('appRemark').value.trim();
+    
+    if (!name || !code || !date) { alert('请填写必填项'); return; }
+    
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 保存中...';
+    
+    try {
+        const payload = {
+            acch: editingAcch,
+            name, code, group, date, typeLeave: type, remark,
+            updatedBy: currentUser.id,
+            fileData: currentFileBase64,
+            fileName: document.getElementById('appFile').files[0] ? document.getElementById('appFile').files[0].name : '',
+            deleteFile: (!currentFileBase64 && document.getElementById('filePreviewContainer').style.display === 'none') // 如果预览被清空且没新文件，则删除
+        };
+        
+        const res = await fetch(`${APP_SCRIPT_URL}?action=editLeave`, {
+            method: 'POST', body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        
+        if (json.status === 'success') {
+            alert('✅ 修改已保存');
+            toggleAppPanel(false);
+            loadRecords();
+        } else {
+            alert('❌ 保存失败: ' + json.message);
+        }
+    } catch (e) {
+        alert('网络错误');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '保存修改';
+    }
+}
+
 /* ============================================================
    RECORDS RENDERING & STATUS UPDATE
    ============================================================ */
 function renderRecords() {
     const tbody = document.getElementById('recordsBody');
     if (leaveRecords.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">暂无记录</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:#94a3b8;">暂无记录</td></tr>';
         return;
     }
     
     let html = '';
     leaveRecords.forEach((r, idx) => {
         const statusClass = getStatusClass(r.status);
+        const fileLink = r.fileUrl ? `<a href="${r.fileUrl}" target="_blank" style="color:var(--epf-blue);text-decoration:none;"><i class="fas fa-image"></i> 查看</a>` : '-';
+        
         html += `
         <tr>
             <td><span class="code-badge" style="background:var(--epf-blue);color:#fff;padding:2px 8px;border-radius:4px;font-size:0.75rem;">#${r.acch}</span></td>
@@ -540,6 +740,7 @@ function renderRecords() {
             <td>${escapeHtml(r.date)}</td>
             <td><span class="code-badge" style="background:var(--epf-blue-soft);color:var(--epf-blue);padding:2px 6px;border-radius:4px;font-size:0.75rem;">${escapeHtml(r.typeLeave)}</span></td>
             <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(r.remark)}">${escapeHtml(r.remark || '-')}</td>
+            <td>${fileLink}</td>
             <td>
                 <select class="status-select ${statusClass}" onchange="updateRecordStatus(${idx}, this.value)" data-idx="${idx}">
                     <option value="未审批" ${r.status==='未审批'?'selected':''}>未审批</option>
@@ -549,6 +750,7 @@ function renderRecords() {
                 </select>
             </td>
             <td>
+                <button class="edit-btn" onclick="startEdit(${idx})"><i class="fas fa-edit"></i> 编辑</button>
                 <button class="history-btn" onclick="showHistory(${idx})"><i class="fas fa-history"></i> 历史</button>
             </td>
         </tr>`;
@@ -568,7 +770,7 @@ async function updateRecordStatus(idx, newStatus) {
     if (r.status === newStatus) return;
     
     const selectEl = document.querySelector(`select[data-idx="${idx}"]`);
-    selectEl.disabled = true; // 防止重复点击
+    selectEl.disabled = true; 
     
     try {
         const payload = {
@@ -587,7 +789,7 @@ async function updateRecordStatus(idx, newStatus) {
             renderRecords();
         } else {
             alert('更新失败: ' + json.message);
-            loadRecords(); // 失败则重新加载以恢复原状
+            loadRecords(); 
         }
     } catch (e) {
         alert('网络错误');
@@ -597,7 +799,12 @@ async function updateRecordStatus(idx, newStatus) {
     }
 }
 
-// ★ 优化：历史记录展示增加序号标识
+// ★ 启动编辑模式
+function startEdit(idx) {
+    const record = leaveRecords[idx];
+    toggleAppPanel(true, record);
+}
+
 function showHistory(idx) {
     const r = leaveRecords[idx];
     const modal = document.getElementById('historyModal');
