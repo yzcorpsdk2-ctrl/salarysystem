@@ -1,1 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadual 24 Jam Lindungan | Insurans</title>
+<!-- ✅ Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+/* ============================================================
+   CSS STYLES (Identical to epf.html)
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f0f4f8;
+  color: #1e293b;
+  padding: 0 0 3rem 0;
+  min-height: 100vh;
+}
 
+:root {
+  --nav-h: 52px;
+  --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
+  --nav-text: #cbd9ea; --nav-accent: #4d9fff;
+  --dropdown-bg: #ffffff;
+  --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
+  --line: #dbe3ec;
+  --line-soft: #e8eef6;
+  --navy: #1e3a5f;
+  --navy-soft: #eaf0f7;
+}
+.navbar {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: stretch; flex-wrap: wrap;
+  background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%);
+  padding: 0 1rem; min-height: var(--nav-h);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  border-bottom: 1px solid rgba(77,159,255,0.18);
+  margin-bottom: 0;
+  width: 100%;
+}
+.navbar .nav-brand {
+  display: flex; align-items: center; gap: 0.55rem;
+  color: #fff; font-weight: 800; font-size: 0.78rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding-right: 1.1rem; margin-right: 0.5rem;
+  border-right: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+.navbar .nav-brand .logo {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, #4d9fff, #1a4f8a);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.85rem; font-weight: 800;
+  box-shadow: 0 2px 6px rgba(77,159,255,0.35);
+}
+
+.nav-links {
+  display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px;
+  position: relative;
+}
+
+.nav-item {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0 0.85rem; min-height: var(--nav-h);
+  color: var(--nav-text); text-decoration: none;
+  font-family: inherit; font-size: 0.73rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: transparent; border: none; cursor: pointer;
+  white-space: nowrap; transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+.nav-item:hover, .nav-item.active { background: var(--nav-hover); color: #fff; }
+.nav-item::after {
+  content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 0;
+  height: 2px; background: var(--nav-accent); transform: scaleX(0);
+  transform-origin: left; transition: transform 0.2s;
+}
+.nav-item:hover::after, .nav-item.active::after { transform: scaleX(1); }
+
+.nav-back {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; padding: 0 0.6rem;
+  color: var(--nav-text);
+  background: transparent; border: none; cursor: pointer;
+  font-size: 1.1rem; transition: background 0.15s, color 0.15s;
+}
+.nav-back:hover { background: var(--nav-hover); color: #fff; }
+
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+.nav-dropdown > .nav-item { padding-right: 0.55rem; }
+.nav-dropdown > .nav-item .fa-caret-down { font-size: 0.6rem; margin-left: 0.2rem; opacity: 0.7; }
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 180px;
+  background: var(--dropdown-bg);
+  border-radius: 8px;
+  box-shadow: var(--dropdown-shadow);
+  padding: 0.4rem 0;
+  z-index: 300;
+  border: 1px solid var(--line);
+  animation: fadeSlide 0.15s ease;
+}
+.nav-dropdown.open .dropdown-menu { display: block; }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-menu a {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  color: #1e293b;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: background 0.12s;
+  white-space: nowrap;
+}
+.dropdown-menu a:hover { background: var(--navy-soft); color: var(--navy); }
+.dropdown-menu .divider {
+  height: 1px; background: var(--line-soft); margin: 0.3rem 0.5rem;
+}
+
+.nav-chat {
+  margin-left: auto; align-self: center;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 1rem; border: none; border-radius: 20px;
+  background: linear-gradient(135deg, #2f7fe0 0%, #1a4f8a 100%);
+  color: #fff; font-family: inherit; font-size: 0.73rem;
+  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(47,127,224,0.4);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  text-decoration: none;
+}
+.nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.nav-chat .pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: #6ef0a8;
+  box-shadow: 0 0 0 0 rgba(110,240,168,0.75); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(110,240,168,0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(110,240,168,0); }
+  100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); }
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  position: sticky; top: var(--nav-h); z-index: 100;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.75rem 1.5rem;
+  display: flex; flex-wrap: wrap;
+  gap: 0.5rem; align-items: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.topbar .spacer { flex: 1; }
+.topbar .brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0f172a;
+  display: flex; align-items: center; gap: 0.5rem;
+  margin-right: 0.5rem;
+}
+.topbar .brand .logo {
+  width: 32px; height: 32px;
+  /* Changed color for Insurance theme */
+  background: linear-gradient(135deg, #ea580c, #c2410c);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.85rem; font-weight: 800;
+}
+.btn {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  transition: all 0.15s;
+  color: #1e293b;
+}
+.btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+.btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-success { background: #059669; border-color: #059669; color: #fff; }
+.btn-success:hover { background: #047857; }
+.btn-danger { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+.btn-sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+
+/* ===== MAIN CONTAINER ===== */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  /* Changed gradient for Insurance theme */
+  background: linear-gradient(135deg, #c2410c, #ea580c);
+  color: #fff;
+  border-radius: 14px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 16px rgba(234,88,12,0.25);
+}
+.page-header h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  letter-spacing: -0.01em;
+}
+.page-header p {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  line-height: 1.5;
+}
+.page-header .badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  padding: 0.2rem 0.7rem;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 0.6rem;
+  backdrop-filter: blur(4px);
+}
+
+/* ===== STATS ROW (CALCULATOR) ===== */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+}
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  transition: 0.15s;
+}
+.stat-card.highlight {
+  /* Changed border color for Insurance theme */
+  border-color: #fdba74;
+  box-shadow: 0 0 0 3px rgba(234,88,12,0.08);
+}
+.stat-card .label {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.4rem;
+}
+.stat-card .value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+.stat-card .value.green { color: #059669; }
+.stat-card .value.teal { color: #0d9488; }
+
+/* Input Box */
+.stat-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #0f172a;
+  padding: 0 0 4px 0;
+  font-family: inherit;
+  border-bottom: 2px solid #e2e8f0;
+  transition: 0.15s;
+  font-variant-numeric: tabular-nums;
+}
+.stat-input:focus {
+  outline: none;
+  /* Changed focus color */
+  border-bottom-color: #ea580c;
+  box-shadow: 0 4px 6px -4px rgba(234,88,12,0.5);
+}
+.stat-input::placeholder { color: #cbd5e1; font-weight: 500; }
+.stat-input::-webkit-outer-spin-button,
+.stat-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stat-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+.stat-hint {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  margin-top: 0.3rem;
+}
+
+/* ===== TABLE ===== */
+.table-wrap {
+  overflow: auto;
+  max-height: calc(100vh - 340px);
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+  width: 100%;
+  min-width: 700px;
+  table-layout: fixed;
+}
+
+th {
+  position: sticky; top: 0; z-index: 10;
+  background: #f8fafc;
+  padding: 0.6rem 0.6rem;
+  text-align: left;
+  font-weight: 600;
+  color: #334155;
+  border-bottom: 2px solid #e2e8f0;
+  white-space: normal;
+  font-size: 0.75rem;
+  vertical-align: middle;
+  word-break: break-word;
+  line-height: 1.35;
+}
+thead tr:nth-child(2) th {
+  background: #f1f5f9;
+  border-bottom: 2px solid #cbd5e1;
+}
+th.th-chk { width: 50px; text-align: center; }
+th.th-no { width: 50px; text-align: center; }
+th.th-wage { width: 300px; }
+th.th-emp { width: 140px; text-align: right; }
+th.th-ee { width: 140px; text-align: right; }
+th.th-total { width: 140px; text-align: right; }
+th.grp-hd {
+  /* Changed header bg for Insurance theme */
+  background: #ffedd5;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #c2410c;
+  border-bottom: 1px solid #fed7aa;
+}
+thead tr:nth-child(2) th.grp-hd {
+  background: #fed7aa;
+  border-bottom: 2px solid #fdba74;
+}
+
+td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  background: #fff;
+  font-size: 0.82rem;
+}
+tr:hover td { background: #fafbfc; }
+tr.row-edit td { background: #fefce8; }
+tr.row-edit:hover td { background: #fef9c3; }
+tr.row-highlight td { background: #ffedd5 !important; }
+
+.td-chk { text-align: center; }
+.td-chk input[type="checkbox"] {
+  width: 18px; height: 18px;
+  cursor: pointer;
+  /* Changed accent color */
+  accent-color: #ea580c;
+}
+.td-no { text-align: center; color: #64748b; font-weight: 500; }
+.td-wage { color: #0f172a; }
+.td-num { text-align: right; font-variant-numeric: tabular-nums; }
+.td-num strong { color: #0f172a; }
+.td-total { text-align: right; font-variant-numeric: tabular-nums; color: #c2410c; font-weight: 600; }
+
+/* ===== EDITABLE INPUTS ===== */
+.cell-input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.82rem;
+  font-family: inherit;
+  background: #fff;
+  text-align: right;
+  transition: 0.15s;
+}
+.cell-input:focus {
+  outline: none;
+  border-color: #ea580c;
+  box-shadow: 0 0 0 2px rgba(234,88,12,0.15);
+}
+
+/* ===== TOAST & MODALS ===== */
+.toast {
+  position: fixed;
+  bottom: 1.5rem; right: 1.5rem;
+  background: #1e293b;
+  color: #fff;
+  padding: 0.8rem 1.3rem;
+  border-radius: 40px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: 0.2s;
+  pointer-events: none;
+  max-width: 360px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { background: #b91c1c; }
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.55);
+  z-index: 9998;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  width: 100%; max-width: 380px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.modal-box h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.modal-box p {
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+.modal-box input[type="password"] {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  letter-spacing: 0.2em;
+  text-align: center;
+  transition: 0.15s;
+}
+.modal-box input[type="password"]:focus {
+  outline: none;
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234,88,12,0.15);
+}
+.modal-actions {
+  display: flex; gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.import-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  width: 100%; max-width: 520px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.import-box h3 {
+  font-size: 1rem; font-weight: 700; color: #0f172a;
+}
+.dropzone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 2rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.15s;
+  background: #f8fafc;
+}
+.dropzone:hover, .dropzone.drag-over {
+  border-color: #ea580c;
+  background: #fff7ed;
+}
+.dropzone .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.dropzone p { font-size: 0.85rem; color: #475569; margin: 0.2rem 0; }
+.dropzone .hint { font-size: 0.72rem; color: #94a3b8; }
+
+.legend {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 0.75rem;
+  padding-left: 0.25rem;
+  line-height: 1.6;
+}
+.legend strong { color: #334155; }
+
+@media print {
+  .navbar, .topbar, .stats-row, .page-header, .legend, .toast, .modal-overlay { display: none !important; }
+  .table-wrap { max-height: none; border: none; box-shadow: none; }
+  body { background: #fff; }
+}
+
+@media (max-width: 768px) {
+  .navbar { padding: 0 0.5rem; }
+  .navbar .nav-brand { padding-right: 0.6rem; margin-right: 0.25rem; }
+  .navbar .nav-brand .brand-text { display: none; }
+  .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
+  .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+  <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
+
+    <div class="nav-dropdown" id="filesDropdown">
+      <button class="nav-item" data-dropdown-toggle="files">FILES <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="dashboard.html">📊 DASHBOARD</a>
+        <a href="staffinfo.html">👥 EMPLOYEES</a>
+        <a href="leave.html">📅 TIMECARD REPORT</a>
+        <a href="overtime.html">⏱️ OVERTIME SHEET</a>
+        <div class="divider"></div>
+        <a href="epf.html">🏦 EPF</a>
+        <a href="socso.html">🛡️ SOCSO</a>
+        <a href="eis.html">📋 EIS</a>
+        <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
+        <div class="divider"></div>
+        <a href="setting.html">⚙️ SETTING</a>
+        <a href="public.html">📰 Public Days Setting</a>
+        <a href="takeleave.html">📓 Take Leave Record</a>
+        <a href="salarysumview.html">📊 Salary View</a>
+        <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
+      </div>
+    </div>
+
+    <a class="nav-item" href="dashboard.html">DASHBOARD</a>
+    <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
+    <a class="nav-item" href="leave.html">TIMECARD REPORT</a>
+
+    <div class="nav-dropdown" id="overtimeDropdown">
+      <button class="nav-item" data-dropdown-toggle="overtime">OVERTIME <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="overtime.html">⏱️ TIME / DAILY OT</a>
+        <a href="publicOT.html">📅 PUBLIC OT</a>
+      </div>
+    </div>
+
+    <div class="nav-dropdown" id="carumanDropdown">
+      <button class="nav-item" data-dropdown-toggle="caruman">CARUMAN <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="epf.html">🏦 EPF</a>
+        <a href="socso.html">🛡️ SOCSO</a>
+        <a href="eis.html">📋 EIS</a>
+        <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
+      </div>
+    </div>
+
+    <a class="nav-item" href="setting.html">SETTING</a>
+
+    <div class="nav-dropdown" id="othersDropdown">
+      <button class="nav-item" data-dropdown-toggle="others">OTHERS <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="index.html">📝 Menu</a>
+        <div class="divider"></div>
+        <a href="public.html">📰 Public Days Setting</a>
+        <a href="takeleave.html">📓 Take Leave Record</a>
+        <a href="salarysumview.html">📊 Salary View</a>
+        <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
+      </div>
+    </div>
+  </div>
+
+  <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+    <span class="pulse"></span> 🍽️ MENU
+  </a>
+</nav>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">I</div>
+    Jadual 24 Jam Lindungan
+  </div>
+  <span style="width:1px;height:24px;background:#e2e8f0;margin:0 4px;"></span>
+
+  <button class="btn" onclick="openImport()">📥 Import</button>
+  <select id="exportMenu" class="btn" onchange="handleExport(this.value)">
+    <option value="">📤 Export…</option>
+    <option value="xlsx">📊 Excel (.xlsx)</option>
+    <option value="txt">📝 Text (.txt)</option>
+    <option value="doc">📘 Word (.doc)</option>
+  </select>
+
+  <span class="spacer"></span>
+  <span style="font-size:0.72rem;color:#94a3b8;">Kadar Premium Insurans Kemalasan 24 Jam</span>
+</div>
+
+<div class="container">
+  <!-- ===== Page Header ===== -->
+  <div class="page-header">
+    <h1>Jadual Kadar Premium 24 Jam Lindungan</h1>
+    <p>Pelan perlindungan kemalangan peribadi 24 jam untuk pekerja. Liputan termasuk kematian, hilang upaya kekal, dan perubatan.</p>
+    <span class="badge">Berkuatkuasa Mulai Tahun Semasa · Kadar Tetap/Kategori</span>
+  </div>
+
+  <!-- ===== Calculator Input ===== -->
+  <div class="stats-row">
+    <div class="stat-card highlight">
+      <div class="label">💰 Masukkan Gaji / Cari Kategori</div>
+      <input type="number" id="wageInput" class="stat-input"
+             placeholder="0.00" step="0.01" min="0"
+             oninput="updateCalc()">
+      <div class="stat-hint">Taip gaji untuk cari kadar premium insurans</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Premium Asas (RM)</div>
+      <div class="value green" id="resultEmployee">RM 0.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Caj Admin / SST (RM)</div>
+      <div class="value teal" id="resultEmployer">RM 0.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Jumlah Premium (RM)</div>
+      <div class="value" id="resultTotal">RM 0.00</div>
+    </div>
+  </div>
+
+  <!-- ===== Table ===== -->
+  <div class="table-wrap">
+    <table id="epfTable">
+      <colgroup>
+        <col style="width:50px">   <!-- Chk -->
+        <col style="width:50px">   <!-- No -->
+        <col style="width:300px">  <!-- Wage/Category -->
+        <col style="width:140px">  <!-- Basic Premium -->
+        <col style="width:140px">  <!-- Admin/SST -->
+        <col style="width:140px">  <!-- Total -->
+      </colgroup>
+      <thead>
+        <tr id="headRow1">
+          <th class="th-chk" rowspan="2">✎</th>
+          <th class="th-no" rowspan="2">No.</th>
+          <th class="th-wage" rowspan="2">Gaji / Kategori Pekerjaan</th>
+          <th class="grp-hd" colspan="3">Butiran Premium 24 Jam<br><span style="font-weight:400;font-size:0.65rem;">Insurans Kemalasan Peribadi</span></th>
+        </tr>
+        <tr id="headRow2">
+          <th class="th-emp grp-hd">Premium Asas (RM)</th>
+          <th class="th-ee grp-hd">SST / Admin (RM)</th>
+          <th class="th-total grp-hd">Jumlah (RM)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <strong>Nota:</strong> Kadar premium adalah tetap mengikut kategori pekerjaan atau julat gaji. 
+    Kategori 1 (Pekerja Pejabat), Kategori 2 (Pekerja Ringan), Kategori 3 (Pekerja Lasak). 
+    Sila rujuk polisi insurans untuk butiran liputan.
+  </div>
+</div>
+
+<!-- ===== Password Modal ===== -->
+<div id="pwdModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <h3>🔒 Sahkan Kata Laluan</h3>
+    <p>Masukkan kata laluan untuk membenarkan pengeditan baris ini.</p>
+    <input type="password" id="pwdInput" maxlength="4" placeholder="••••" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn" onclick="closePwd()">Batal</button>
+      <button class="btn btn-primary" onclick="confirmPwd()">Sahkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Import Modal ===== -->
+<div id="importModal" class="modal-overlay" style="display:none;">
+  <div class="import-box">
+    <h3>📥 Import Data Insurans</h3>
+    <div class="dropzone" id="dropzone">
+      <div class="icon">📁</div>
+      <p><strong>Klik atau seret fail ke sini</strong></p>
+      <p class="hint">Format: .xlsx / .txt / .csv</p>
+      <input type="file" id="importFile" accept=".xlsx,.xls,.csv,.txt" style="display:none;">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+      <button class="btn" onclick="closeImport()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ============================================================
+   NAVBAR LOGIC
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+  const backBtn = document.getElementById('backBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      window.history.back();
+    });
+  }
+
+  const dropdownToggles = document.querySelectorAll('[data-dropdown-toggle]');
+  dropdownToggles.forEach(function(toggle) {
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdownId = this.getAttribute('data-dropdown-toggle');
+      document.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+        if (dd.id !== dropdownId + 'Dropdown') dd.classList.remove('open');
+      });
+      const wrapper = this.closest('.nav-dropdown');
+      if (wrapper) wrapper.classList.toggle('open');
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.nav-dropdown')) {
+      document.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+        dd.classList.remove('open');
+      });
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+        dd.classList.remove('open');
+      });
+    }
+  });
+
+  document.querySelectorAll('.dropdown-menu a').forEach(function(link) {
+    link.addEventListener('click', function() {
+      document.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+        dd.classList.remove('open');
+      });
+    });
+  });
+});
+
+/* ============================================================
+   DATA SOURCE (24 JAM LINDUNGAN RATES)
+   Format: [No, Description, MinWage, MaxWage, BasicPrem, AdminPrem, Total]
+   
+   NOTE: This is SAMPLE DATA. Please replace with your actual insurance rates.
+   Example: 
+   - Cat 1 (Office): RM 5.00
+   - Cat 2 (Light Manual): RM 10.00
+   - Cat 3 (Heavy Manual): RM 20.00
+   ============================================================ */
+const INSURANCE_DATA = [
+  [1,  "Kategori 1: Pekerja Pejabat / Admin",       0,      2000,   5.00,   0.30,   5.30],
+  [2,  "Kategori 1: Gaji RM2,001 - RM3,000",        2000.01, 3000,   6.00,   0.36,   6.36],
+  [3,  "Kategori 1: Gaji RM3,001 - RM4,000",        3000.01, 4000,   7.00,   0.42,   7.42],
+  [4,  "Kategori 1: Gaji RM4,001 - RM5,000",        4000.01, 5000,   8.00,   0.48,   8.48],
+  [5,  "Kategori 1: Gaji > RM5,000",                5000.01, Infinity, 10.00,  0.60,   10.60],
+  
+  [6,  "Kategori 2: Pekerja Ringan (Driver, Clerk+)", 0,      2000,   10.00,  0.60,   10.60],
+  [7,  "Kategori 2: Gaji RM2,001 - RM3,000",        2000.01, 3000,   12.00,  0.72,   12.72],
+  [8,  "Kategori 2: Gaji RM3,001 - RM4,000",        3000.01, 4000,   14.00,  0.84,   14.84],
+  [9,  "Kategori 2: Gaji RM4,001 - RM5,000",        4000.01, 5000,   16.00,  0.96,   16.96],
+  [10, "Kategori 2: Gaji > RM5,000",                5000.01, Infinity, 18.00,  1.08,   19.08],
+
+  [11, "Kategori 3: Pekerja Lasak (Construction, Factory)", 0, 2000, 20.00, 1.20, 21.20],
+  [12, "Kategori 3: Gaji RM2,001 - RM3,000",        2000.01, 3000,   22.00,  1.32,   23.32],
+  [13, "Kategori 3: Gaji RM3,001 - RM4,000",        3000.01, 4000,   24.00,  1.44,   25.44],
+  [14, "Kategori 3: Gaji RM4,001 - RM5,000",        4000.01, 5000,   26.00,  1.56,   27.56],
+  [15, "Kategori 3: Gaji > RM5,000",                5000.01, Infinity, 30.00,  1.80,   31.80]
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let rows = INSURANCE_DATA.map(r => ({
+  no: r[0],
+  wage: r[1],
+  min: r[2],
+  max: r[3],
+  employer: r[4], // Using 'employer' variable slot for Basic Premium
+  employee: r[5], // Using 'employee' variable slot for Admin/SST
+  total: r[6],    // Total Premium
+  editable: false
+}));
+
+const PASSWORD = '0000';
+let pendingCheckbox = null;
+let highlightedRowIdx = -1;
+
+/* ============================================================
+   HEADER STICKY FIX
+   ============================================================ */
+function fixStickyHeader() {
+  const row1 = document.getElementById('headRow1');
+  const row2 = document.getElementById('headRow2');
+  if (!row1 || !row2) return;
+  const r1 = row1.getBoundingClientRect();
+  const r2 = row2.getBoundingClientRect();
+  const offset = Math.max(0, Math.round(r2.top - r1.top));
+  Array.from(row2.cells).forEach(th => {
+    th.style.top = offset + 'px';
+  });
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+
+  rows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    if (r.editable) tr.classList.add('row-edit');
+    if (i === highlightedRowIdx) tr.classList.add('row-highlight');
+
+    const fmt = v => (v === Infinity || v > 100000) ? '—' : Number(v).toFixed(2);
+
+    tr.innerHTML = `
+      <td class="td-chk">
+        <input type="checkbox" ${r.editable ? 'checked' : ''}
+               onchange="toggleEdit(${i}, this)">
+      </td>
+      <td class="td-no">${r.no}</td>
+      <td class="td-wage">${escapeHtml(r.wage)}</td>
+      <td class="td-num">
+        ${r.editable
+          ? `<input class="cell-input" type="number" step="0.01" value="${r.employer}" onchange="updateField(${i}, 'employer', this.value)">`
+          : `<strong>RM ${fmt(r.employer)}</strong>`}
+      </td>
+      <td class="td-num">
+        ${r.editable
+          ? `<input class="cell-input" type="number" step="0.01" value="${r.employee}" onchange="updateField(${i}, 'employee', this.value)">`
+          : `<strong>RM ${fmt(r.employee)}</strong>`}
+      </td>
+      <td class="td-total">
+        ${r.editable
+          ? `<input class="cell-input" type="number" step="0.01" value="${r.total}" onchange="updateField(${i}, 'total', this.value)">`
+          : `<strong>RM ${fmt(r.total)}</strong>`}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  requestAnimationFrame(fixStickyHeader);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ============================================================
+   CALCULATION LOGIC
+   ============================================================ */
+function calcInsuranceByWage(wage) {
+  const w = Number(wage);
+  if (!w && w !== 0) return { employee: 0, employer: 0, total: 0, idx: -1 };
+
+  // Find matching row based on Min/Max range
+  let match = null;
+  let matchIdx = -1;
+  
+  for (let i = 0; i < rows.length; i++) {
+    if (w >= rows[i].min && w <= rows[i].max) {
+      match = rows[i];
+      matchIdx = i;
+      break;
+    }
+  }
+  
+  // Fallback to first row if no match (or handle > max logic if needed)
+  if (!match) {
+     // If wage is higher than all defined ranges, maybe take the last one?
+     // For now, default to 0 or first row depending on preference.
+     // Let's assume if it exceeds max, it falls into the highest bracket if defined, else 0.
+     if(rows.length > 0 && w > rows[rows.length-1].min) {
+         match = rows[rows.length-1];
+         matchIdx = rows.length-1;
+     } else {
+         match = rows[0];
+         matchIdx = 0;
+     }
+  }
+
+  return {
+    employee: match.employee, // Admin/SST
+    employer: match.employer, // Basic Prem
+    total: match.total,
+    idx: matchIdx
+  };
+}
+
+function updateCalc() {
+  const wage = parseFloat(document.getElementById('wageInput').value) || 0;
+  const result = calcInsuranceByWage(wage);
+
+  document.getElementById('resultEmployee').textContent = 'RM ' + result.employer.toFixed(2); // Basic Prem
+  document.getElementById('resultEmployer').textContent = 'RM ' + result.employee.toFixed(2); // Admin
+  document.getElementById('resultTotal').textContent = 'RM ' + result.total.toFixed(2);
+
+  if (highlightedRowIdx !== result.idx) {
+    highlightedRowIdx = result.idx;
+    const trs = document.querySelectorAll('#tbody tr');
+    trs.forEach((tr, i) => {
+      tr.classList.toggle('row-highlight', i === result.idx && wage >= 0);
+    });
+    if (result.idx >= 0 && trs[result.idx]) {
+      const row = trs[result.idx];
+      const wrap = document.querySelector('.table-wrap');
+      if (wrap) {
+        const rowTop = row.offsetTop;
+        const wrapTop = wrap.scrollTop;
+        const wrapH = wrap.clientHeight;
+        if (rowTop < wrapTop + 60 || rowTop > wrapTop + wrapH - 60) {
+          wrap.scrollTo({ top: Math.max(0, rowTop - wrapH / 2), behavior: 'smooth' });
+        }
+      }
+    }
+  }
+}
+
+/* ============================================================
+   EDITING LOGIC
+   ============================================================ */
+function toggleEdit(idx, checkbox) {
+  if (checkbox.checked) {
+    pendingCheckbox = checkbox;
+    document.getElementById('pwdModal').style.display = 'flex';
+    document.getElementById('pwdInput').value = '';
+    setTimeout(() => document.getElementById('pwdInput').focus(), 100);
+  } else {
+    rows[idx].editable = false;
+    render();
+    toast(`Baris ${rows[idx].no} dikunci`);
+  }
+}
+
+function confirmPwd() {
+  const val = document.getElementById('pwdInput').value;
+  if (val === PASSWORD) {
+    const cb = pendingCheckbox;
+    // Find index by checking the checkbox's parent row's sibling text content or by closure if we passed idx directly
+    // Here we rely on the closure 'idx' passed to toggleEdit, but since toggleEdit opens modal, we need to store idx.
+    // Actually, simpler: find the row index from the DOM structure of the pendingCheckbox.
+    const tr = cb.closest('tr');
+    const noCell = tr.querySelector('.td-no');
+    const idx = Number(noCell.textContent) - 1;
+    
+    rows[idx].editable = true;
+    closePwd();
+    render();
+    toast(`Baris ${rows[idx].no} boleh diedit`);
+  } else {
+    toast('Kata laluan salah!', true);
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+  }
+}
+
+function closePwd() {
+  document.getElementById('pwdModal').style.display = 'none';
+  if (pendingCheckbox) {
+    pendingCheckbox.checked = false;
+    pendingCheckbox = null;
+  }
+}
+
+function updateField(idx, field, value) {
+  const v = parseFloat(value);
+  if (isNaN(v) || v < 0) { render(); return; }
+  rows[idx][field] = v;
+  if (field === 'employer' || field === 'employee') {
+    rows[idx].total = Math.round((rows[idx].employer + rows[idx].employee) * 100) / 100;
+  }
+  render();
+}
+
+/* ============================================================
+   EXPORT LOGIC
+   ============================================================ */
+function handleExport(val) {
+  if (!val) return;
+  try {
+    if (val === 'xlsx') exportXLSX();
+    else if (val === 'txt') exportTXT();
+    else if (val === 'doc') exportDOC();
+  } catch(e) {
+    console.error(e);
+    toast('Export error: ' + e.message, true);
+  } finally {
+    document.getElementById('exportMenu').value = '';
+  }
+}
+
+function getExportHeaders() {
+  return ['No.', 'Kategori / Gaji', 'Premium Asas (RM)', 'SST/Admin (RM)', 'Jumlah (RM)'];
+}
+
+function getExportRows() {
+  return rows.map(r => [
+    r.no, r.wage,
+    r.employer, r.employee, r.total
+  ]);
+}
+
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob(['\ufeff', content], { type: mime + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportXLSX() {
+  if (typeof XLSX === 'undefined') { exportCSV(); return; }
+  const aoa = [getExportHeaders(), ...getExportRows()];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [
+    {wch:6},{wch:38},{wch:14},{wch:14},{wch:14}
+  ];
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let R = 1; R <= range.e.r; R++) {
+    for (let C = 2; C <= 4; C++) {
+      const addr = XLSX.utils.encode_cell({r:R, c:C});
+      if (ws[addr] && ws[addr].t === 'n') ws[addr].z = '#,##0.00';
+    }
+  }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '24JamLindungan');
+  XLSX.writeFile(wb, 'jadual_24jam_' + todayStr() + '.xlsx');
+  toast('Excel berjaya dieksport');
+}
+
+function exportCSV() {
+  const esc = v => {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  };
+  let out = getExportHeaders().map(esc).join(',') + '\n';
+  getExportRows().forEach(r => { out += r.map(esc).join(',') + '\n'; });
+  downloadBlob(out, 'jadual_24jam_' + todayStr() + '.csv', 'text/csv');
+  toast('CSV berjaya dieksport');
+}
+
+function exportTXT() {
+  const headers = getExportHeaders();
+  const data = getExportRows();
+  const widths = headers.map((h, i) => {
+    let w = h.length;
+    data.forEach(r => { const l = String(r[i] ?? '').length; if (l > w) w = l; });
+    return Math.min(w, 40);
+  });
+  const pad = (v, w) => {
+    let s = String(v ?? '');
+    if (s.length > w) s = s.slice(0, w-1) + '…';
+    return s + ' '.repeat(Math.max(0, w - s.length));
+  };
+  let out = 'JADUAL PREMIUM 24 JAM LINDUNGAN\n';
+  out += 'Dijana: ' + new Date().toLocaleString('ms-MY') + '\n';
+  out += '='.repeat(widths.reduce((a,b) => a+b+3, 0)) + '\n';
+  out += headers.map((h,i) => pad(h, widths[i])).join(' | ') + '\n';
+  out += widths.map(w => '-'.repeat(w)).join('-+-') + '\n';
+  data.forEach(r => { out += r.map((c,i) => pad(c, widths[i])).join(' | ') + '\n'; });
+  out += '\nJumlah baris: ' + data.length + '\n';
+  downloadBlob(out, 'jadual_24jam_' + todayStr() + '.txt', 'text/plain');
+  toast('Text berjaya dieksport');
+}
+
+function exportDOC() {
+  const headers = getExportHeaders();
+  const data = getExportRows();
+  let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ';
+  html += 'xmlns:w="urn:schemas-microsoft-com:office:word" ';
+  html += 'xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8">';
+  html += '<title>Jadual 24 Jam Lindungan</title>';
+  html += '<style>body{font-family:Arial;font-size:9pt;}';
+  html += 'table{border-collapse:collapse;width:100%;}';
+  html += 'th,td{border:1px solid #999;padding:3px 5px;}';
+  html += 'th{background:#ffedd5;text-align:left;}';
+  html += 'td.num{text-align:right;}</style></head><body>';
+  html += '<h2>Jadual Premium 24 Jam Lindungan</h2>';
+  html += '<p>Dijana: ' + new Date().toLocaleDateString('ms-MY') + '</p>';
+  html += '<table><thead><tr>';
+  headers.forEach(h => { html += '<th>' + escapeHtml(h) + '</th>'; });
+  html += '</tr></thead><tbody>';
+  data.forEach(r => {
+    html += '<tr>';
+    r.forEach((c, i) => {
+      html += `<td class="${i >= 2 ? 'num' : ''}">${escapeHtml(c)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table></body></html>';
+  downloadBlob(html, 'jadual_24jam_' + todayStr() + '.doc', 'application/msword');
+  toast('Word berjaya dieksport');
+}
+
+/* ============================================================
+   IMPORT LOGIC
+   ============================================================ */
+function openImport() {
+  document.getElementById('importModal').style.display = 'flex';
+}
+function closeImport() {
+  document.getElementById('importModal').style.display = 'none';
+  const fi = document.getElementById('importFile');
+  if (fi) fi.value = '';
+}
+
+function parseCSVLine(line) {
+  const cells = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"') { if (line[i+1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else {
+      if (ch === ',') { cells.push(cur); cur = ''; }
+      else if (ch === '"') inQ = true;
+      else cur += ch;
+    }
+  }
+  cells.push(cur);
+  return cells;
+}
+
+function parseTXT(text) {
+  const out = [];
+  text.split(/\r?\n/).forEach(line => {
+    const t = line.trim();
+    if (!t || /^[=\-+\s]+$/.test(t)) return;
+    if (t.startsWith('JADUAL') || t.startsWith('Dijana') || t.startsWith('Jumlah')) return;
+    if (t.includes('|')) out.push(t.split('|').map(s => s.trim()));
+    else out.push(parseCSVLine(t));
+  });
+  return out;
+}
+
+async function handleImport(file) {
+  const name = file.name.toLowerCase();
+  let raw = [];
+  try {
+    if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+      if (typeof XLSX === 'undefined') { toast('SheetJS tidak dimuat', true); return; }
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf);
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    } else if (name.endsWith('.csv') || name.endsWith('.txt')) {
+      raw = parseTXT(await file.text());
+    } else {
+      toast('Format fail tidak disokong', true); return;
+    }
+
+    if (!raw || raw.length < 2) { toast('Fail kosong atau tidak sah', true); return; }
+
+    const dataRows = raw.slice(1).filter(r => r && r.length >= 3);
+    if (!dataRows.length) { toast('Tiada data dijumpai', true); return; }
+
+    const imported = [];
+    dataRows.forEach(r => {
+      const no = parseInt(r[0]) || (imported.length + 1);
+      const wage = String(r[1] || '');
+      const basicPrem = parseFloat(r[2]) || 0;
+      const adminPrem = parseFloat(r[3]) || 0;
+      const total = parseFloat(r[4]) || Math.round((basicPrem + adminPrem) * 100) / 100;
+      
+      // Try to parse min/max if they exist in columns 5 and 6, otherwise default
+      let min = 0, max = Infinity;
+      if (r.length > 5) min = parseFloat(r[5]) || 0;
+      if (r.length > 6) max = parseFloat(r[6]) || Infinity;
+
+      imported.push({
+        no, wage, min, max,
+        employer: basicPrem, // Mapping to internal variable names
+        employee: adminPrem,
+        total,
+        editable: false
+      });
+    });
+
+    if (!imported.length) { toast('Tiada baris sah', true); return; }
+    
+    rows = imported;
+    highlightedRowIdx = -1;
+    render();
+    updateCalc();
+    toast(`Berjaya import ${imported.length} baris`);
+    closeImport();
+  } catch(e) {
+    console.error(e);
+    toast('Import error: ' + e.message, true);
+  }
+}
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const dz = document.getElementById('dropzone');
+  const fi = document.getElementById('importFile');
+  if (dz && fi) {
+    dz.addEventListener('click', e => { if (e.target !== fi) fi.click(); });
+    fi.addEventListener('change', e => {
+      if (e.target.files && e.target.files[0]) handleImport(e.target.files[0]);
+    });
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault(); dz.classList.remove('drag-over');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImport(e.dataTransfer.files[0]);
+    });
+  }
+  const modal = document.getElementById('importModal');
+  if (modal) modal.addEventListener('click', e => { if (e.target.id === 'importModal') closeImport(); });
+  const pwd = document.getElementById('pwdModal');
+  if (pwd) pwd.addEventListener('click', e => { if (e.target.id === 'pwdModal') closePwd(); });
+
+  render();
+  updateCalc();
+});
+
+window.addEventListener('resize', () => {
+  requestAnimationFrame(fixStickyHeader);
+});
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => requestAnimationFrame(fixStickyHeader));
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('pwdModal').style.display === 'flex') {
+    confirmPwd();
+  }
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg, isError) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (isError ? ' error' : '');
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
