@@ -6,6 +6,7 @@
 <title>Dashboard · 员工薪资仪表盘</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 /* ==================== CSS ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -96,8 +97,33 @@ font-weight: 500; transition: background 0.12s; white-space: nowrap;
 }
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
-.nav-chat {
+
+/* ★ 右侧动作区（PRINT / EXPORT / MENU） */
+.nav-actions {
 margin-left: auto; align-self: center;
+display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.nav-action-btn {
+display: inline-flex; align-items: center; gap: 0.4rem;
+padding: 0.5rem 0.95rem; border-radius: 20px;
+border: 1px solid rgba(255,255,255,0.30);
+background: rgba(255,255,255,0.08);
+color: #e7eefb; font-family: inherit; font-size: 0.72rem;
+font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+cursor: pointer; white-space: nowrap;
+transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.nav-action-btn i { font-size: 0.78rem; }
+.nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
+.nav-action-btn.export {
+background: linear-gradient(135deg, #0f7a54 0%, #0c6a48 100%);
+border-color: transparent; color: #fff;
+box-shadow: 0 3px 12px rgba(15,122,84,0.38);
+}
+.nav-action-btn.export:hover { filter: brightness(1.12); border-color: transparent; }
+.nav-action-btn:active { transform: translateY(0); }
+
+.nav-chat {
 display: inline-flex; align-items: center; gap: 0.45rem;
 padding: 0.5rem 1rem; border: none; border-radius: 20px;
 background: linear-gradient(135deg, #2f7fe0 0%, #1a4f8a 100%);
@@ -427,6 +453,88 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
 .placeholder { color: #a7b7c9; font-style: italic; font-size: 0.72rem; }
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* ★ 超时提醒 banner（修复：原 JS 引用但 DOM 缺失） */
+.notice-banner {
+display: none; background: #fff7ed; border: 1px solid #fed7aa;
+border-left: 4px solid #f59e0b; border-radius: 8px; overflow: hidden;
+flex-shrink: 0;
+}
+.notice-banner.show { display: block; }
+.nb-head {
+display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+padding: .5rem .8rem; font-size: .78rem; font-weight: 700; color: #92400e;
+cursor: pointer; user-select: none;
+}
+.nb-head:hover { background: #ffedd5; }
+.nb-toggle { font-size: .68rem; font-weight: 600; color: #b45309; white-space: nowrap; }
+.notice-details { display: none; padding: 0 .8rem .6rem; flex-wrap: wrap; gap: .4rem; }
+.notice-banner.expanded .notice-details { display: flex; }
+.notice-chip { background: #fff; border: 1px solid #fed7aa; border-radius: 6px; padding: .35rem .6rem; font-size: .72rem; }
+.notice-chip .nc-name { font-weight: 700; color: #92400e; margin-right: .35rem; }
+.notice-chip .nc-code { color: #b45309; font-family: 'SFMono-Regular', Consolas, monospace; font-size: .68rem; }
+.notice-chip .nc-info { color: #78350f; font-size: .68rem; margin-top: 2px; }
+
+/* ★ 模态框 */
+.modal-overlay {
+position: fixed; inset: 0; z-index: 500;
+display: none; align-items: center; justify-content: center;
+padding: 1rem; background: rgba(11,27,48,.55);
+backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+background: #fff; border-radius: 12px; width: 100%; max-width: 470px;
+max-height: 90vh; display: flex; flex-direction: column;
+box-shadow: 0 24px 60px rgba(11,27,48,.35);
+animation: fadeSlide .18s ease;
+}
+.modal-head {
+display: flex; align-items: center; justify-content: space-between;
+padding: .85rem 1.1rem; border-bottom: 1px solid var(--epf-border-soft);
+}
+.modal-head h3 { font-size: .92rem; color: var(--epf-blue); display: flex; align-items: center; gap: .45rem; }
+.modal-close {
+border: none; background: transparent; font-size: 1.35rem; line-height: 1;
+color: var(--epf-muted); cursor: pointer; padding: 0 .2rem; transition: color .12s;
+}
+.modal-close:hover { color: #dc2626; }
+.modal-body {
+padding: .9rem 1.1rem; overflow-y: auto;
+display: flex; flex-direction: column; gap: .75rem;
+}
+.modal-foot {
+display: flex; justify-content: flex-end; gap: .5rem;
+padding: .75rem 1.1rem; border-top: 1px solid var(--epf-border-soft);
+background: #fbfdff; border-radius: 0 0 12px 12px;
+}
+.form-row { display: flex; flex-direction: column; gap: .35rem; }
+.form-row[hidden] { display: none; }
+.form-row > label {
+font-size: .72rem; font-weight: 700; color: var(--epf-muted);
+text-transform: uppercase; letter-spacing: .05em;
+}
+.form-row input[type=number] {
+width: 96px; padding: .4rem .6rem; border: 1px solid var(--epf-border);
+border-radius: 6px; font-family: inherit; font-size: .85rem;
+}
+.form-row input[type=number]:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.1); }
+.radio-group { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.radio-group label, .chk-inline {
+display: inline-flex; align-items: center; gap: .35rem;
+font-size: .8rem; color: var(--epf-text); cursor: pointer;
+}
+.radio-group input, .chk-inline input { accent-color: var(--epf-blue); cursor: pointer; }
+.chk-group { display: flex; flex-direction: column; gap: .35rem; }
+.modal-tip {
+font-size: .72rem; color: var(--epf-muted);
+background: var(--epf-blue-soft); border-radius: 6px; padding: .45rem .6rem;
+}
+.print-group-list {
+max-height: 150px; overflow-y: auto;
+border: 1px solid var(--epf-border-soft); border-radius: 6px; padding: .25rem;
+}
+
 @media (max-width: 1200px) { .charts-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .dashboard-stats { max-height: none; } .stats-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); } }
 @media (max-width: 900px) {
@@ -443,6 +551,9 @@ body { overflow: auto; }
 .navbar .nav-brand .brand-text { display: none; }
 .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
 .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
+.nav-action-btn { padding: 0.48rem 0.68rem; }
+.nav-action-btn span { display: none; }
+.nav-actions { gap: 5px; }
 .topbar { padding: 0.6rem 1rem; }
 .payroll-selector { flex: 1 1 100%; }
 .select-wrap select { min-width: 100%; max-width: 100%; }
@@ -519,9 +630,17 @@ body { overflow: auto; }
 </div>
 </div>
 
+<div class="nav-actions">
+<button class="nav-action-btn" id="printBtn" type="button" title="打印 Payslip">
+<i class="fas fa-print"></i><span>PRINT</span>
+</button>
+<button class="nav-action-btn export" id="exportBtn" type="button" title="导出数据">
+<i class="fas fa-file-export"></i><span>EXPORT</span>
+</button>
 <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
 <span class="pulse"></span> 🍽️ MENU
 </a>
+</div>
 </nav>
 
 <!-- ================= TOPBAR ================= -->
@@ -559,6 +678,14 @@ body { overflow: auto; }
 
 <!-- ================= MAIN ================= -->
 <div class="main-layout">
+
+    <div class="notice-banner" id="noticeBanner">
+        <div class="nb-head" onclick="toggleNoticeDetail()">
+            <span><i class="fas fa-exclamation-triangle"></i> <span id="noticeSummary">—</span></span>
+            <span class="nb-toggle">查看详情 ▾</span>
+        </div>
+        <div class="notice-details" id="noticeDetails"></div>
+    </div>
 
     <div class="filter-row">
         <div class="search-box">
@@ -679,6 +806,87 @@ body { overflow: auto; }
 
 </div>
 
+<!-- ================= PRINT MODAL ================= -->
+<div class="modal-overlay" id="printModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fas fa-print"></i> 打印 Payslip</h3>
+      <button class="modal-close" type="button" data-close="printModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>纸张大小</label>
+        <div class="seg" id="printSizeSeg">
+          <button type="button" class="active" data-size="A4">A4</button>
+          <button type="button" data-size="A5">A5</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>每名员工份数</label>
+        <input type="number" id="printCopies" value="1" min="1" max="20" step="1">
+      </div>
+      <div class="form-row">
+        <label>打印范围</label>
+        <div class="radio-group">
+          <label><input type="radio" name="printScope" value="all" checked> 全部员工</label>
+          <label><input type="radio" name="printScope" value="filtered"> 当前筛选结果</label>
+          <label><input type="radio" name="printScope" value="groups"> 指定分组</label>
+        </div>
+      </div>
+      <div class="form-row" id="printGroupRow" hidden>
+        <label>选择分组（可多选）</label>
+        <div class="group-list print-group-list" id="printGroupList"></div>
+      </div>
+      <div class="form-row">
+        <label>选项</label>
+        <div class="chk-group">
+          <label class="chk-inline"><input type="checkbox" id="printOnlySaved"> 仅打印已保存员工（绿色姓名）</label>
+          <label class="chk-inline"><input type="checkbox" id="printShowEmployer" checked> 显示雇主缴纳部分</label>
+        </div>
+      </div>
+      <div class="modal-tip" id="printCountTip">将打印 0 份</div>
+      <div class="modal-tip">数据来源：当前已加载的 LISTCALCULATION。如需最新数据，请先点右上角「Muat Semula」。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="printModal">取消</button>
+      <button class="btn btn-success" type="button" id="doPrintBtn"><i class="fas fa-print"></i> 开始打印</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EXPORT MODAL ================= -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fas fa-file-export"></i> 导出数据</h3>
+      <button class="modal-close" type="button" data-close="exportModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>导出范围</label>
+        <div class="radio-group">
+          <label><input type="radio" name="exportScope" value="filtered" checked> 当前筛选结果（<span id="expFilteredCount">0</span> 人）</label>
+          <label><input type="radio" name="exportScope" value="all"> 全部员工（<span id="expAllCount">0</span> 人）</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>文件格式</label>
+        <div class="radio-group">
+          <label><input type="radio" name="exportFormat" value="xlsx" checked> Excel (.xlsx)</label>
+          <label><input type="radio" name="exportFormat" value="csv"> CSV (.csv)</label>
+          <label><input type="radio" name="exportFormat" value="tsv"> TSV (.tsv)</label>
+          <label><input type="radio" name="exportFormat" value="json"> JSON (.json)</label>
+        </div>
+      </div>
+      <div class="modal-tip">导出列：LISTCALCULATION 全部字段（与数据表一致）。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="exportModal">取消</button>
+      <button class="btn btn-success" type="button" id="doExportBtn"><i class="fas fa-download"></i> 导出</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    ★ 常量与配置
@@ -691,12 +899,17 @@ const SELECTED_CODE_KEY = 'payrollSelectedCode';
 const SELECTED_EMP_KEY  = 'payrollSelectedEmployee';
 const DETAIL_URL        = 'detail.html';
 
+/* ★ 与 GAS 的 LIST_CALC_HEADERS 完全一致（补上 PublicDaysOT / PublicDaysAmount） */
 const HEADERS = [
-    'Situation','GroupName','Code','Name','BasicSalary','TimeOTHour','TimeOTAmount',
-    'DailyOTDay','DailyOTAmount','Allowance2','Commission','Incentives','UnpaidLeave',
-    'Pinjaman','Deduction','PotonganLain2','AnnualLeaveDays','SickLeaveDays',
-    'EPFSalary','SOCSOSalary','EISSalary','LindungSalary','EPF_Employee','EPF_Employer',
-    'SOCSO_Employee','SOCSO_Employer','EIS_Employee','EIS_Employer','Lindung24Jam',
+    'Situation','GroupName','Code','Name','BasicSalary',
+    'TimeOTHour','TimeOTAmount','DailyOTDay','DailyOTAmount',
+    'PublicDaysOT','PublicDaysAmount',
+    'Allowance2','Commission','Incentives',
+    'UnpaidLeave','Pinjaman','Deduction','PotonganLain2',
+    'AnnualLeaveDays','SickLeaveDays',
+    'EPFSalary','SOCSOSalary','EISSalary','LindungSalary',
+    'EPF_Employee','EPF_Employer','SOCSO_Employee','SOCSO_Employer',
+    'EIS_Employee','EIS_Employer','Lindung24Jam',
     'SLRBankNama','SLRBankAccountNo','SLREPF','SLRPERKESO','SLREIS',
     'TotalGajiKasar','TotalPotongan','TotalSalaryPay','LastUpdated'
 ];
@@ -706,6 +919,7 @@ const HEADER_LABELS = {
     BasicSalary: '基本薪资',
     TimeOTHour: 'OT时数', TimeOTAmount: 'OT金额',
     DailyOTDay: '日OT天数', DailyOTAmount: '日OT金额',
+    PublicDaysOT: '公共假期OT天数', PublicDaysAmount: '公共假期OT金额',
     Allowance2: '津贴2', Commission: '佣金', Incentives: '奖励',
     UnpaidLeave: '无薪假',
     Pinjaman: '借粮', Deduction: '扣除', PotonganLain2: '其他扣除',
@@ -723,7 +937,8 @@ const HEADER_LABELS = {
 };
 
 const MONEY_FIELDS = new Set([
-    'BasicSalary','TimeOTAmount','DailyOTAmount','Allowance2','Commission','Incentives',
+    'BasicSalary','TimeOTAmount','DailyOTAmount','PublicDaysAmount',
+    'Allowance2','Commission','Incentives',
     'Pinjaman','Deduction','PotonganLain2','EPFSalary','SOCSOSalary','EISSalary',
     'LindungSalary','EPF_Employee','EPF_Employer','SOCSO_Employee','SOCSO_Employer',
     'EIS_Employee','EIS_Employer','Lindung24Jam',
@@ -731,18 +946,19 @@ const MONEY_FIELDS = new Set([
 ]);
 
 const COUNT_FIELDS = new Set([
-    'TimeOTHour','DailyOTDay','UnpaidLeave','AnnualLeaveDays','SickLeaveDays'
+    'TimeOTHour','DailyOTDay','PublicDaysOT','UnpaidLeave','AnnualLeaveDays','SickLeaveDays'
 ]);
 
 const BASIC_FIELDS_KEEP = new Set(['Situation','GroupName','Code','Name','BasicSalary']);
 
 const PAYMENT_TYPES = [
-    { field: 'BasicSalary',   label: '基本薪资', color: '#1a4f8a' },
-    { field: 'TimeOTAmount',  label: 'OT金额',   color: '#2f7fe0' },
-    { field: 'DailyOTAmount', label: '日OT金额', color: '#0891b2' },
-    { field: 'Allowance2',    label: '津贴2',    color: '#0f7a54' },
-    { field: 'Commission',    label: '佣金',     color: '#d97706' },
-    { field: 'Incentives',    label: '奖励',     color: '#7c3aed' }
+    { field: 'BasicSalary',      label: '基本薪资',   color: '#1a4f8a' },
+    { field: 'TimeOTAmount',     label: 'OT金额',     color: '#2f7fe0' },
+    { field: 'DailyOTAmount',    label: '日OT金额',   color: '#0891b2' },
+    { field: 'PublicDaysAmount', label: '公共假期OT', color: '#b45309' },
+    { field: 'Allowance2',       label: '津贴2',      color: '#0f7a54' },
+    { field: 'Commission',       label: '佣金',       color: '#d97706' },
+    { field: 'Incentives',       label: '奖励',       color: '#7c3aed' }
 ];
 let selectedPayments = new Set(PAYMENT_TYPES.map(p => p.field));
 
@@ -756,7 +972,7 @@ const CARUMAN_METRICS = {
 /* ============================================================
    状态管理
    ============================================================ */
-let SCRIPT_URL = ''; 
+let SCRIPT_URL = '';
 let payrollList = [];
 let activePayrollName = '';
 
@@ -773,6 +989,16 @@ let lastFilterSig = null;
 let charts = {};
 let expenseMode = 'payment';
 let carumanMetric = 'epf';
+
+/* ★ 打印配置 */
+let printOptions = {
+    size: 'A4',
+    copies: 1,
+    scope: 'all',
+    groups: new Set(),
+    onlySaved: false,
+    showEmployer: true
+};
 
 /* ============================================================
    工具函数
@@ -932,13 +1158,13 @@ function onPayrollSelectChange() {
 
 function selectPayroll(name) {
     const item = payrollList.find(p => p.name === name);
-    if (!item) { 
-        setSyncBadge('err', '找不到该 Payroll'); 
-        return; 
+    if (!item) {
+        setSyncBadge('err', '找不到该 Payroll');
+        return;
     }
-    if (!item.url) { 
-        alert('该 Payroll 未配置 URL，请联系管理员。'); 
-        return; 
+    if (!item.url) {
+        alert('该 Payroll 未配置 URL，请联系管理员。');
+        return;
     }
 
     activePayrollName = name;
@@ -967,7 +1193,7 @@ async function fetchJson(actions) {
         console.warn("SCRIPT_URL is empty. Please select a payroll first.");
         return null;
     }
-    
+
     const list = Array.isArray(actions) ? actions : [actions];
     let lastJson = null;
     for (const action of list) {
@@ -996,9 +1222,9 @@ function extractArray(json) {
 }
 
 async function loadData() {
-    if (!SCRIPT_URL) { 
-        showEmptyState('请从上方下拉框选择一个 Payroll'); 
-        return; 
+    if (!SCRIPT_URL) {
+        showEmptyState('请从上方下拉框选择一个 Payroll');
+        return;
     }
 
     setSyncBadge('busy', '加载数据中...');
@@ -1020,18 +1246,18 @@ async function loadData() {
 
         // ★ 构建允许列表 (只允许 ACTIVE 员工)
         const allowedCodes = new Set();
-        const activeStaffMap = new Map(); 
+        const activeStaffMap = new Map();
 
         staffRaw.forEach(r => {
             const situation = String(pickField(r, ['Situation','SITUATION','Status','STATUS']) || 'ACTIVE').trim().toUpperCase();
-            
+
             if (situation === 'ACTIVE') {
                 const code = String(pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || '').trim().replace(/^'/, '');
                 const name = String(pickField(r, ['Name','NAME','StaffName','Nama']) || '').trim();
-                
+
                 if (code && name) {
                     allowedCodes.add(code);
-                    
+
                     const bankName = String(pickField(r, ['BankNama','BankName','SLRBankNama']) || '').trim();
                     const bankAcc = String(pickField(r, ['BankAccountNo','BankAcc','SLRBankAccountNo']) || '').trim();
                     const epfRef = String(pickField(r, ['EPF','EPFNo','SLREPF']) || '').trim();
@@ -1077,7 +1303,7 @@ async function loadData() {
         mergedRows = calcRaw
             .filter(c => {
                 const code = String(c.Code || '').trim().replace(/^'/, '');
-                return allowedCodes.has(code); 
+                return allowedCodes.has(code);
             })
             .map(c => {
                  const code = String(c.Code || '').trim().replace(/^'/, '');
@@ -1085,13 +1311,13 @@ async function loadData() {
                  return {
                      ...c,
                      Code: code,
-                     Situation: 'ACTIVE', 
+                     Situation: 'ACTIVE',
                      _isNew: c._isNew === true,
                      GroupName: c.GroupName || (staffInfo ? staffInfo.GroupName : ''),
                      BasicSalary: c.BasicSalary !== undefined ? c.BasicSalary : (staffInfo ? staffInfo.Salary : 0)
                  };
             });
-        
+
         mergedRows.forEach(row => enrichRow(row, alsMap, otMap, activeStaffMap));
 
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows)); } catch (e) {}
@@ -1116,7 +1342,7 @@ async function loadData() {
 function enrichRow(row, alsMap, otMap, activeStaffMap) {
     const code = String(row.Code || '').trim().replace(/^'/, '');
     const nk = String(row.Name || '').trim().toLowerCase();
-    
+
     const staffInfo = activeStaffMap.get(code);
 
     const als = alsMap[code] || alsMap[nk];
@@ -1139,7 +1365,7 @@ function enrichRow(row, alsMap, otMap, activeStaffMap) {
         if (!row.SLREPF) row.SLREPF = staffInfo.SLREPF;
         if (!row.SLRPERKESO) row.SLRPERKESO = staffInfo.SLRPERKESO;
         if (!row.SLREIS) row.SLREIS = staffInfo.SLREIS;
-        
+
         if (!row.GroupName) row.GroupName = staffInfo.GroupName;
         if (!row.Situation) row.Situation = staffInfo.Situation;
         if (!row.BasicSalary && staffInfo.Salary) row.BasicSalary = staffInfo.Salary;
@@ -1294,7 +1520,7 @@ function computeStats(rows) {
         s.eisEr        += num(r.EIS_Employer);
         s.lindung      += num(r.Lindung24Jam);
         s.otHour       += num(r.TimeOTHour);
-        s.otAmount     += num(r.TimeOTAmount) + num(r.DailyOTAmount);
+        s.otAmount     += num(r.TimeOTAmount) + num(r.DailyOTAmount) + num(r.PublicDaysAmount);
         s.otDay        += num(r.DailyOTDay);
         s.annualLeave  += num(r.AnnualLeaveDays);
         s.sickLeave    += num(r.SickLeaveDays);
@@ -1332,7 +1558,7 @@ function aggregateByCompany(rows) {
         o.lindung   += num(r.Lindung24Jam);
         o.annual    += num(r.AnnualLeaveDays);
         o.sick      += num(r.SickLeaveDays);
-        o.otAmount  += num(r.TimeOTAmount) + num(r.DailyOTAmount);
+        o.otAmount  += num(r.TimeOTAmount) + num(r.DailyOTAmount) + num(r.PublicDaysAmount);
     });
     return [...map.values()].sort((a, b) => b.net - a.net);
 }
@@ -1781,19 +2007,21 @@ async function loadNoticeBoard() {
         }
 
         banner.classList.add('show');
-        summary.textContent = `⚠️ ${items.length} 项超时预设未处理`;
+        if (summary) summary.textContent = `⚠️ ${items.length} 项超时预设未处理`;
 
-        details.innerHTML = items.map(s => {
-            let displayTime = s.PresetDateTime;
-            try {
-                const d = new Date(s.PresetDateTime);
-                if (!isNaN(d.getTime())) displayTime = d.toLocaleString('zh-CN', { hour12: false });
-            } catch (e) {}
-            return `<div class="notice-chip">
-                <div><span class="nc-name">${escapeHtml(s.Name)}</span><span class="nc-code">${escapeHtml(s.Code)}</span></div>
-                <div class="nc-info">到期：${escapeHtml(displayTime)} · 需设为：${escapeHtml(s.PresetSituation)}</div>
-            </div>`;
-        }).join('');
+        if (details) {
+            details.innerHTML = items.map(s => {
+                let displayTime = s.PresetDateTime;
+                try {
+                    const d = new Date(s.PresetDateTime);
+                    if (!isNaN(d.getTime())) displayTime = d.toLocaleString('zh-CN', { hour12: false });
+                } catch (e) {}
+                return `<div class="notice-chip">
+                    <div><span class="nc-name">${escapeHtml(s.Name)}</span><span class="nc-code">${escapeHtml(s.Code)}</span></div>
+                    <div class="nc-info">到期：${escapeHtml(displayTime)} · 需设为：${escapeHtml(s.PresetSituation)}</div>
+                </div>`;
+            }).join('');
+        }
     } catch (err) {
         console.error('Notice board error:', err);
         banner.classList.remove('show');
@@ -1923,11 +2151,552 @@ function initFilters() {
 }
 
 /* ============================================================
+   ★ PRINT / EXPORT
+   ============================================================ */
+const PRINT_CSS = `
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body {
+  font-family: 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif;
+  color: #1f2d3d; line-height: 1.4;
+}
+.payslip {
+  border: 1.2px solid #1a4f8a; border-radius: 6px;
+  padding: 10px 14px 12px; font-size: 11px;
+}
+.payslip + .payslip { page-break-before: always; }
+.ps-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  border-bottom: 2px solid #1a4f8a; padding-bottom: 6px; margin-bottom: 8px;
+}
+.ps-company { font-size: 15px; font-weight: 800; color: #1a4f8a; letter-spacing: .04em; }
+.ps-sub { font-size: 10px; color: #64748b; letter-spacing: .08em; text-transform: uppercase; }
+.ps-period { text-align: right; font-size: 11px; }
+.ps-period strong { color: #1a4f8a; }
+.ps-copy { font-size: 9px; color: #dc2626; font-weight: 700; margin-top: 2px; }
+.ps-emp { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
+.ps-emp > div { display: flex; gap: 6px; }
+.ps-emp .lbl { color: #64748b; font-size: 10px; min-width: 56px; }
+.ps-emp .val { font-weight: 700; }
+.ps-cols { display: flex; gap: 12px; }
+.ps-col { flex: 1; border: 1px solid #d4e0ee; border-radius: 5px; overflow: hidden; }
+.ps-col-title {
+  background: #e8f0fa; color: #1a4f8a; font-weight: 800;
+  font-size: 10px; padding: 3px 8px; letter-spacing: .05em;
+}
+.ps-col table { width: 100%; border-collapse: collapse; }
+.ps-col td { padding: 2.5px 8px; font-size: 10.5px; border-bottom: 1px dashed #e6eef7; }
+.ps-col td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-col tr:last-child td { border-bottom: none; }
+.ps-col .ps-total td { font-weight: 800; background: #f4f8fd; border-top: 1px solid #d4e0ee; }
+.ps-net {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 8px; padding: 7px 10px; background: #1a4f8a; color: #fff; border-radius: 5px;
+}
+.ps-net span { font-size: 10.5px; letter-spacing: .06em; font-weight: 700; }
+.ps-net strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.ps-employer {
+  margin-top: 6px; font-size: 10px; color: #1a4f8a;
+  background: #f4f8fd; border: 1px dashed #b8cfe8; border-radius: 5px; padding: 4px 8px;
+}
+.ps-foot {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 10px; font-size: 10px; color: #475569;
+}
+.ps-sign { display: flex; gap: 24px; }
+body.a5 .payslip { font-size: 9.5px; padding: 8px 10px; }
+body.a5 .ps-company { font-size: 13px; }
+body.a5 .ps-col td { font-size: 9px; padding: 2px 6px; }
+body.a5 .ps-col-title { font-size: 9px; }
+body.a5 .ps-net strong { font-size: 13px; }
+body.a5 .ps-net span { font-size: 9px; }
+body.a5 .ps-emp .lbl { min-width: 48px; font-size: 9px; }
+@media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+`;
+
+function openPrintModal() {
+    if (!mergedRows.length) {
+        alert('没有可打印的数据，请先加载 Payroll。');
+        return;
+    }
+    printOptions = { size: 'A4', copies: 1, scope: 'all', groups: new Set(), onlySaved: false, showEmployer: true };
+
+    const copiesInput = document.getElementById('printCopies');
+    if (copiesInput) copiesInput.value = 1;
+    const onlySaved = document.getElementById('printOnlySaved');
+    if (onlySaved) onlySaved.checked = false;
+    const showEmployer = document.getElementById('printShowEmployer');
+    if (showEmployer) showEmployer.checked = true;
+
+    document.querySelectorAll('#printSizeSeg button').forEach(b => {
+        b.classList.toggle('active', b.dataset.size === 'A4');
+    });
+    document.querySelectorAll('input[name="printScope"]').forEach(r => {
+        r.checked = r.value === 'all';
+    });
+    const groupRow = document.getElementById('printGroupRow');
+    if (groupRow) groupRow.hidden = true;
+
+    buildPrintGroupList();
+    updatePrintCount();
+    document.getElementById('printModal').classList.add('open');
+}
+
+function buildPrintGroupList() {
+    const el = document.getElementById('printGroupList');
+    if (!el) return;
+    const counts = new Map();
+    mergedRows.forEach(r => {
+        const g = groupKey(r);
+        counts.set(g, (counts.get(g) || 0) + 1);
+    });
+    const groups = [...counts.keys()].sort();
+    el.innerHTML = groups.length
+        ? groups.map(g => `
+            <label>
+                <input type="checkbox" value="${escapeHtml(g)}" ${printOptions.groups.has(g) ? 'checked' : ''} onchange="onPrintGroupToggle(this)">
+                <span class="gtext">${escapeHtml(g)}</span>
+                <span class="gcount">${counts.get(g)}</span>
+            </label>`).join('')
+        : '<div style="padding:.4rem;color:#94a3b8;font-size:.74rem;">无分组</div>';
+}
+
+function onPrintGroupToggle(cb) {
+    if (cb.checked) printOptions.groups.add(cb.value);
+    else printOptions.groups.delete(cb.value);
+    updatePrintCount();
+}
+
+function getPrintRows() {
+    let rows;
+    if (printOptions.scope === 'filtered') {
+        rows = [...filteredRows];
+    } else if (printOptions.scope === 'groups') {
+        rows = printOptions.groups.size
+            ? mergedRows.filter(r => printOptions.groups.has(groupKey(r)))
+            : [];
+    } else {
+        rows = [...mergedRows];
+    }
+    if (printOptions.onlySaved) rows = rows.filter(r => !r._isNew);
+    rows = rows.filter(r => String(r.Name || '').trim() !== '');
+    rows.sort((a, b) => {
+        const ga = groupKey(a), gb = groupKey(b);
+        if (ga !== gb) return ga.localeCompare(gb);
+        return String(a.Code || '').localeCompare(String(b.Code || ''), undefined, { numeric: true });
+    });
+    return rows;
+}
+
+function updatePrintCount() {
+    const tip = document.getElementById('printCountTip');
+    if (!tip) return;
+    if (printOptions.scope === 'groups' && printOptions.groups.size === 0) {
+        tip.textContent = '请至少选择一个分组';
+        return;
+    }
+    const rows = getPrintRows();
+    const copies = printOptions.copies || 1;
+    tip.textContent = `将打印 ${rows.length} 名员工 × ${copies} 份 = ${rows.length * copies} 张 Payslip`;
+}
+
+function doPrint() {
+    if (printOptions.scope === 'groups' && printOptions.groups.size === 0) {
+        alert('请至少选择一个分组。');
+        return;
+    }
+    const copiesInput = document.getElementById('printCopies');
+    if (copiesInput) {
+        let v = parseInt(copiesInput.value, 10);
+        if (isNaN(v) || v < 1) v = 1;
+        if (v > 20) v = 20;
+        printOptions.copies = v;
+    }
+    const rows = getPrintRows();
+    if (!rows.length) {
+        alert('没有符合条件的员工可打印。');
+        return;
+    }
+    const win = window.open('', '_blank');
+    if (!win) {
+        alert('浏览器拦截了打印窗口，请允许弹出窗口后重试。');
+        return;
+    }
+    win.document.open();
+    win.document.write(buildPrintDocument(rows));
+    win.document.close();
+    win.focus();
+    setTimeout(() => { try { win.print(); } catch (e) {} }, 500);
+    closeModal('printModal');
+}
+
+function buildPrintDocument(rows) {
+    const isA5 = printOptions.size === 'A5';
+    const pages = [];
+    rows.forEach(emp => {
+        for (let i = 1; i <= printOptions.copies; i++) {
+            pages.push(buildPayslipPage(emp, i, printOptions.copies));
+        }
+    });
+    const period = activePayrollName ? normalizePayrollName(activePayrollName) : 'PAYROLL';
+    return `<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Payslip - ${escapeHtml(period)}</title>
+<style>
+@page { size: ${isA5 ? 'A5' : 'A4'} portrait; margin: ${isA5 ? '7mm' : '10mm'}; }
+${PRINT_CSS}
+</style>
+</head>
+<body class="${isA5 ? 'a5' : 'a4'}">
+${pages.join('\n')}
+</body>
+</html>`;
+}
+
+function buildPayslipPage(emp, copyNo, totalCopies) {
+    const period = activePayrollName ? normalizePayrollName(activePayrollName) : '-';
+    const code = formatCodeDisplay(emp.Code);
+    const name = escapeHtml(emp.Name || '-');
+    const group = escapeHtml(emp.GroupName || '-');
+    const bank = escapeHtml(emp.SLRBankNama || '-');
+    const acc = escapeHtml(emp.SLRBankAccountNo || '-');
+
+    const incomes = [
+        ['Basic Salary 基本薪资', num(emp.BasicSalary)],
+        ['OT (Time) 超时', num(emp.TimeOTAmount)],
+        ['OT (Daily) 日超时', num(emp.DailyOTAmount)],
+        ['Public Holiday OT 公共假期', num(emp.PublicDaysAmount)],
+        ['Allowance 津贴', num(emp.Allowance2)],
+        ['Commission 佣金', num(emp.Commission)],
+        ['Incentives 奖励', num(emp.Incentives)]
+    ].filter(([, v]) => v !== 0);
+
+    const deductions = [
+        ['Unpaid Leave 无薪假', num(emp.UnpaidLeave)],
+        ['Pinjaman 借粮', num(emp.Pinjaman)],
+        ['Deduction 扣除', num(emp.Deduction)],
+        ['Potongan Lain 其他扣除', num(emp.PotonganLain2)],
+        ['EPF (Employee) 员工公积金', num(emp.EPF_Employee)],
+        ['SOCSO (Employee) 员工社险', num(emp.SOCSO_Employee)],
+        ['EIS (Employee) 员工就业险', num(emp.EIS_Employee)],
+        ['24 Jam Lindungan 24小时保障', num(emp.Lindung24Jam)]
+    ].filter(([, v]) => v !== 0);
+
+    const employer = [];
+    if (printOptions.showEmployer) {
+        if (num(emp.EPF_Employer))   employer.push(['EPF (Employer)', num(emp.EPF_Employer)]);
+        if (num(emp.SOCSO_Employer)) employer.push(['SOCSO (Employer)', num(emp.SOCSO_Employer)]);
+        if (num(emp.EIS_Employer))   employer.push(['EIS (Employer)', num(emp.EIS_Employer)]);
+    }
+
+    const incomesSum = incomes.reduce((s, [, v]) => s + v, 0);
+    const deductionsSum = deductions.reduce((s, [, v]) => s + v, 0);
+    const declaredGross = num(emp.TotalGajiKasar);
+    const declaredDeduction = num(emp.TotalPotongan);
+    const declaredNet = num(emp.TotalSalaryPay);
+
+    const incomeTotal = declaredGross !== 0 ? declaredGross : incomesSum;
+    const deductionTotal = declaredDeduction !== 0 ? declaredDeduction : deductionsSum;
+    const net = declaredNet !== 0 ? declaredNet : (incomeTotal - deductionTotal);
+
+    const incomeRows = incomes.length
+        ? incomes.map(([l, v]) => `<tr><td>${escapeHtml(l)}</td><td>${fmtRM(v)}</td></tr>`).join('')
+        : '<tr><td>Tiada / 无</td><td>RM 0.00</td></tr>';
+    const deductionRows = deductions.length
+        ? deductions.map(([l, v]) => `<tr><td>${escapeHtml(l)}</td><td>${fmtRM(v)}</td></tr>`).join('')
+        : '<tr><td>Tiada / 无</td><td>RM 0.00</td></tr>';
+
+    const copyTag = totalCopies > 1 ? `<div class="ps-copy">Copy ${copyNo} / ${totalCopies}</div>` : '';
+
+    return `<div class="payslip">
+  <div class="ps-head">
+    <div>
+      <div class="ps-company">GIN_HYA PAYROLL</div>
+      <div class="ps-sub">Slip Gaji / Payslip</div>
+    </div>
+    <div class="ps-period">
+      <div>Period: <strong>${escapeHtml(period)}</strong></div>
+      ${copyTag}
+    </div>
+  </div>
+
+  <div class="ps-emp">
+    <div><span class="lbl">Code</span><span class="val">${escapeHtml(code)}</span></div>
+    <div><span class="lbl">Name</span><span class="val">${name}</span></div>
+    <div><span class="lbl">Group</span><span class="val">${group}</span></div>
+    <div><span class="lbl">Bank</span><span class="val">${bank}</span></div>
+    <div><span class="lbl">A/C No</span><span class="val">${acc}</span></div>
+    <div><span class="lbl">EPF/SOCSO/EIS</span><span class="val">${escapeHtml(emp.SLREPF || '-')} / ${escapeHtml(emp.SLRPERKESO || '-')} / ${escapeHtml(emp.SLREIS || '-')}</span></div>
+  </div>
+
+  <div class="ps-cols">
+    <div class="ps-col">
+      <div class="ps-col-title">PENDAPATAN / 收入</div>
+      <table>
+        ${incomeRows}
+        <tr class="ps-total"><td>Total Kasar / 毛收入</td><td>${fmtRM(incomeTotal)}</td></tr>
+      </table>
+    </div>
+    <div class="ps-col">
+      <div class="ps-col-title">POTONGAN / 扣除</div>
+      <table>
+        ${deductionRows}
+        <tr class="ps-total"><td>Total Potongan / 扣除合计</td><td>${fmtRM(deductionTotal)}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="ps-net">
+    <span>GAJI BERSIH / NET SALARY</span>
+    <strong>${fmtRM(net)}</strong>
+  </div>
+
+  ${employer.length ? `<div class="ps-employer"><strong>Caruman Majikan / 雇主缴纳：</strong>${employer.map(([l, v]) => `${escapeHtml(l)}: ${fmtRM(v)}`).join(' &nbsp;|&nbsp; ')}</div>` : ''}
+
+  <div class="ps-foot">
+    <div>Baki Cuti / 假期余额：AL ${fmtNum(emp.AnnualLeaveDays)} 天 &nbsp;|&nbsp; SL ${fmtNum(emp.SickLeaveDays)} 天</div>
+    <div class="ps-sign">
+      <span>Tandatangan Pekerja: ____________________</span>
+      <span>Tarikh: ____________</span>
+    </div>
+  </div>
+</div>`;
+}
+
+/* ---------- EXPORT ---------- */
+function openExportModal() {
+    if (!mergedRows.length) {
+        alert('没有可导出的数据，请先加载 Payroll。');
+        return;
+    }
+    const fc = document.getElementById('expFilteredCount');
+    const ac = document.getElementById('expAllCount');
+    if (fc) fc.textContent = filteredRows.length;
+    if (ac) ac.textContent = mergedRows.length;
+    document.getElementById('exportModal').classList.add('open');
+}
+
+function timestampForFile() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, 150);
+}
+
+function exportValue(row, field) {
+    if (field === 'Code') return formatCodeDisplay(row[field]);
+    if (field === 'LastUpdated') return row[field] ? fmtDate(row[field]) : '';
+    if (MONEY_FIELDS.has(field)) return num(row[field]);
+    if (COUNT_FIELDS.has(field)) return num(row[field]);
+    const v = row[field];
+    return v === undefined || v === null ? '' : v;
+}
+
+function baseExportName() {
+    const safe = String(activePayrollName || 'PAYROLL')
+        .replace(/[\\/:*?"<>|]+/g, '_')
+        .replace(/\s+/g, '_');
+    return `Payroll_${safe}_${timestampForFile()}`;
+}
+
+function doExport() {
+    const scopeEl = document.querySelector('input[name="exportScope"]:checked');
+    const fmtEl = document.querySelector('input[name="exportFormat"]:checked');
+    const scope = scopeEl ? scopeEl.value : 'filtered';
+    const format = fmtEl ? fmtEl.value : 'xlsx';
+    const rows = scope === 'all' ? mergedRows : filteredRows;
+    if (!rows.length) {
+        alert('没有数据可导出。');
+        return;
+    }
+    const baseName = baseExportName();
+    if (format === 'xlsx') exportXlsx(rows, baseName);
+    else if (format === 'csv') exportDelimited(rows, baseName, ',', 'csv');
+    else if (format === 'tsv') exportDelimited(rows, baseName, '\t', 'tsv');
+    else exportJson(rows, baseName);
+    closeModal('exportModal');
+}
+
+function exportXlsx(rows, baseName) {
+    if (typeof XLSX === 'undefined') {
+        exportHtmlTableAsXls(rows, baseName);
+        return;
+    }
+    const aoa = [HEADERS.map(h => HEADER_LABELS[h] || h)];
+    rows.forEach(r => {
+        aoa.push(HEADERS.map(h => exportValue(r, h)));
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    // 数字格式
+    HEADERS.forEach((h, ci) => {
+        let z = null;
+        if (MONEY_FIELDS.has(h)) z = '#,##0.00';
+        else if (COUNT_FIELDS.has(h)) z = '0.##';
+        if (!z) return;
+        for (let r = 1; r <= rows.length; r++) {
+            const addr = XLSX.utils.encode_cell({ r, c: ci });
+            if (ws[addr] && typeof ws[addr].v === 'number') ws[addr].z = z;
+        }
+    });
+
+    // 列宽
+    ws['!cols'] = HEADERS.map(h => {
+        const label = HEADER_LABELS[h] || h;
+        let w = Math.max(10, Math.min(30, label.length * 2.2 + 4));
+        if (h === 'Name' || h === 'GroupName') w = 20;
+        if (MONEY_FIELDS.has(h)) w = 14;
+        if (h === 'SLRBankAccountNo' || h === 'SLREPF' || h === 'SLRPERKESO' || h === 'SLREIS') w = 18;
+        if (h === 'LastUpdated') w = 20;
+        return { wch: Math.round(w) };
+    });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'LISTCALCULATION');
+    XLSX.writeFile(wb, baseName + '.xlsx');
+}
+
+function exportHtmlTableAsXls(rows, baseName) {
+    let html = '<html><head><meta charset="UTF-8"></head><body><table border="1" cellspacing="0" cellpadding="4">';
+    html += '<tr>' + HEADERS.map(h => `<th>${escapeHtml(HEADER_LABELS[h] || h)}</th>`).join('') + '</tr>';
+    rows.forEach(r => {
+        html += '<tr>' + HEADERS.map(h => {
+            const v = exportValue(r, h);
+            return typeof v === 'number' ? `<td>${v}</td>` : `<td>${escapeHtml(String(v))}</td>`;
+        }).join('') + '</tr>';
+    });
+    html += '</table></body></html>';
+    const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    downloadBlob(blob, baseName + '.xls');
+}
+
+function exportDelimited(rows, baseName, sep, ext) {
+    const esc = v => {
+        const s = String(v === null || v === undefined ? '' : v);
+        if (s.includes('"') || s.includes(sep) || s.includes('\n') || s.includes('\r')) {
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+    };
+    const lines = [HEADERS.map(h => esc(HEADER_LABELS[h] || h)).join(sep)];
+    rows.forEach(r => {
+        lines.push(HEADERS.map(h => esc(exportValue(r, h))).join(sep));
+    });
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], {
+        type: (ext === 'csv' ? 'text/csv' : 'text/tab-separated-values') + ';charset=utf-8'
+    });
+    downloadBlob(blob, baseName + '.' + ext);
+}
+
+function exportJson(rows, baseName) {
+    const data = rows.map(r => {
+        const o = {};
+        HEADERS.forEach(h => { o[h] = exportValue(r, h); });
+        return o;
+    });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    downloadBlob(blob, baseName + '.json');
+}
+
+/* ---------- Modal helpers ---------- */
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+}
+
+function initPrintExport() {
+    const printBtn = document.getElementById('printBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    if (printBtn) printBtn.addEventListener('click', openPrintModal);
+    if (exportBtn) exportBtn.addEventListener('click', openExportModal);
+
+    const doPrintBtn = document.getElementById('doPrintBtn');
+    if (doPrintBtn) doPrintBtn.addEventListener('click', doPrint);
+    const doExportBtn = document.getElementById('doExportBtn');
+    if (doExportBtn) doExportBtn.addEventListener('click', doExport);
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.modal-overlay').forEach(ov => {
+        ov.addEventListener('click', e => {
+            if (e.target === ov) ov.classList.remove('open');
+        });
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+        }
+    });
+
+    const sizeSeg = document.getElementById('printSizeSeg');
+    if (sizeSeg) {
+        sizeSeg.addEventListener('click', e => {
+            const btn = e.target.closest('button[data-size]');
+            if (!btn) return;
+            printOptions.size = btn.dataset.size;
+            sizeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        });
+    }
+
+    const copiesInput = document.getElementById('printCopies');
+    if (copiesInput) {
+        copiesInput.addEventListener('input', e => {
+            let v = parseInt(e.target.value, 10);
+            if (isNaN(v) || v < 1) v = 1;
+            if (v > 20) v = 20;
+            printOptions.copies = v;
+            updatePrintCount();
+        });
+    }
+
+    document.querySelectorAll('input[name="printScope"]').forEach(r => {
+        r.addEventListener('change', e => {
+            printOptions.scope = e.target.value;
+            const row = document.getElementById('printGroupRow');
+            if (row) row.hidden = printOptions.scope !== 'groups';
+            updatePrintCount();
+        });
+    });
+
+    const onlySaved = document.getElementById('printOnlySaved');
+    if (onlySaved) {
+        onlySaved.addEventListener('change', e => {
+            printOptions.onlySaved = e.target.checked;
+            updatePrintCount();
+        });
+    }
+
+    const showEmployer = document.getElementById('printShowEmployer');
+    if (showEmployer) {
+        showEmployer.addEventListener('change', e => {
+            printOptions.showEmployer = e.target.checked;
+        });
+    }
+}
+
+/* ============================================================
    初始化
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
     initFilters();
+    initPrintExport();
     renderPaymentChips();
 
     const tbody = document.getElementById('dataTableBody');
