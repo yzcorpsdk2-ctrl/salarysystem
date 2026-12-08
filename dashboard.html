@@ -412,7 +412,7 @@ border-bottom: 1px solid var(--epf-border); white-space: nowrap; font-size: 0.72
 .name-link { color: var(--epf-blue); text-decoration: none; border-bottom: 1px dashed transparent; transition: 0.15s; cursor: pointer; }
 .name-link:hover { border-bottom-color: var(--epf-blue); }
 
-/* ★ 新增: 姓名高亮样式 */
+/* ★ 姓名高亮样式 */
 .name-link.new-employee { background-color: #fef08a; padding: 2px 6px; border-radius: 4px; color: #975a16; border-bottom: 1px dashed transparent; display: inline-block; }
 .name-link.new-employee:hover { border-bottom-color: #975a16; }
 .name-link.saved-employee { background-color: #c6f6d5; padding: 2px 6px; border-radius: 4px; color: #22543d; border-bottom: 1px dashed transparent; display: inline-block; }
@@ -681,9 +681,7 @@ body { overflow: auto; }
 
 <script>
 /* ============================================================
-   ★ FIX: 常量与配置
-   FIXED_MASTER_URL 仅用于获取 Payroll 列表（即读取 PAYROLLURL Sheet）
-   SCRIPT_URL 将在用户选择 Payroll 后动态更新为该 Payroll 对应的 App Script URL
+   ★ 常量与配置
    ============================================================ */
 const FIXED_MASTER_URL = "https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec";
 
@@ -724,7 +722,6 @@ const HEADER_LABELS = {
     LastUpdated: '最后更新'
 };
 
-// ★ FIX: 从 MONEY_FIELDS 移除 SLREPF, SLRPERKESO, SLREIS，让它们以纯文本展示
 const MONEY_FIELDS = new Set([
     'BasicSalary','TimeOTAmount','DailyOTAmount','Allowance2','Commission','Incentives',
     'Pinjaman','Deduction','PotonganLain2','EPFSalary','SOCSOSalary','EISSalary',
@@ -757,7 +754,7 @@ const CARUMAN_METRICS = {
 };
 
 /* ============================================================
-   ★ FIX: 状态管理
+   状态管理
    ============================================================ */
 let SCRIPT_URL = ''; 
 let payrollList = [];
@@ -1076,7 +1073,7 @@ async function loadData() {
             otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount','DAILY_OT_AMOUNT']));
         });
 
-        // ★ 核心修复：只保留在 allowedCodes (ACTIVE) 中的员工
+        // ★ 核心：只保留在 allowedCodes (ACTIVE) 中的员工
         mergedRows = calcRaw
             .filter(c => {
                 const code = String(c.Code || '').trim().replace(/^'/, '');
@@ -1089,7 +1086,7 @@ async function loadData() {
                      ...c,
                      Code: code,
                      Situation: 'ACTIVE', 
-                     _isNew: c._isNew === true, // 后端传来的标识，是否未编辑保存
+                     _isNew: c._isNew === true,
                      GroupName: c.GroupName || (staffInfo ? staffInfo.GroupName : ''),
                      BasicSalary: c.BasicSalary !== undefined ? c.BasicSalary : (staffInfo ? staffInfo.Salary : 0)
                  };
