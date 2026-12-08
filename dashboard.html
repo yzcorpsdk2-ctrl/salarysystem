@@ -454,7 +454,7 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-/* ★ 超时提醒 banner（修复：原 JS 引用但 DOM 缺失） */
+/* ★ 超时提醒 banner */
 .notice-banner {
 display: none; background: #fff7ed; border: 1px solid #fed7aa;
 border-left: 4px solid #f59e0b; border-radius: 8px; overflow: hidden;
@@ -514,11 +514,11 @@ background: #fbfdff; border-radius: 0 0 12px 12px;
 font-size: .72rem; font-weight: 700; color: var(--epf-muted);
 text-transform: uppercase; letter-spacing: .05em;
 }
-.form-row input[type=number] {
-width: 96px; padding: .4rem .6rem; border: 1px solid var(--epf-border);
+.form-row input[type=number], .form-row input[type=text] {
+width: 100%; padding: .4rem .6rem; border: 1px solid var(--epf-border);
 border-radius: 6px; font-family: inherit; font-size: .85rem;
 }
-.form-row input[type=number]:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.1); }
+.form-row input[type=number]:focus, .form-row input[type=text]:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.1); }
 .radio-group { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
 .radio-group label, .chk-inline {
 display: inline-flex; align-items: center; gap: .35rem;
@@ -837,6 +837,13 @@ body { overflow: auto; }
         <label>选择分组（可多选）</label>
         <div class="group-list print-group-list" id="printGroupList"></div>
       </div>
+      
+      <!-- ★ 新增：员工搜索筛选 -->
+      <div class="form-row">
+        <label>搜索特定员工 (姓名/编号)</label>
+        <input type="text" id="printSearchInput" placeholder="输入姓名或编号以筛选..." oninput="updatePrintCount()">
+      </div>
+
       <div class="form-row">
         <label>选项</label>
         <div class="chk-group">
@@ -899,7 +906,7 @@ const SELECTED_CODE_KEY = 'payrollSelectedCode';
 const SELECTED_EMP_KEY  = 'payrollSelectedEmployee';
 const DETAIL_URL        = 'detail.html';
 
-/* ★ 与 GAS 的 LIST_CALC_HEADERS 完全一致（补上 PublicDaysOT / PublicDaysAmount） */
+/* ★ 与 GAS 的 LIST_CALC_HEADERS 完全一致 */
 const HEADERS = [
     'Situation','GroupName','Code','Name','BasicSalary',
     'TimeOTHour','TimeOTAmount','DailyOTDay','DailyOTAmount',
@@ -997,7 +1004,8 @@ let printOptions = {
     scope: 'all',
     groups: new Set(),
     onlySaved: false,
-    showEmployer: true
+    showEmployer: true,
+    searchQuery: ''
 };
 
 /* ============================================================
@@ -2158,59 +2166,69 @@ const PRINT_CSS = `
 html, body { margin: 0; padding: 0; background: #fff; }
 body {
   font-family: 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif;
-  color: #1f2d3d; line-height: 1.4;
+  color: #1f2d3d; line-height: 1.3;
 }
 .payslip {
-  border: 1.2px solid #1a4f8a; border-radius: 6px;
-  padding: 10px 14px 12px; font-size: 11px;
+  border: 1px solid #1a4f8a; border-radius: 4px;
+  padding: 8px 10px 10px; font-size: 10px;
+  page-break-inside: avoid;
 }
 .payslip + .payslip { page-break-before: always; }
 .ps-head {
   display: flex; justify-content: space-between; align-items: flex-start;
-  border-bottom: 2px solid #1a4f8a; padding-bottom: 6px; margin-bottom: 8px;
+  border-bottom: 2px solid #1a4f8a; padding-bottom: 4px; margin-bottom: 6px;
 }
-.ps-company { font-size: 15px; font-weight: 800; color: #1a4f8a; letter-spacing: .04em; }
-.ps-sub { font-size: 10px; color: #64748b; letter-spacing: .08em; text-transform: uppercase; }
-.ps-period { text-align: right; font-size: 11px; }
+.ps-company { font-size: 14px; font-weight: 800; color: #1a4f8a; letter-spacing: .04em; }
+.ps-sub { font-size: 9px; color: #64748b; letter-spacing: .08em; text-transform: uppercase; }
+.ps-period { text-align: right; font-size: 10px; }
 .ps-period strong { color: #1a4f8a; }
-.ps-copy { font-size: 9px; color: #dc2626; font-weight: 700; margin-top: 2px; }
-.ps-emp { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
-.ps-emp > div { display: flex; gap: 6px; }
-.ps-emp .lbl { color: #64748b; font-size: 10px; min-width: 56px; }
-.ps-emp .val { font-weight: 700; }
-.ps-cols { display: flex; gap: 12px; }
-.ps-col { flex: 1; border: 1px solid #d4e0ee; border-radius: 5px; overflow: hidden; }
+.ps-copy { font-size: 8px; color: #dc2626; font-weight: 700; margin-top: 2px; }
+
+.ps-emp { 
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; 
+  margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed #cbd5e1;
+}
+.ps-emp > div { display: flex; gap: 4px; }
+.ps-emp .lbl { color: #64748b; font-size: 9px; min-width: 45px; font-weight: 600; }
+.ps-emp .val { font-weight: 700; font-size: 10px; }
+
+.ps-cols { display: flex; gap: 8px; }
+.ps-col { flex: 1; border: 1px solid #d4e0ee; border-radius: 3px; overflow: hidden; }
 .ps-col-title {
   background: #e8f0fa; color: #1a4f8a; font-weight: 800;
-  font-size: 10px; padding: 3px 8px; letter-spacing: .05em;
+  font-size: 9px; padding: 2px 6px; letter-spacing: .05em;
 }
 .ps-col table { width: 100%; border-collapse: collapse; }
-.ps-col td { padding: 2.5px 8px; font-size: 10.5px; border-bottom: 1px dashed #e6eef7; }
-.ps-col td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-col td { padding: 1.5px 6px; font-size: 9.5px; border-bottom: 1px dashed #e6eef7; }
+.ps-col td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
 .ps-col tr:last-child td { border-bottom: none; }
 .ps-col .ps-total td { font-weight: 800; background: #f4f8fd; border-top: 1px solid #d4e0ee; }
+
 .ps-net {
   display: flex; justify-content: space-between; align-items: center;
-  margin-top: 8px; padding: 7px 10px; background: #1a4f8a; color: #fff; border-radius: 5px;
+  margin-top: 6px; padding: 5px 8px; background: #1a4f8a; color: #fff; border-radius: 3px;
 }
-.ps-net span { font-size: 10.5px; letter-spacing: .06em; font-weight: 700; }
-.ps-net strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.ps-net span { font-size: 9.5px; letter-spacing: .06em; font-weight: 700; }
+.ps-net strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+
 .ps-employer {
-  margin-top: 6px; font-size: 10px; color: #1a4f8a;
-  background: #f4f8fd; border: 1px dashed #b8cfe8; border-radius: 5px; padding: 4px 8px;
+  margin-top: 4px; font-size: 9px; color: #1a4f8a;
+  background: #f4f8fd; border: 1px dashed #b8cfe8; border-radius: 3px; padding: 3px 6px;
 }
 .ps-foot {
   display: flex; justify-content: space-between; align-items: flex-end;
-  margin-top: 10px; font-size: 10px; color: #475569;
+  margin-top: 8px; font-size: 9px; color: #475569;
 }
-.ps-sign { display: flex; gap: 24px; }
-body.a5 .payslip { font-size: 9.5px; padding: 8px 10px; }
-body.a5 .ps-company { font-size: 13px; }
-body.a5 .ps-col td { font-size: 9px; padding: 2px 6px; }
-body.a5 .ps-col-title { font-size: 9px; }
-body.a5 .ps-net strong { font-size: 13px; }
-body.a5 .ps-net span { font-size: 9px; }
-body.a5 .ps-emp .lbl { min-width: 48px; font-size: 9px; }
+.ps-sign { display: flex; gap: 20px; align-items: flex-end; }
+.ps-sign-line { border-top: 1px solid #000; width: 120px; margin-top: 20px; text-align: center; font-size: 8px; padding-top: 2px; }
+
+body.a5 .payslip { font-size: 9px; padding: 6px 8px; }
+body.a5 .ps-company { font-size: 12px; }
+body.a5 .ps-col td { font-size: 8.5px; padding: 1.5px 4px; }
+body.a5 .ps-col-title { font-size: 8.5px; }
+body.a5 .ps-net strong { font-size: 12px; }
+body.a5 .ps-net span { font-size: 8.5px; }
+body.a5 .ps-emp .lbl { min-width: 40px; font-size: 8.5px; }
 @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 `;
 
@@ -2219,7 +2237,7 @@ function openPrintModal() {
         alert('没有可打印的数据，请先加载 Payroll。');
         return;
     }
-    printOptions = { size: 'A4', copies: 1, scope: 'all', groups: new Set(), onlySaved: false, showEmployer: true };
+    printOptions = { size: 'A4', copies: 1, scope: 'all', groups: new Set(), onlySaved: false, showEmployer: true, searchQuery: '' };
 
     const copiesInput = document.getElementById('printCopies');
     if (copiesInput) copiesInput.value = 1;
@@ -2227,6 +2245,10 @@ function openPrintModal() {
     if (onlySaved) onlySaved.checked = false;
     const showEmployer = document.getElementById('printShowEmployer');
     if (showEmployer) showEmployer.checked = true;
+    
+    // Reset search input
+    const searchInput = document.getElementById('printSearchInput');
+    if (searchInput) searchInput.value = '';
 
     document.querySelectorAll('#printSizeSeg button').forEach(b => {
         b.classList.toggle('active', b.dataset.size === 'A4');
@@ -2279,6 +2301,16 @@ function getPrintRows() {
         rows = [...mergedRows];
     }
     if (printOptions.onlySaved) rows = rows.filter(r => !r._isNew);
+    
+    // Apply Search Filter for Print
+    if (printOptions.searchQuery) {
+        const q = printOptions.searchQuery.toLowerCase();
+        rows = rows.filter(r => 
+            String(r.Name || '').toLowerCase().includes(q) || 
+            String(r.Code || '').toLowerCase().includes(q)
+        );
+    }
+
     rows = rows.filter(r => String(r.Name || '').trim() !== '');
     rows.sort((a, b) => {
         const ga = groupKey(a), gb = groupKey(b);
@@ -2291,6 +2323,11 @@ function getPrintRows() {
 function updatePrintCount() {
     const tip = document.getElementById('printCountTip');
     if (!tip) return;
+    
+    // Update search query from input
+    const searchInput = document.getElementById('printSearchInput');
+    if (searchInput) printOptions.searchQuery = searchInput.value.trim();
+
     if (printOptions.scope === 'groups' && printOptions.groups.size === 0) {
         tip.textContent = '请至少选择一个分组';
         return;
@@ -2356,6 +2393,7 @@ ${pages.join('\n')}
 }
 
 function buildPayslipPage(emp, copyNo, totalCopies) {
+    // Use Dynamic Payroll Name from Dashboard Selection
     const period = activePayrollName ? normalizePayrollName(activePayrollName) : '-';
     const code = formatCodeDisplay(emp.Code);
     const name = escapeHtml(emp.Name || '-');
@@ -2363,6 +2401,7 @@ function buildPayslipPage(emp, copyNo, totalCopies) {
     const bank = escapeHtml(emp.SLRBankNama || '-');
     const acc = escapeHtml(emp.SLRBankAccountNo || '-');
 
+    // All Income Fields
     const incomes = [
         ['Basic Salary 基本薪资', num(emp.BasicSalary)],
         ['OT (Time) 超时', num(emp.TimeOTAmount)],
@@ -2373,6 +2412,7 @@ function buildPayslipPage(emp, copyNo, totalCopies) {
         ['Incentives 奖励', num(emp.Incentives)]
     ].filter(([, v]) => v !== 0);
 
+    // All Deduction Fields
     const deductions = [
         ['Unpaid Leave 无薪假', num(emp.UnpaidLeave)],
         ['Pinjaman 借粮', num(emp.Pinjaman)],
@@ -2384,6 +2424,7 @@ function buildPayslipPage(emp, copyNo, totalCopies) {
         ['24 Jam Lindungan 24小时保障', num(emp.Lindung24Jam)]
     ].filter(([, v]) => v !== 0);
 
+    // Employer Contributions
     const employer = [];
     if (printOptions.showEmployer) {
         if (num(emp.EPF_Employer))   employer.push(['EPF (Employer)', num(emp.EPF_Employer)]);
@@ -2391,15 +2432,9 @@ function buildPayslipPage(emp, copyNo, totalCopies) {
         if (num(emp.EIS_Employer))   employer.push(['EIS (Employer)', num(emp.EIS_Employer)]);
     }
 
-    const incomesSum = incomes.reduce((s, [, v]) => s + v, 0);
-    const deductionsSum = deductions.reduce((s, [, v]) => s + v, 0);
-    const declaredGross = num(emp.TotalGajiKasar);
-    const declaredDeduction = num(emp.TotalPotongan);
-    const declaredNet = num(emp.TotalSalaryPay);
-
-    const incomeTotal = declaredGross !== 0 ? declaredGross : incomesSum;
-    const deductionTotal = declaredDeduction !== 0 ? declaredDeduction : deductionsSum;
-    const net = declaredNet !== 0 ? declaredNet : (incomeTotal - deductionTotal);
+    const incomeTotal = num(emp.TotalGajiKasar);
+    const deductionTotal = num(emp.TotalPotongan);
+    const net = num(emp.TotalSalaryPay);
 
     const incomeRows = incomes.length
         ? incomes.map(([l, v]) => `<tr><td>${escapeHtml(l)}</td><td>${fmtRM(v)}</td></tr>`).join('')
@@ -2413,7 +2448,7 @@ function buildPayslipPage(emp, copyNo, totalCopies) {
     return `<div class="payslip">
   <div class="ps-head">
     <div>
-      <div class="ps-company">GIN_HYA PAYROLL</div>
+      <div class="ps-company">${escapeHtml(period)}</div>
       <div class="ps-sub">Slip Gaji / Payslip</div>
     </div>
     <div class="ps-period">
@@ -2458,8 +2493,8 @@ function buildPayslipPage(emp, copyNo, totalCopies) {
   <div class="ps-foot">
     <div>Baki Cuti / 假期余额：AL ${fmtNum(emp.AnnualLeaveDays)} 天 &nbsp;|&nbsp; SL ${fmtNum(emp.SickLeaveDays)} 天</div>
     <div class="ps-sign">
-      <span>Tandatangan Pekerja: ____________________</span>
-      <span>Tarikh: ____________</span>
+      <div class="ps-sign-line">Tandatangan Pekerja</div>
+      <div class="ps-sign-line">公司授权代表<br>(Company Authorized Signatory)</div>
     </div>
   </div>
 </div>`;
