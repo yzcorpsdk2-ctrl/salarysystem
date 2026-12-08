@@ -105,19 +105,9 @@
   .dropdown-menu a:hover { background: var(--navy-soft); color: var(--navy); }
   .dropdown-menu .divider { height: 1px; background: var(--line-soft); margin: 0.3rem 0.5rem; }
 
-  /* NAV ACTIONS (Tips + MENU 靠右并排) */
-  .nav-actions {
-    margin-left: auto;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    align-self: center;
-    flex-wrap: nowrap;
-  }
-  .nav-actions .nav-chat { margin-left: 0; }
-
-  /* NAV CHAT BUTTON (通用样式，同时用于 Tips 和 MENU) */
+  /* NAV CHAT BUTTON (直接放在 navbar 内，与 dashboard 一致，靠右) */
   .nav-chat {
+    margin-left: auto; align-self: center;
     display: inline-flex; align-items: center; gap: 0.45rem;
     padding: 0.5rem 1rem; border: none; border-radius: 20px;
     background: linear-gradient(135deg, #2f7fe0 0%, #1a4f8a 100%);
@@ -271,22 +261,18 @@
     .navbar .nav-brand .brand-text { display: none; }
     .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
     .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
-    .nav-actions { gap: 6px; }
   }
 </style>
 </head>
 <body>
 
 <!-- ============================================================
-     NAVBAR (完全按 dashboard.html 复刻 + Tips & MENU 并排靠右)
+     NAVBAR (完全复刻 dashboard.html)
      ============================================================ -->
 <nav class="navbar">
-    <div class="nav-brand">
-        <span class="logo">G</span>
-        <span class="brand-text">GIN_Hya</span>
-    </div>
+    <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
     <div class="nav-links" id="navLinks">
-        <button class="nav-back" id="backBtn" title="返回上一页">⏎</button>
+        <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
 
         <!-- FILES Dropdown -->
         <div class="nav-dropdown" id="filesDropdown">
@@ -334,8 +320,8 @@
             </div>
         </div>
 
-        <!-- SETTING (独立 nav-item, 保留 openSettingCenter 原有功能) -->
-        <button class="nav-item" onclick="openSettingCenter()" title="Buka Setting Center">SETTING</button>
+        <!-- SETTING: 与 dashboard 一致，跳转到 setting.html 页面 -->
+        <a class="nav-item" href="setting.html">SETTING</a>
 
         <!-- OTHERS Dropdown -->
         <div class="nav-dropdown" id="othersDropdown">
@@ -351,15 +337,10 @@
         </div>
     </div>
 
-    <!-- 右侧动作区：Tips & Panduan + MENU 并排靠右 -->
-    <div class="nav-actions">
-        <button class="nav-chat" type="button" onclick="openTipsChoice()" title="Tips & Panduan">
-            <span class="pulse"></span> 💬 Tips &amp; Panduan
-        </button>
-        <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
-            <span class="pulse"></span> 🍽️ MENU
-        </a>
-    </div>
+    <!-- 右侧：MENU（与 dashboard 完全一致） -->
+    <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+        <span class="pulse"></span> 🍽️ MENU
+    </a>
 </nav>
 
 <div class="toolbar" id="tour-toolbar">
@@ -376,6 +357,10 @@
       <button onclick="applyUrl()">🔗 Apply</button>
     </div>
     <button class="btn-outline btn-primary" id="manualSaveBtn" onclick="manualSave()">💾 Simpan</button>
+    <!-- ✅ 新增: 原 SETTING 弹窗功能迁移至 Simpan 按钮旁 -->
+    <button class="btn-outline" type="button" onclick="openSettingCenter()" title="Buka Setting Center (Formula Kiraan)">
+      <i class="fas fa-cog"></i> Setting
+    </button>
     <span class="sync-badge" id="syncBadge"><span class="dot"></span><span id="syncText">Sedia</span></span>
     <button class="btn-outline btn-success" onclick="loadData()">🔄 Muat Semula</button>
   </div>
@@ -484,7 +469,7 @@
   </div>
 </div>
 
-<!-- Setting Center Modal -->
+<!-- Setting Center Modal (保留原有修改计算公式功能) -->
 <div class="modal-mask" id="settingModal">
   <div class="modal setting-modal">
     <h3>⚙️ SETTING CENTER</h3>
@@ -507,7 +492,7 @@
   </div>
 </div>
 
-<!-- Tips Choice Modal -->
+<!-- Tips Choice Modal (保留，但 navbar 无入口) -->
 <div class="modal-mask" id="tipsChoiceModal">
   <div class="modal" style="width: 400px;">
     <h3 style="color: #007bff;">❓ BANTUAN & PANDUAN</h3>
@@ -522,7 +507,7 @@
   </div>
 </div>
 
-<!-- Tips Detail Modal -->
+<!-- Tips Detail Modal (保留) -->
 <div class="modal-mask" id="tipsDetailModal">
   <div class="modal tips-modal">
     <h3>📖 PANDUAN SISTEM PAYROLL</h3>
@@ -558,7 +543,7 @@
   </div>
 </div>
 
-<!-- Walkthrough Overlay -->
+<!-- Walkthrough Overlay (保留) -->
 <div class="tour-mask" id="tourMask" onclick="nextTourStep()"></div>
 <div class="tour-highlight" id="tourHighlight"></div>
 <div class="tour-tooltip" id="tourTooltip">
@@ -734,7 +719,7 @@ document.getElementById('globalSearchInput').addEventListener('input', function(
   document.getElementById('searchEmpInput').dispatchEvent(new Event('input'));
 });
 
-/* ====== TIPS CONTROL ====== */
+/* ====== TIPS CONTROL (保留，navbar 无入口) ====== */
 function openTipsChoice() { document.getElementById('tipsChoiceModal').classList.add('show'); }
 function closeTipsChoice() { document.getElementById('tipsChoiceModal').classList.remove('show'); }
 function openTipsModal() { closeTipsChoice(); document.getElementById('tipsDetailModal').classList.add('show'); }
@@ -787,7 +772,7 @@ function endTour() {
   tourStepIndex = -1;
 }
 
-/* ====== SETTING CENTER ====== */
+/* ====== SETTING CENTER (保留原有修改计算公式功能) ====== */
 function getObfuscatedPass() {
   const parts = [49, 49, 49, 49];
   return String.fromCharCode(...parts.map(p => p - 1)); // Returns "0000"
