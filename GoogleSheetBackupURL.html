@@ -91,6 +91,7 @@ body {
 }
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
+/* ✅ nav-chat: 追加 text-decoration (MENU 为 <a> 标签) */
 .nav-chat {
     margin-left: auto; align-self: center;
     display: inline-flex; align-items: center; gap: 0.45rem;
@@ -101,6 +102,7 @@ body {
     cursor: pointer; white-space: nowrap;
     box-shadow: 0 3px 12px rgba(47,127,224,0.4);
     transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    text-decoration: none;
 }
 .nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .nav-chat .pulse {
@@ -324,9 +326,9 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 </head>
 <body>
 
-<!-- ============ NAVBAR ============ -->
+<!-- ============ NAVBAR (完全复刻 dashboard) ============ -->
 <nav class="navbar">
-<div class="nav-brand"><span class="logo">Y</span><span class="brand-text">YZ Payroll</span></div>
+<div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
 <div class="nav-links" id="navLinks">
 <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
 
@@ -344,11 +346,10 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 <a href="24jamlindungan.html">🕒 24 JAM LINDUNGAN</a>
 <div class="divider"></div>
 <a href="setting.html">⚙️ SETTING</a>
-<a href="payrollsave.html">💰 Payroll Save URL</a>
 <a href="public.html">📰 Public Days Setting</a>
-<a href="hrdcorp.html">📓 HRD Corp</a>
+<a href="takeleave.html">📓 Take Leave Record</a>
 <a href="salarysumview.html">📊 Salary View</a>
-<a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+<a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
 </div>
 </div>
 
@@ -379,20 +380,19 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 <div class="nav-dropdown" id="othersDropdown">
 <button class="nav-item" data-dropdown-toggle="others">OTHERS <i class="fas fa-caret-down"></i></button>
 <div class="dropdown-menu">
-<a href="setting.html">⚙️ SETTING</a>
-<a href="payrollsave.html">💰 Payroll Save URL</a>
+<a href="index.html">📝 Menu</a>
 <div class="divider"></div>
 <a href="public.html">📰 Public Days Setting</a>
-<a href="hrdcorp.html">📓 HRD Corp</a>
+<a href="takeleave.html">📓 Take Leave Record</a>
 <a href="salarysumview.html">📊 Salary View</a>
-<a href="GoogleSheetBackupURL.html">🔗 Google Sheet Backup URL</a>
+<a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
 </div>
 </div>
 </div>
 
-<button class="nav-chat" type="button" onclick="alert('Request Chat 请前往 salary.html 使用')">
-<span class="pulse"></span> 💬 Request Chat
-</button>
+<a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+<span class="pulse"></span> 🍽️ MENU
+</a>
 </nav>
 
 <!-- ============ MAIN ============ -->
