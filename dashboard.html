@@ -411,31 +411,13 @@ border-bottom: 1px solid var(--epf-border); white-space: nowrap; font-size: 0.72
 .data-table .col-name { font-weight: 600; }
 .name-link { color: var(--epf-blue); text-decoration: none; border-bottom: 1px dashed transparent; transition: 0.15s; cursor: pointer; }
 .name-link:hover { border-bottom-color: var(--epf-blue); }
-/* ★ 新增：未编辑（黄色框格）/ 已编辑（绿色框格） */
-.name-link.name-unedited {
-    background: #fef3c7;
-    color: #92400e;
-    padding: 2px 8px;
-    border-radius: 4px;
-    border-bottom: none;
-    box-shadow: 0 0 0 1px #fde68a;
-}
-.name-link.name-unedited:hover {
-    background: #fde68a;
-    border-bottom: none;
-}
-.name-link.name-edited {
-    background: #c6f6d5;
-    color: #22543d;
-    padding: 2px 8px;
-    border-radius: 4px;
-    border-bottom: none;
-    box-shadow: 0 0 0 1px #9ae6b4;
-}
-.name-link.name-edited:hover {
-    background: #9ae6b4;
-    border-bottom: none;
-}
+
+/* ★ 新增: 姓名高亮样式 */
+.name-link.new-employee { background-color: #fef08a; padding: 2px 6px; border-radius: 4px; color: #975a16; border-bottom: 1px dashed transparent; display: inline-block; }
+.name-link.new-employee:hover { border-bottom-color: #975a16; }
+.name-link.saved-employee { background-color: #c6f6d5; padding: 2px 6px; border-radius: 4px; color: #22543d; border-bottom: 1px dashed transparent; display: inline-block; }
+.name-link.saved-employee:hover { border-bottom-color: #22543d; }
+
 mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
 .code-badge { display: inline-block; background: var(--epf-blue-soft); color: var(--epf-muted); padding: 1px 6px; border-radius: 3px; font-size: 0.7rem; font-weight: 700; font-family: 'SFMono-Regular', Consolas, monospace; }
 .status-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
@@ -742,7 +724,7 @@ const HEADER_LABELS = {
     LastUpdated: '最后更新'
 };
 
-/* ★ FIX 1: 移除 SLREPF / SLRPERKESO / SLREIS，保持原始文本，不再加 RM 和 .00 */
+// ★ FIX: 从 MONEY_FIELDS 移除 SLREPF, SLRPERKESO, SLREIS，让它们以纯文本展示
 const MONEY_FIELDS = new Set([
     'BasicSalary','TimeOTAmount','DailyOTAmount','Allowance2','Commission','Incentives',
     'Pinjaman','Deduction','PotonganLain2','EPFSalary','SOCSOSalary','EISSalary',
@@ -776,7 +758,6 @@ const CARUMAN_METRICS = {
 
 /* ============================================================
    ★ FIX: 状态管理
-   SCRIPT_URL 初始为空，必须由用户选择 Payroll 后填充
    ============================================================ */
 let SCRIPT_URL = ''; 
 let payrollList = [];
@@ -958,7 +939,6 @@ function selectPayroll(name) {
         setSyncBadge('err', '找不到该 Payroll'); 
         return; 
     }
-    
     if (!item.url) { 
         alert('该 Payroll 未配置 URL，请联系管理员。'); 
         return; 
@@ -983,7 +963,7 @@ function selectPayroll(name) {
 }
 
 /* ============================================================
-   fetchJson — 所有请求都使用全局变量 SCRIPT_URL
+   fetchJson & loadData
    ============================================================ */
 async function fetchJson(actions) {
     if (!SCRIPT_URL) {
@@ -1041,38 +1021,37 @@ async function loadData() {
         const alsRaw   = extractArray(alsJson);
         const otRaw    = extractArray(otJson);
 
-        // ★ 构建所有员工 Map（包含所有状态，用于覆盖 Situation 和基础信息）
-        const allStaffMap = new Map();
+        // ★ 构建允许列表 (只允许 ACTIVE 员工)
+        const allowedCodes = new Set();
+        const activeStaffMap = new Map(); 
 
         staffRaw.forEach(r => {
             const situation = String(pickField(r, ['Situation','SITUATION','Status','STATUS']) || 'ACTIVE').trim().toUpperCase();
-            const code = String(pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || '').trim().replace(/^'/, '');
-            const name = String(pickField(r, ['Name','NAME','StaffName','Nama']) || '').trim();
-            if (!code || !name) return;
+            
+            if (situation === 'ACTIVE') {
+                const code = String(pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || '').trim().replace(/^'/, '');
+                const name = String(pickField(r, ['Name','NAME','StaffName','Nama']) || '').trim();
+                
+                if (code && name) {
+                    allowedCodes.add(code);
+                    
+                    const bankName = String(pickField(r, ['BankNama','BankName','SLRBankNama']) || '').trim();
+                    const bankAcc = String(pickField(r, ['BankAccountNo','BankAcc','SLRBankAccountNo']) || '').trim();
+                    const epfRef = String(pickField(r, ['EPF','EPFNo','SLREPF']) || '').trim();
+                    const perkesoRef = String(pickField(r, ['PERKESO','SOCSO','SLRPERKESO']) || '').trim();
+                    const eisRef = String(pickField(r, ['EIS','SLREIS']) || '').trim();
+                    const group = String(pickField(r, ['GroupName','Group','GROUP','KUMPULAN','Kumpulan']) || '').trim();
+                    const salary = parseFloat(pickField(r, ['Salary','SALARY','BasicSalary','GAJI','Gaji']) || 0) || 0;
 
-            const bankName = String(pickField(r, ['BankNama','BankName','SLRBankNama']) || '').trim();
-            const bankAcc = String(pickField(r, ['BankAccountNo','BankAcc','SLRBankAccountNo']) || '').trim();
-            const epfRef = String(pickField(r, ['EPF','EPFNo','SLREPF']) || '').trim();
-            const perkesoRef = String(pickField(r, ['PERKESO','SOCSO','SLRPERKESO']) || '').trim();
-            const eisRef = String(pickField(r, ['EIS','SLREIS']) || '').trim();
-            const group = String(pickField(r, ['GroupName','Group','GROUP','KUMPULAN','Kumpulan']) || '').trim();
-            const salary = parseFloat(pickField(r, ['Salary','SALARY','BasicSalary','GAJI','Gaji']) || 0) || 0;
-
-            allStaffMap.set(code, {
-                Code: code,
-                Name: name,
-                GroupName: group,
-                Situation: situation,
-                Salary: salary,
-                SLRBankNama: bankName,
-                SLRBankAccountNo: bankAcc,
-                SLREPF: epfRef,
-                SLRPERKESO: perkesoRef,
-                SLREIS: eisRef
-            });
+                    activeStaffMap.set(code, {
+                        Code: code, Name: name, GroupName: group, Situation: situation,
+                        Salary: salary, SLRBankNama: bankName, SLRBankAccountNo: bankAcc,
+                        SLREPF: epfRef, SLRPERKESO: perkesoRef, SLREIS: eisRef
+                    });
+                }
+            }
         });
 
-        // ★ 构建 ALSL / OT 映射（保持不变）
         const alsMap = {};
         alsRaw.forEach(r => {
             const code = String(pickField(r, ['Code','ID KOD','IDKOD']) || '').trim().replace(/^'/, '');
@@ -1097,31 +1076,26 @@ async function loadData() {
             otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount','DAILY_OT_AMOUNT']));
         });
 
-        // ★ FIX 3 & 4: 合并 calc 行与 STAFF 信息，只保留 ACTIVE
-        mergedRows = calcRaw.map(c => {
-            const code = String(c.Code || '').trim().replace(/^'/, '');
-            const staffInfo = allStaffMap.get(code);
-            const row = { ...c, Code: code };
-
-            if (staffInfo) {
-                // STAFF LOGIN RECORD 是状态与基础信息的唯一来源
-                row.Situation = staffInfo.Situation;
-                row.Name = staffInfo.Name || row.Name;
-                row.GroupName = staffInfo.GroupName || row.GroupName;
-                if (!num(row.BasicSalary) && staffInfo.Salary) row.BasicSalary = staffInfo.Salary;
-                if (!row.SLRBankNama) row.SLRBankNama = staffInfo.SLRBankNama;
-                if (!row.SLRBankAccountNo) row.SLRBankAccountNo = staffInfo.SLRBankAccountNo;
-                if (!row.SLREPF) row.SLREPF = staffInfo.SLREPF;
-                if (!row.SLRPERKESO) row.SLRPERKESO = staffInfo.SLRPERKESO;
-                if (!row.SLREIS) row.SLREIS = staffInfo.SLREIS;
-            } else {
-                row.Situation = String(c.Situation || 'ACTIVE').trim().toUpperCase();
-            }
-            return row;
-        }).filter(row => row.Situation === 'ACTIVE'); // 只保留 ACTIVE
-
-        // 补充 ALSL / OT
-        mergedRows.forEach(row => enrichRow(row, alsMap, otMap));
+        // ★ 核心修复：只保留在 allowedCodes (ACTIVE) 中的员工
+        mergedRows = calcRaw
+            .filter(c => {
+                const code = String(c.Code || '').trim().replace(/^'/, '');
+                return allowedCodes.has(code); 
+            })
+            .map(c => {
+                 const code = String(c.Code || '').trim().replace(/^'/, '');
+                 const staffInfo = activeStaffMap.get(code);
+                 return {
+                     ...c,
+                     Code: code,
+                     Situation: 'ACTIVE', 
+                     _isNew: c._isNew === true, // 后端传来的标识，是否未编辑保存
+                     GroupName: c.GroupName || (staffInfo ? staffInfo.GroupName : ''),
+                     BasicSalary: c.BasicSalary !== undefined ? c.BasicSalary : (staffInfo ? staffInfo.Salary : 0)
+                 };
+            });
+        
+        mergedRows.forEach(row => enrichRow(row, alsMap, otMap, activeStaffMap));
 
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedRows)); } catch (e) {}
 
@@ -1129,7 +1103,7 @@ async function loadData() {
         lastFilterSig = null;
         applyFilter();
 
-        setSyncBadge('ok', `已加载 ${mergedRows.length} 人（仅 ACTIVE）`);
+        setSyncBadge('ok', `已加载 ${mergedRows.length} 人`);
         loadNoticeBoard();
     } catch (err) {
         console.error('Load error:', err);
@@ -1142,10 +1116,12 @@ async function loadData() {
     }
 }
 
-/* ★ 简化后的 enrichRow（去掉了 activeStaffMap 参数，因为合并时已处理） */
-function enrichRow(row, alsMap, otMap) {
-    const code = String(row.Code || '').trim();
+function enrichRow(row, alsMap, otMap, activeStaffMap) {
+    const code = String(row.Code || '').trim().replace(/^'/, '');
     const nk = String(row.Name || '').trim().toLowerCase();
+    
+    const staffInfo = activeStaffMap.get(code);
+
     const als = alsMap[code] || alsMap[nk];
     const ot  = otMap[code]  || otMap[nk];
 
@@ -1158,6 +1134,18 @@ function enrichRow(row, alsMap, otMap) {
         if (num(row.TimeOTAmount) === 0)   row.TimeOTAmount   = ot.amount;
         if (num(row.DailyOTDay) === 0)     row.DailyOTDay     = ot.day;
         if (num(row.DailyOTAmount) === 0)  row.DailyOTAmount  = ot.dayAmount;
+    }
+
+    if (staffInfo) {
+        if (!row.SLRBankNama) row.SLRBankNama = staffInfo.SLRBankNama;
+        if (!row.SLRBankAccountNo) row.SLRBankAccountNo = staffInfo.SLRBankAccountNo;
+        if (!row.SLREPF) row.SLREPF = staffInfo.SLREPF;
+        if (!row.SLRPERKESO) row.SLRPERKESO = staffInfo.SLRPERKESO;
+        if (!row.SLREIS) row.SLREIS = staffInfo.SLREIS;
+        
+        if (!row.GroupName) row.GroupName = staffInfo.GroupName;
+        if (!row.Situation) row.Situation = staffInfo.Situation;
+        if (!row.BasicSalary && staffInfo.Salary) row.BasicSalary = staffInfo.Salary;
     }
 }
 
@@ -1383,7 +1371,7 @@ function renderKpi(s) {
     const grid = document.getElementById('kpiGrid');
     if (!grid) return;
     grid.innerHTML =
-        kpiCard('员工总数', fmtNum(s.count) + ' 人', '当前筛选范围（仅 ACTIVE）', 'c-blue', 'fa-users') +
+        kpiCard('员工总数', fmtNum(s.count) + ' 人', '当前筛选范围', 'c-blue', 'fa-users') +
         kpiCard('总基本薪资', fmtRM(s.basic), '', 'c-cyan', 'fa-money-bill-wave') +
         kpiCard('总毛收入', fmtRM(s.gross), '', 'c-green', 'fa-wallet') +
         kpiCard('总扣除', fmtRM(s.deduction), '', 'c-red', 'fa-minus-circle') +
@@ -1716,7 +1704,7 @@ function renderTable() {
 
     if (filteredRows.length === 0) {
         const msg = mergedRows.length === 0
-            ? '暂无 ACTIVE 员工数据，请确认 STAFF LOGIN RECORD 中有 ACTIVE 员工。'
+            ? '暂无员工数据，请确认 STAFF 登录记录中有 ACTIVE 员工，或 LISTCALCULATION 中已有记录。'
             : '没有匹配的结果，试试调整筛选条件。';
         tbody.innerHTML = `<tr><td colspan="${HEADERS.length}" style="text-align:center;padding:2rem;color:#94a3b8;">${msg}</td></tr>`;
         return;
@@ -1731,10 +1719,9 @@ function renderTable() {
             if (MONEY_FIELDS.has(h) || COUNT_FIELDS.has(h)) extraCls = 'text-right';
 
             if (h === 'Name') {
-                // ★ FIX 2: 根据 LastUpdated 判断是否已编辑
-                const isEdited = emp.LastUpdated && String(emp.LastUpdated).trim() !== '';
-                const nameClass = isEdited ? 'name-edited' : 'name-unedited';
-                cell = `<a class="name-link ${nameClass}" href="javascript:void(0)" data-code="${escapeHtml(emp.Code || '')}">${highlight(emp.Name || '-', searchTerm)}</a>`;
+                const isNew = emp._isNew === true;
+                const badgeCls = isNew ? 'new-employee' : 'saved-employee';
+                cell = `<a class="name-link ${badgeCls}" href="javascript:void(0)" data-code="${escapeHtml(emp.Code || '')}">${highlight(emp.Name || '-', searchTerm)}</a>`;
             } else if (h === 'Situation') {
                 const st = String(emp.Situation || '').toUpperCase();
                 const badgeCls = st === 'ACTIVE' ? 'active' : (st === 'PENDING' ? 'pending' : 'inactive');
