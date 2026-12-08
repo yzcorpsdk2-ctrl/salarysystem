@@ -93,7 +93,6 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
 .history-btn:hover { background: var(--epf-blue-soft); color: var(--epf-blue); border-color: var(--epf-blue); }
 .edit-btn:hover { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
 
-/* ★ 附件链接样式 */
 .file-link { color: var(--epf-blue); text-decoration: underline; font-size: 0.8rem; word-break: break-all; display: inline-block; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .file-link:hover { color: #0b2d52; }
 
@@ -159,7 +158,7 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
             <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">FILES <i class="fas fa-caret-down"></i></button>
             <div class="dropdown-menu">
                 <a href="dashboard.html">📊 DASHBOARD</a>
-                <a href="staffinfo.html">👥 EMPLOYEES</a>
+                <a href="staffinfo.html" class="employeesDynLink">👥 EMPLOYEES</a>
                 <a href="leave.html">📅 TIMECARD REPORT</a>
                 <a href="overtime.html">⏱️ OVERTIME SHEET</a>
                 <div class="divider"></div>
@@ -176,7 +175,7 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
             </div>
         </div>
         <a class="nav-item mode-full" href="dashboard.html">DASHBOARD</a>
-        <a class="nav-item mode-full mode-half" href="staffinfo.html">EMPLOYEES</a>
+        <a class="nav-item mode-full mode-half" id="employeesNavLink" href="staffinfo.html">EMPLOYEES</a>
         <a class="nav-item mode-full" href="leave.html">TIMECARD REPORT</a>
         <div class="nav-dropdown mode-full">
             <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OVERTIME <i class="fas fa-caret-down"></i></button>
@@ -348,7 +347,8 @@ const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuh8KyDyytGj4mJ
 let currentUser = null;
 let staffList = [];
 let leaveRecords = [];
-let editingAcch = null;   
+let editingAcch = null;
+let pendingDeleteFile = null;   // ✅ 编辑模式下, 被标记删除附件的 ACCH
 
 document.addEventListener('DOMContentLoaded', () => {
     const savedUser = sessionStorage.getItem('tl_user');
@@ -364,9 +364,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+/* ============================================================
+   ✅ applyMode (已加入动态 href 逻辑)
+   ============================================================ */
 function applyMode(mode) {
     const navbar = document.getElementById('mainNavbar');
     mode = (mode || 'YES').toUpperCase();
+
+    // ✅ 根据 mode 动态切换 EMPLOYEES 目标页面
+    const empLink = document.getElementById('employeesNavLink');
+    const dynamicLinks = document.querySelectorAll('.employeesDynLink');
+    const target = (mode === 'HALF') ? 'staffinfo01.html' : 'staffinfo.html';
+    if (empLink) empLink.href = target;
+    dynamicLinks.forEach(a => a.href = target);
 
     if (mode === 'NO') {
         navbar.style.display = 'none';
@@ -430,6 +440,7 @@ function handleLogout() {
     staffList = [];
     leaveRecords = [];
     editingAcch = null;
+    pendingDeleteFile = null;
 
     document.getElementById('loginId').value = '';
     document.getElementById('loginPwd').value = '';
@@ -541,7 +552,6 @@ function handleFileSelect(input, previewId) {
         return;
     }
 
-    // 检查文件大小 (1MB = 1024 * 1024 bytes)
     if (file.size > 1024 * 1024) {
         alert('图片太大！请上传小于 1MB 的图片。');
         input.value = '';
@@ -635,7 +645,6 @@ async function submitLeave() {
            
            toggleAppPanel(false);
            
-           // 等待 1 秒确保 Sheet 完全写入，然后刷新列表
            setTimeout(() => {
                loadRecords(); 
            }, 1000);
@@ -652,6 +661,9 @@ async function submitLeave() {
     }
 }
 
+/* ============================================================
+   RENDER RECORDS
+   ============================================================ */
 function renderRecords() {
     const tbody = document.getElementById('recordsBody');
     if (leaveRecords.length === 0) {
@@ -705,17 +717,38 @@ function renderViewRow(r, idx) {
     </tr>`;
 }
 
+/* ✅ 完整版 renderEditRow (承接原文件被截断的部分) */
 function renderEditRow(r, idx) {
     let fileHtml = '';
     if (r.fileUrl && r.fileUrl.startsWith('http')) {
-        fileHtml = `
-            <div style="display:flex;flex-direction:column;gap:0.3rem;">
-               <a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 现有附件</a>
-               <button type="button" class="remove-file" style="width:fit-content;" onclick="markDeleteFile(${r.acch})">删除附件</button>
-           </div>`;
+        if (pendingDeleteFile === r.acch) {
+            fileHtml = `
+                <div style="display:flex;flex-direction:column;gap:0.3rem;">
+                    <span style="color:var(--danger);font-size:0.75rem;text-decoration:line-through;">待删除附件</span>
+                    <button type="button" class="remove-file" style="width:fit-content;" onclick="unmarkDeleteFile('${r.acch}')">撤销删除</button>
+                </div>`;
+        } else {
+            fileHtml = `
+                <div style="display:flex;flex-direction:column;gap:0.3rem;">
+                   <a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 现有附件</a>
+                   <button type="button" class="remove-file" style="width:fit-content;" onclick="markDeleteFile('${r.acch}')">删除附件</button>
+               </div>`;
+        }
     } else {
         fileHtml = `<span style="font-size:0.75rem;color:var(--epf-muted);">无附件</span>`;
     }
+
+    const typeOptions = ['Annual Leave','Sick Leave','Unpaid Leave','Emergency Leave','Others'];
+    const typeLabels = {
+        'Annual Leave': '年假 (Annual Leave)',
+        'Sick Leave': '病假 (Sick Leave)',
+        'Unpaid Leave': '无薪假 (Unpaid Leave)',
+        'Emergency Leave': '紧急事假 (Emergency)',
+        'Others': '其他 (Others)'
+    };
+    const typeOptionsHtml = typeOptions.map(tp =>
+        `<option value="${tp}" ${r.typeLeave === tp ? 'selected' : ''}>${typeLabels[tp]}</option>`
+    ).join('');
 
     return `
     <tr class="edit-row" data-acch="${r.acch}">
@@ -723,178 +756,193 @@ function renderEditRow(r, idx) {
         <td><strong>${escapeHtml(r.name)}</strong><br><span style="font-size:0.75rem;color:var(--epf-muted)">${escapeHtml(r.code)}</span></td>
         <td>${escapeHtml(r.group)}</td>
         <td><input type="date" class="form-input" id="editDate_${r.acch}" value="${escapeHtml(r.date)}"></td>
-        <td>
-            <select class="form-input" id="editType_${r.acch}">
-                <option value="Annual Leave" ${r.typeLeave==='Annual Leave'?'selected':''}>年假</option>
-                <option value="Sick Leave" ${r.typeLeave==='Sick Leave'?'selected':''}>病假</option>
-                <option value="Unpaid Leave" ${r.typeLeave==='Unpaid Leave'?'selected':''}>无薪假</option>
-                <option value="Emergency Leave" ${r.typeLeave==='Emergency Leave'?'selected':''}>紧急事假</option>
-                <option value="Others" ${r.typeLeave==='Others'?'selected':''}>其他</option>
-            </select>
-        </td>
-        <td><input type="text" class="form-input" id="editRemark_${r.acch}" value="${escapeHtml(r.remark || '')}" placeholder="备注"></td>
-        <td>
-            ${fileHtml}
-            <div style="margin-top:0.3rem;">
-                <input type="file" id="editFile_${r.acch}" accept="image/*" style="font-size:0.75rem;max-width:140px;" onchange="handleFileSelect(this, 'editFilePreview_${r.acch}')">
-            </div>
-            <div class="file-preview" id="editFilePreview_${r.acch}"></div>
-        </td>
-        <td><span style="font-size:0.75rem;color:var(--epf-muted);">编辑中</span></td>
+        <td><select class="form-input" id="editType_${r.acch}">${typeOptionsHtml}</select></td>
+        <td><input type="text" class="form-input" id="editRemark_${r.acch}" value="${escapeHtml(r.remark || '')}" placeholder="备注..."></td>
+        <td>${fileHtml}</td>
+        <td><span class="status-select ${getStatusClass(r.status)}" style="display:inline-block;cursor:default;">${escapeHtml(r.status || '-')}</span></td>
         <td style="white-space:nowrap;">
-            <button class="history-btn" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;" onclick="saveEdit(${r.acch}, ${idx})"><i class="fas fa-check"></i> 保存</button>
+            <button class="edit-btn" style="background:#10b981;color:#fff;border-color:#10b981;" onclick="saveEdit('${r.acch}', ${idx})"><i class="fas fa-check"></i> 保存</button>
             <button class="history-btn" onclick="cancelEdit()"><i class="fas fa-times"></i> 取消</button>
         </td>
     </tr>`;
 }
 
+/* ============================================================
+   ✅ getStatusClass
+   ============================================================ */
 function getStatusClass(status) {
-    if (status === '已审批') return 'status-approved';
-    if (status === '废除') return 'status-void';
-    if (status === '特殊状态') return 'status-special';
-    return 'status-pending';
-}
-
-async function updateRecordStatus(idx, newStatus) {
-    const r = leaveRecords[idx];
-    if (r.status === newStatus) return;
-
-    const selectEl = document.querySelector(`select[data-idx="${idx}"]`);
-    if (selectEl) selectEl.disabled = true;
-
-    try {
-        const payload = { acch: r.acch, newStatus: newStatus, updatedBy: currentUser.id };
-        const res = await fetch(`${APP_SCRIPT_URL}?action=updateStatus`, {
-            method: 'POST', body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-
-        if (json.status === 'success') {
-            r.status = newStatus;
-            r.history = json.history;
-            renderRecords();
-        } else {
-            alert('更新失败: ' + json.message);
-            loadRecords();
-        }
-    } catch (e) {
-        alert('网络错误');
-        loadRecords();
-    } finally {
-        if (selectEl) selectEl.disabled = false;
+    switch (status) {
+        case '已审批': return 'status-approved';
+        case '废除':   return 'status-void';
+        case '特殊状态': return 'status-special';
+        case '未审批':
+        default:       return 'status-pending';
     }
 }
 
-let pendingDeleteAcch = null; 
+/* ============================================================
+   ✅ escapeHtml
+   ============================================================ */
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
+/* ============================================================
+   ✅ 编辑模式: 标记/撤销删除附件
+   ============================================================ */
+function markDeleteFile(acch) {
+    if (!confirm('确定要删除此附件吗？点击“保存”后生效。')) return;
+    pendingDeleteFile = String(acch);
+    renderRecords();
+}
+
+function unmarkDeleteFile(acch) {
+    pendingDeleteFile = null;
+    renderRecords();
+}
+
+/* ============================================================
+   ✅ 编辑模式: 开始/取消/保存
+   ============================================================ */
 function startEdit(idx) {
-    const r = leaveRecords[idx];
-    if (!r) return;
-    editingAcch = r.acch;
-    pendingDeleteAcch = null;
+    editingAcch = leaveRecords[idx].acch;
+    pendingDeleteFile = null;
     renderRecords();
 }
 
 function cancelEdit() {
     editingAcch = null;
-    pendingDeleteAcch = null;
+    pendingDeleteFile = null;
     renderRecords();
 }
 
-function markDeleteFile(acch) {
-    pendingDeleteAcch = acch;
-    const row = document.querySelector(`tr.edit-row[data-acch="${acch}"]`);
-    if (row) {
-        const fileCell = row.children[6];
-        fileCell.innerHTML = `<span style="font-size:0.75rem;color:var(--danger);">附件将删除（保存后生效）</span>
-            <button type="button" class="remove-file" style="width:fit-content;margin-top:0.3rem;" onclick="undoDeleteFile(${acch})">撤销删除</button>
-            <div style="margin-top:0.3rem;"><input type="file" id="editFile_${acch}" accept="image/*" style="font-size:0.75rem;max-width:140px;" onchange="handleFileSelect(this, 'editFilePreview_${acch}')"></div>
-            <div class="file-preview" id="editFilePreview_${acch}"></div>`;
+async function saveEdit(acch, idx) {
+    const dateEl   = document.getElementById(`editDate_${acch}`);
+    const typeEl   = document.getElementById(`editType_${acch}`);
+    const remarkEl = document.getElementById(`editRemark_${acch}`);
+
+    if (!dateEl || !typeEl) { alert('找不到编辑字段'); return; }
+
+    const oldRecord = leaveRecords[idx];
+    const payload = {
+        acch: String(acch),
+        date: dateEl.value,
+        typeLeave: typeEl.value,
+        remark: remarkEl ? remarkEl.value : '',
+        deleteFile: pendingDeleteFile === String(acch),
+        updatedBy: currentUser.id,
+        oldDate: oldRecord.date,
+        oldTypeLeave: oldRecord.typeLeave,
+        oldRemark: oldRecord.remark
+    };
+
+    try {
+        const res = await fetch(`${APP_SCRIPT_URL}?action=updateLeaveRecord`, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+            editingAcch = null;
+            pendingDeleteFile = null;
+            await loadRecords();
+        } else {
+            alert('❌ 保存失败: ' + (json.message || '未知错误'));
+        }
+    } catch (e) {
+        console.error(e);
+        alert('❌ 网络错误: ' + e.message);
     }
 }
 
-function undoDeleteFile(acch) {
-    pendingDeleteAcch = null;
-    const idx = leaveRecords.findIndex(r => r.acch === acch);
-    if (idx > -1) renderRecords();
-}
-
-async function saveEdit(acch, idx) {
+/* ============================================================
+   ✅ 更新记录状态
+   ============================================================ */
+async function updateRecordStatus(idx, newStatus) {
     const r = leaveRecords[idx];
     if (!r) return;
 
-    const date = document.getElementById(`editDate_${acch}`).value;
-    const typeLeave = document.getElementById(`editType_${acch}`).value;
-    const remark = document.getElementById(`editRemark_${acch}`).value.trim();
-    const fileInput = document.getElementById(`editFile_${acch}`);
+    const oldStatus = r.status;
+    if (oldStatus === newStatus) return;
 
-    const btn = document.querySelector(`tr.edit-row[data-acch="${acch}"] .history-btn`);
-    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 保存中'; }
+    // 乐观更新
+    r.status = newStatus;
+    renderRecords();
 
     try {
-        let fileData = null;
-        if (fileInput && fileInput.files[0]) {
-            fileData = await readFileAsBase64(fileInput.files[0]);
-        }
-
-        const payload = {
-            acch: acch,
-            date, typeLeave, remark,
-            deleteFile: pendingDeleteAcch === acch,
-            fileData,
-            code: r.code,
-            updatedBy: currentUser.id
-        };
-
-        const res = await fetch(`${APP_SCRIPT_URL}?action=editLeave`, {
-            method: 'POST', body: JSON.stringify(payload)
+        const res = await fetch(`${APP_SCRIPT_URL}?action=updateLeaveStatus`, {
+            method: 'POST',
+            body: JSON.stringify({
+                acch: String(r.acch),
+                status: newStatus,
+                updatedBy: currentUser.id,
+                oldStatus: oldStatus
+            })
         });
         const json = await res.json();
-
-        if (json.status === 'success') {
-            r.date = date;
-            r.typeLeave = typeLeave;
-            r.remark = remark;
-            r.fileUrl = json.fileUrl || '';
-            editingAcch = null;
-            pendingDeleteAcch = null;
+        if (json.status !== 'success') {
+            r.status = oldStatus;
             renderRecords();
-            alert('✅ 修改已保存');
+            alert('❌ 更新状态失败: ' + (json.message || '未知错误'));
         } else {
-            alert('❌ 保存失败: ' + json.message);
+            // 刷新以取得最新 history
+            await loadRecords();
         }
     } catch (e) {
-        alert('网络错误，请稍后重试');
-    } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> 保存'; }
+        r.status = oldStatus;
+        renderRecords();
+        alert('❌ 网络错误: ' + e.message);
     }
 }
 
+/* ============================================================
+   ✅ 显示历史时间线
+   ============================================================ */
 function showHistory(idx) {
     const r = leaveRecords[idx];
-    const modal = document.getElementById('historyModal');
-    const timeline = document.getElementById('historyTimeline');
+    if (!r) return;
 
-    if (!r.history || r.history.length === 0) {
-        timeline.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:1rem;">暂无历史记录</p>';
-    } else {
-        const rankLabels = ['#1 (最新)', '#2', '#3', '#4', '#5 (最早)'];
-        timeline.innerHTML = r.history.map((h, i) => `
+    const timelineEl = document.getElementById('historyTimeline');
+    let historyArr = [];
+    try {
+        if (Array.isArray(r.history)) {
+            historyArr = r.history;
+        } else if (typeof r.history === 'string' && r.history.trim()) {
+            historyArr = JSON.parse(r.history);
+        }
+    } catch (e) {
+        console.warn('History parse error:', e);
+    }
+
+    // 兜底: 若没有 history 数组, 用单条基本信息展示
+    if (!Array.isArray(historyArr) || historyArr.length === 0) {
+        timelineEl.innerHTML = `
             <div class="timeline-item">
-                <div class="t-rank">${rankLabels[i] || '#' + (i+1)}</div>
+                <div class="t-rank">INITIAL</div>
+                <div class="t-time">${escapeHtml(r.date || '')}</div>
                 <div class="t-content">
-                    <span class="t-by">${escapeHtml(h.by)}</span><br>
-                    ${escapeHtml(h.log)}
+                    ${escapeHtml(r.name || '')} 提交了 <strong>${escapeHtml(r.typeLeave || '')}</strong> 申请
+                    <span class="t-by">（当前状态: ${escapeHtml(r.status || '未审批')}）</span>
                 </div>
+            </div>
+            <div style="color:var(--epf-muted);text-align:center;padding:0.5rem;font-size:0.8rem;">暂无更多历史记录</div>`;
+    } else {
+        timelineEl.innerHTML = historyArr.map(h => `
+            <div class="timeline-item">
+                <div class="t-rank">${escapeHtml(h.rank || '')}</div>
+                <div class="t-time">${escapeHtml(h.time || '')}</div>
+                <div class="t-content">${escapeHtml(h.content || '')} <span class="t-by">${escapeHtml(h.by || '')}</span></div>
             </div>
         `).join('');
     }
-    modal.classList.add('show');
-}
 
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    document.getElementById('historyModal').classList.add('show');
 }
 </script>
 </body>
