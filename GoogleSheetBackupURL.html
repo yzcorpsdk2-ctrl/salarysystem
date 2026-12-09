@@ -91,7 +91,6 @@ body {
 }
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
-/* ✅ nav-chat: 追加 text-decoration (MENU 为 <a> 标签) */
 .nav-chat {
     margin-left: auto; align-self: center;
     display: inline-flex; align-items: center; gap: 0.45rem;
@@ -326,7 +325,7 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
 </head>
 <body>
 
-<!-- ============ NAVBAR (完全复刻 dashboard) ============ -->
+<!-- ============ NAVBAR ============ -->
 <nav class="navbar">
 <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
 <div class="nav-links" id="navLinks">
@@ -437,14 +436,16 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
                 </div>
             </div>
 
+            <!-- CHANGED: Label and Placeholder for SCRIPT URL -->
             <div class="form-row">
-                <label class="form-label" for="inputUrl">URL <span class="required">*</span></label>
-                <input type="text" id="inputUrl" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/...">
+                <label class="form-label" for="inputUrl">SCRIPT URL <span class="required">*</span></label>
+                <input type="text" id="inputUrl" class="form-input" placeholder="https://script.google.com/macros/s/...">
             </div>
 
+            <!-- CHANGED: Label and Placeholder for DOC ADDRESS -->
             <div class="form-row">
-                <label class="form-label" for="inputRemark">Remark</label>
-                <textarea id="inputRemark" class="form-input" rows="2" placeholder="Optional notes..."></textarea>
+                <label class="form-label" for="inputRemark">DOC Address (Google Sheet URL)</label>
+                <textarea id="inputRemark" class="form-input" rows="2" placeholder="https://docs.google.com/spreadsheets/d/..."></textarea>
             </div>
 
             <div class="form-actions">
@@ -474,8 +475,9 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
                 <thead>
                     <tr>
                         <th style="width:20%;">Period</th>
-                        <th>URL</th>
-                        <th style="width:22%;">Remark</th>
+                        <!-- CHANGED: Header Titles -->
+                        <th style="width:30%;">SCRIPT URL</th>
+                        <th style="width:30%;">DOC Address</th>
                         <th style="width:14%;">Updated</th>
                         <th style="width:90px;">Action</th>
                     </tr>
@@ -494,18 +496,16 @@ textarea.form-input { resize: vertical; min-height: 60px; line-height: 1.4; }
         <div class="info-card-body">
             <div class="info-card-title">Storage Location</div>
             <div class="info-card-text">
-                Records are saved in the <code>PAYROLLURL</code> sheet (independent from
-                <code>PUBLICDAYS</code>, <code>SETTING</code> and <code>PAYROLL SAVE</code>).
-                Columns: <code>Name</code> · <code>URL</code> · <code>Remark</code> · <code>UpdatedAt</code>.
-                <strong>Name</strong> is fixed to <code>MON YYYY</code> format and used as the unique key
-                (same period will overwrite existing record).
+                Records are saved in the <code>PAYROLLURL</code> sheet.
+                Columns: <code>Name</code> · <code>URL (Script)</code> · <code>Remark (Doc Address)</code> · <code>UpdatedAt</code>.
+                <strong>Name</strong> is fixed to <code>MON YYYY</code> format and used as the unique key.
             </div>
         </div>
     </div>
 </div>
 
 <script>
-/* ============ CONFIG（固定 URL） ============ */
+/* ============ CONFIG ============ */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec';
 
 /* ============ MONTHS ============ */
@@ -524,14 +524,9 @@ const MONTHS = [
     { abbr: 'DEC', name: 'December' }
 ];
 
-/* 年份范围 */
 const YEAR_MIN = 2020;
 const YEAR_MAX = 2040;
-
-/* Name 格式： MON YYYY */
 const NAME_PATTERN = /^([A-Z]{3})\s+(\d{4})$/;
-
-/* URL 最大长度（GET 保存的安全上限） */
 const MAX_SAVE_URL_LENGTH = 7500;
 
 /* ============ STATE ============ */
@@ -687,6 +682,7 @@ function renderRecords(records) {
     }
 
     const sorted = records.slice().sort((a, b) => {
+        // Sort logic remains same
         const ma = String(a.name || '').match(NAME_PATTERN);
         const mb = String(b.name || '').match(NAME_PATTERN);
         if (ma && mb) {
@@ -698,20 +694,34 @@ function renderRecords(records) {
     });
 
     tbody.innerHTML = sorted.map(r => {
-        const rawName = r.name || '';
+        // FIX: Ensure name is displayed correctly as string
+        let rawName = r.name || '';
+        
+        // If backend accidentally sends a Date object string like "Fri Jan 01...", 
+        // we try to detect it. But ideally backend sends string.
+        // Here we just ensure we display what's in r.name.
+        
         const nameOk = NAME_PATTERN.test(rawName);
+        
+        // Display Name
         const nameHtml = nameOk
             ? `<span class="period-badge"><i class="fas fa-calendar-alt" style="opacity:0.7;"></i>${escapeHtml(rawName)}</span>`
             : `<span class="period-badge invalid" title="Not in MON YYYY format">${escapeHtml(rawName) || '—'}</span>`;
-        const url = escapeHtml(r.url || '');
-        const remark = escapeHtml(r.remark || '');
+        
+        // Display Script URL (formerly URL)
+        const scriptUrl = escapeHtml(r.url || '');
+        
+        // Display Doc Address (formerly Remark)
+        const docAddress = escapeHtml(r.remark || '');
+
         const updated = r.updatedAt ? formatDate(r.updatedAt) : '';
         const safeName = encodeURIComponent(rawName);
+        
         return `
             <tr>
                 <td>${nameHtml}</td>
-                <td><span class="url-cell"><a href="${url}" target="_blank" rel="noopener">${url}</a></span></td>
-                <td>${remark || '<span style="color:#cbd5e1;">—</span>'}</td>
+                <td><span class="url-cell" title="${scriptUrl}"><a href="${scriptUrl}" target="_blank" rel="noopener">${scriptUrl}</a></span></td>
+                <td><span class="url-cell" title="${docAddress}"><a href="${docAddress}" target="_blank" rel="noopener">${docAddress || '<span style="color:#cbd5e1;">—</span>'}</a></span></td>
                 <td style="font-size:0.75rem;color:var(--epf-muted);">${updated}</td>
                 <td>
                     <div class="action-cell">
@@ -740,12 +750,14 @@ function clearRecordsTable(msg) {
         `<tr><td colspan="5" class="empty-cell"><i class="fas fa-exclamation-circle"></i> ${escapeHtml(msg)}</td></tr>`;
 }
 
-/* ============ SAVE（改用 GET，最稳） ============ */
+/* ============ SAVE ============ */
 async function saveRecord() {
     if (isSaving) return;
 
     const name = getSelectedName();
+    // inputUrl is now SCRIPT URL
     const url = document.getElementById('inputUrl').value.trim();
+    // inputRemark is now DOC ADDRESS
     const remark = document.getElementById('inputRemark').value.trim();
 
     if (!name) {
@@ -757,12 +769,12 @@ async function saveRecord() {
         return;
     }
     if (!url) {
-        alert('Please enter a URL.');
+        alert('Please enter a SCRIPT URL.');
         document.getElementById('inputUrl').focus();
         return;
     }
     if (!/^https?:\/\//i.test(url)) {
-        if (!confirm('URL does not start with http:// or https://\nSave anyway?')) return;
+        if (!confirm('SCRIPT URL does not start with http:// or https://\nSave anyway?')) return;
     }
 
     const btn = document.getElementById('saveBtn');
@@ -783,7 +795,7 @@ async function saveRecord() {
 
         const fullUrl = SCRIPT_URL + '?' + qs.toString();
         if (fullUrl.length > MAX_SAVE_URL_LENGTH) {
-            throw new Error('数据太长（' + fullUrl.length + ' 字符），请缩短 Remark 后再保存。');
+            throw new Error('Data too long (' + fullUrl.length + ' chars). Please shorten the Doc Address.');
         }
 
         const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
@@ -793,7 +805,7 @@ async function saveRecord() {
         try {
             json = JSON.parse(text);
         } catch (e) {
-            throw new Error('服务器返回非 JSON：' + text.slice(0, 300));
+            throw new Error('Server returned non-JSON: ' + text.slice(0, 300));
         }
 
         if (json.status === 'success') {
@@ -834,8 +846,10 @@ function startEdit(encodedName) {
     }
     updateNamePreview();
 
+    // Map fields back to inputs
     document.getElementById('inputUrl').value = rec.url || '';
     document.getElementById('inputRemark').value = rec.remark || '';
+    
     document.getElementById('formTitle').textContent = 'Edit Google Sheet Backup Record';
     document.getElementById('cancelBtn').style.display = 'inline-flex';
     setFormStatus('', 'Editing: ' + name);
@@ -878,7 +892,7 @@ async function deleteRecord(encodedName) {
         try {
             json = JSON.parse(text);
         } catch (e) {
-            alert('Delete failed: 服务器返回非 JSON：' + text.slice(0, 200));
+            alert('Delete failed: Server returned non-JSON: ' + text.slice(0, 200));
             return;
         }
 
