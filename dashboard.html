@@ -685,8 +685,8 @@ body { overflow: auto; }
 
 <span style="flex:1;"></span>
 
-<!-- ★ 新增：锁定员工信息按钮 ★ -->
-<button class="lock-btn unlocked" id="lockStaffBtn" type="button" title="锁定当前 Payroll 的员工基础数据">
+<!-- ★ 新增：锁定员工信息按钮（含 PUBLIC Sheet）★ -->
+<button class="lock-btn unlocked" id="lockStaffBtn" type="button" title="锁定 STAFF LOGIN RECORD & PUBLIC 为纯数值">
     <i class="fas fa-lock-open"></i> <span>锁定员工信息</span>
 </button>
 
@@ -1224,7 +1224,7 @@ function selectPayroll(name) {
 }
 
 /* ============================================================
-   ★ 锁定员工信息逻辑
+   ★ 锁定员工信息逻辑 (含 STAFF LOGIN RECORD + PUBLIC)
    ============================================================ */
 async function checkLockStatus() {
     if (!SCRIPT_URL) return;
@@ -1238,7 +1238,8 @@ async function checkLockStatus() {
         const res = await fetch(`${SCRIPT_URL}?action=checkStaffLockStatus&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success') {
-            isStaffLocked = json.isLocked;
+            // 只有当两个 Sheet 都被锁定时才显示已锁定
+            isStaffLocked = json.isStaffLocked && json.isPublicLocked;
             updateLockButtonUI(isStaffLocked);
         }
     } catch (e) {
@@ -1257,12 +1258,12 @@ function updateLockButtonUI(locked) {
         btn.className = 'lock-btn locked';
         icon.className = 'fas fa-lock';
         text.textContent = '已锁定';
-        btn.title = '员工信息已锁定为纯数值，不会随源数据更新';
+        btn.title = 'STAFF LOGIN RECORD & PUBLIC 已锁定为纯数值，不会随源数据更新';
     } else {
         btn.className = 'lock-btn unlocked';
         icon.className = 'fas fa-lock-open';
         text.textContent = '锁定员工信息';
-        btn.title = '点击将当前 STAFF LOGIN RECORD 转为纯数值（断开 IMPORTRANGE）';
+        btn.title = '点击将 STAFF LOGIN RECORD 和 PUBLIC 转为纯数值（断开 IMPORTRANGE）';
     }
 }
 
@@ -1270,10 +1271,12 @@ async function lockStaffData() {
     if (!SCRIPT_URL) return;
     
     const confirmed = confirm(
-        "⚠️ 确认锁定员工信息？\n\n" +
-        "此操作将把当前 Payroll (" + normalizePayrollName(activePayrollName) + ") 的 STAFF LOGIN RECORD 工作表中的所有公式（如 IMPORTRANGE）转换为纯数值。\n\n" +
+        "⚠️ 确认锁定员工及假期信息？\n\n" +
+        "此操作将把当前 Payroll (" + normalizePayrollName(activePayrollName) + ") 的以下工作表中的所有公式（如 IMPORTRANGE）转换为纯数值：\n" +
+        "1. STAFF LOGIN RECORD\n" +
+        "2. PUBLIC\n\n" +
         "后果：\n" +
-        "1. 此后修改源员工信息表将【不再】影响此 Payroll 的数据。\n" +
+        "1. 此后修改源员工信息表或公共假期表将【不再】影响此 Payroll 的数据。\n" +
         "2. 此操作不可逆（除非重新导入）。\n\n" +
         "建议：在完成当月薪资核算并确认无误后执行此操作。"
     );
@@ -1284,7 +1287,7 @@ async function lockStaffData() {
     const originalText = btn.querySelector('span').textContent;
     btn.querySelector('span').textContent = '锁定中...';
     btn.disabled = true;
-    setSyncBadge('busy', '正在锁定员工数据...');
+    setSyncBadge('busy', '正在锁定员工及假期数据...');
 
     try {
         const res = await fetch(`${SCRIPT_URL}?action=saveStaffAsValues&_t=${Date.now()}`, { method: 'POST' });
@@ -1293,8 +1296,8 @@ async function lockStaffData() {
         if (json.status === 'success') {
             isStaffLocked = true;
             updateLockButtonUI(true);
-            setSyncBadge('ok', '员工信息已锁定');
-            alert("✅ 锁定成功！\n\nSTAFF LOGIN RECORD 现已转为纯数值，不再受源数据影响。");
+            setSyncBadge('ok', '员工及假期信息已锁定');
+            alert("✅ 锁定成功！\n\nSTAFF LOGIN RECORD 和 PUBLIC 现已转为纯数值，不再受源数据影响。");
         } else {
             throw new Error(json.message || '锁定失败');
         }
@@ -1317,9 +1320,9 @@ async function confirmLockAndAction(actionCallback, actionName) {
     }
 
     const confirmed = confirm(
-        `⚠️ 检测到员工信息尚未锁定！\n\n` +
-        `在执行「${actionName}」之前，强烈建议先锁定员工信息，以防止源数据变动导致历史薪资不一致。\n\n` +
-        `是否现在立即锁定员工信息？\n` +
+        `⚠️ 检测到员工及假期信息尚未锁定！\n\n` +
+        `在执行「${actionName}」之前，强烈建议先锁定 STAFF LOGIN RECORD 和 PUBLIC，以防止源数据变动导致历史薪资不一致。\n\n` +
+        `是否现在立即锁定？\n` +
         `(点击“确定”将先执行锁定，然后再${actionName}；点击“取消”将跳过锁定直接${actionName})`
     );
 
