@@ -171,6 +171,25 @@ transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
 .btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
 .btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
 .btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
+
+/* ★ 新增：锁定按钮样式 ★ */
+.lock-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.42rem 0.8rem; border-radius: 5px;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.2s;
+    font-family: inherit; white-space: nowrap;
+}
+.lock-btn.unlocked {
+    background: #fef3c7; color: #92400e; border-color: #fcd34d;
+}
+.lock-btn.unlocked:hover { background: #fde68a; }
+.lock-btn.locked {
+    background: #dcfce7; color: #166534; border-color: #86efac;
+}
+.lock-btn.locked:hover { background: #bbf7d0; }
+.lock-btn i { font-size: 0.85rem; }
+
 .sync-badge {
 display: inline-flex; align-items: center; gap: 0.35rem;
 background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
@@ -666,6 +685,11 @@ body { overflow: auto; }
 
 <span style="flex:1;"></span>
 
+<!-- ★ 新增：锁定员工信息按钮 ★ -->
+<button class="lock-btn unlocked" id="lockStaffBtn" type="button" title="锁定当前 Payroll 的员工基础数据">
+    <i class="fas fa-lock-open"></i> <span>锁定员工信息</span>
+</button>
+
 <span class="sync-badge" id="syncBadge">
   <span class="dot"></span><span id="syncBadgeText">Sedia</span>
 </span>
@@ -1007,6 +1031,9 @@ let printOptions = {
     searchQuery: ''
 };
 
+/* ★ 锁定状态缓存 */
+let isStaffLocked = false; 
+
 /* ============================================================
    工具函数
    ============================================================ */
@@ -1158,6 +1185,7 @@ function onPayrollSelectChange() {
         try { localStorage.removeItem(ACTIVE_NAME_KEY); } catch (e) {}
         setSyncBadge('', 'Sedia');
         showEmptyState('请从上方下拉框选择一个 Payroll');
+        updateLockButtonUI(false); // 重置锁定状态
         return;
     }
     selectPayroll(name);
@@ -1189,7 +1217,142 @@ function selectPayroll(name) {
     if (sel) sel.value = name;
 
     setSyncBadge('ok', `已选择: ${normalizePayrollName(name)}`);
+    
+    // ★ 切换 Payroll 时自动检查锁定状态
+    checkLockStatus(); 
     loadData();
+}
+
+/* ============================================================
+   ★ 锁定员工信息逻辑
+   ============================================================ */
+async function checkLockStatus() {
+    if (!SCRIPT_URL) return;
+    const btn = document.getElementById('lockStaffBtn');
+    if (!btn) return;
+
+    // 默认设为未锁定状态，直到确认
+    updateLockButtonUI(false);
+
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=checkStaffLockStatus&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'success') {
+            isStaffLocked = json.isLocked;
+            updateLockButtonUI(isStaffLocked);
+        }
+    } catch (e) {
+        console.warn('Check lock status failed:', e);
+    }
+}
+
+function updateLockButtonUI(locked) {
+    const btn = document.getElementById('lockStaffBtn');
+    if (!btn) return;
+    
+    const icon = btn.querySelector('i');
+    const text = btn.querySelector('span');
+    
+    if (locked) {
+        btn.className = 'lock-btn locked';
+        icon.className = 'fas fa-lock';
+        text.textContent = '已锁定';
+        btn.title = '员工信息已锁定为纯数值，不会随源数据更新';
+    } else {
+        btn.className = 'lock-btn unlocked';
+        icon.className = 'fas fa-lock-open';
+        text.textContent = '锁定员工信息';
+        btn.title = '点击将当前 STAFF LOGIN RECORD 转为纯数值（断开 IMPORTRANGE）';
+    }
+}
+
+async function lockStaffData() {
+    if (!SCRIPT_URL) return;
+    
+    const confirmed = confirm(
+        "⚠️ 确认锁定员工信息？\n\n" +
+        "此操作将把当前 Payroll (" + normalizePayrollName(activePayrollName) + ") 的 STAFF LOGIN RECORD 工作表中的所有公式（如 IMPORTRANGE）转换为纯数值。\n\n" +
+        "后果：\n" +
+        "1. 此后修改源员工信息表将【不再】影响此 Payroll 的数据。\n" +
+        "2. 此操作不可逆（除非重新导入）。\n\n" +
+        "建议：在完成当月薪资核算并确认无误后执行此操作。"
+    );
+
+    if (!confirmed) return;
+
+    const btn = document.getElementById('lockStaffBtn');
+    const originalText = btn.querySelector('span').textContent;
+    btn.querySelector('span').textContent = '锁定中...';
+    btn.disabled = true;
+    setSyncBadge('busy', '正在锁定员工数据...');
+
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=saveStaffAsValues&_t=${Date.now()}`, { method: 'POST' });
+        const json = await res.json();
+        
+        if (json.status === 'success') {
+            isStaffLocked = true;
+            updateLockButtonUI(true);
+            setSyncBadge('ok', '员工信息已锁定');
+            alert("✅ 锁定成功！\n\nSTAFF LOGIN RECORD 现已转为纯数值，不再受源数据影响。");
+        } else {
+            throw new Error(json.message || '锁定失败');
+        }
+    } catch (err) {
+        console.error('Lock staff error:', err);
+        setSyncBadge('err', '锁定失败');
+        alert("❌ 锁定失败: " + err.message);
+    } finally {
+        btn.disabled = false;
+        if (!isStaffLocked) btn.querySelector('span').textContent = originalText;
+    }
+}
+
+// ★ 拦截器：在执行 Reload 或 Export 前检查锁定状态
+async function confirmLockAndAction(actionCallback, actionName) {
+    if (!SCRIPT_URL || isStaffLocked) {
+        // 如果已经锁定或没有选择 Payroll，直接执行
+        actionCallback();
+        return;
+    }
+
+    const confirmed = confirm(
+        `⚠️ 检测到员工信息尚未锁定！\n\n` +
+        `在执行「${actionName}」之前，强烈建议先锁定员工信息，以防止源数据变动导致历史薪资不一致。\n\n` +
+        `是否现在立即锁定员工信息？\n` +
+        `(点击“确定”将先执行锁定，然后再${actionName}；点击“取消”将跳过锁定直接${actionName})`
+    );
+
+    if (confirmed) {
+        // 先执行锁定，成功后再执行原动作
+        const btn = document.getElementById('lockStaffBtn');
+        const originalText = btn.querySelector('span').textContent;
+        btn.querySelector('span').textContent = '锁定中...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`${SCRIPT_URL}?action=saveStaffAsValues&_t=${Date.now()}`, { method: 'POST' });
+            const json = await res.json();
+            
+            if (json.status === 'success') {
+                isStaffLocked = true;
+                updateLockButtonUI(true);
+                setSyncBadge('ok', '已自动锁定并继续');
+                actionCallback(); // 锁定成功后执行原动作
+            } else {
+                throw new Error(json.message);
+            }
+        } catch (err) {
+            alert("锁定失败: " + err.message + "\n\n将继续执行 " + actionName + "，但请注意数据风险。");
+            actionCallback(); // 即使锁定失败也允许用户继续
+        } finally {
+            btn.disabled = false;
+            if (!isStaffLocked) btn.querySelector('span').textContent = originalText;
+        }
+    } else {
+        // 用户选择跳过锁定，直接执行
+        actionCallback();
+    }
 }
 
 /* ============================================================
@@ -1335,6 +1498,9 @@ async function loadData() {
 
         setSyncBadge('ok', `已加载 ${mergedRows.length} 人`);
         loadNoticeBoard();
+        
+        // ★ 加载数据后再次确认锁定状态（防止外部修改）
+        checkLockStatus();
     } catch (err) {
         console.error('Load error:', err);
         setSyncBadge('err', '加载失败');
@@ -2828,12 +2994,16 @@ function initModals() {
         });
     });
 
-    // 顶部按钮
+    // ★ 顶部按钮（带锁定拦截）
     const printBtn = document.getElementById('printBtn');
-    if (printBtn) printBtn.addEventListener('click', openPrintModal);
+    if (printBtn) printBtn.addEventListener('click', () => {
+        confirmLockAndAction(openPrintModal, '打印 Payslip');
+    });
 
     const exportBtn = document.getElementById('exportBtn');
-    if (exportBtn) exportBtn.addEventListener('click', openExportModal);
+    if (exportBtn) exportBtn.addEventListener('click', () => {
+        confirmLockAndAction(openExportModal, '导出数据');
+    });
 
     // 提交按钮
     const doPrintBtn = document.getElementById('doPrintBtn');
@@ -2923,6 +3093,19 @@ function initModals() {
     // 刷新 Payroll 列表
     const refreshListBtn = document.getElementById('refreshListBtn');
     if (refreshListBtn) refreshListBtn.addEventListener('click', loadPayrollList);
+
+    // ★ 锁定按钮
+    const lockBtn = document.getElementById('lockStaffBtn');
+    if (lockBtn) lockBtn.addEventListener('click', lockStaffData);
+    
+    // ★ Muat Semula 按钮拦截
+    const reloadBtn = document.querySelector('.btn-success[onclick="loadData()"]');
+    if (reloadBtn) {
+        reloadBtn.removeAttribute('onclick');
+        reloadBtn.addEventListener('click', () => {
+            confirmLockAndAction(loadData, '重新加载数据');
+        });
+    }
 }
 
 /* ============================================================
