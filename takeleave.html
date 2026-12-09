@@ -213,19 +213,19 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
 
 <div id="loginOverlay">
     <div class="login-box">
-        <h2><i class="fas fa-lock"></i> 系统登录</h2>
+        <h2><i class="fas fa-lock"></i> Take Leave 请假系统</h2>
         <div class="form-group">
             <label>Admin ID</label>
-            <input type="text" id="loginId" class="form-input" placeholder="例如: YAT001ManYee" autocomplete="off">
+            <input type="text" id="loginId" class="form-input" placeholder="例如: XXX001" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Password</label>
-            <input type="password" id="loginPwd" class="form-input" placeholder="输入密码">
+            <input type="password" id="loginPwd" class="form-input" placeholder="Tekan Password 输入密码">
         </div>
         <button class="btn-primary" id="loginBtn" onclick="handleLogin()">
-            <span id="loginBtnText">进入系统</span>
+            <span id="loginBtnText">Login Masuk 登录</span>
         </button>
-        <div class="login-error" id="loginError">ID 或密码错误，请重试</div>
+        <div class="login-error" id="loginError">ID/kata laluan salah, sila cuba lagi.ID 或密码错误，请重试</div>
     </div>
 </div>
 
@@ -242,33 +242,33 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                 <span class="user-badge" id="currentUserDisplay">--</span>
             </div>
             <button class="btn-logout" onclick="handleLogout()">
-                <i class="fas fa-sign-out-alt"></i> 退出登录
+                <i class="fas fa-sign-out-alt"></i> Log Out 退出登录
             </button>
         </div>
         <button class="btn-new-leave" onclick="toggleAppPanel(true)">
-            <i class="fas fa-plus-circle"></i> 新建请假申请
+            <i class="fas fa-plus-circle"></i> Add Leave 申请假期
         </button>
     </div>
 
     <div id="appPanel">
         <div class="app-header">
-            <h3><i class="fas fa-file-signature"></i> 填写请假申请</h3>
+            <h3><i class="fas fa-file-signature"></i> Isi permohonan cuti 填写请假申请</h3>
             <button class="close-btn" onclick="toggleAppPanel(false)"><i class="fas fa-times"></i></button>
         </div>
         <div class="form-grid">
             <div class="form-group">
                 <label>选择员工 (Name)</label>
-                <input list="nameList" id="appName" class="form-input" placeholder="输入或选择姓名..." onchange="onNameChange()">
+                <input list="nameList" id="appName" class="form-input" placeholder="Masukkan atau pilih nama..." onchange="onNameChange()">
                 <datalist id="nameList"></datalist>
             </div>
             <div class="form-group">
                 <label>员工编号 (Code)</label>
-                <input list="codeList" id="appCode" class="form-input" placeholder="输入或选择编号..." onchange="onCodeChange()">
+                <input list="codeList" id="appCode" class="form-input" placeholder="Masukkan atau pilih nombor..." onchange="onCodeChange()">
                 <datalist id="codeList"></datalist>
             </div>
             <div class="form-group">
                 <label>所属小组 (GroupName)</label>
-                <input type="text" id="appGroup" class="form-input" readonly placeholder="自动填充" style="background:#f8fafc; color:var(--epf-muted);">
+                <input type="text" id="appGroup" class="form-input" readonly placeholder="Isi Automatik" style="background:#f8fafc; color:var(--epf-muted);">
             </div>
             <div class="form-group">
                 <label>请假日期</label>
@@ -688,9 +688,9 @@ function renderViewRow(r, idx) {
     
     let fileHtml = '-';
     if (r.fileUrl && r.fileUrl.startsWith('http')) {
-        fileHtml = `<a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 查看附件</a>`;
+        fileHtml = `<a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 查看附件 FILE </a>`;
     } else if (r.fileUrl) {
-        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;" title="${escapeHtml(r.fileUrl)}">上传错误</span>`;
+        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;" title="${escapeHtml(r.fileUrl)}">上传错误 Ralat muat naik </span>`;
     }
 
     return `
@@ -711,8 +711,8 @@ function renderViewRow(r, idx) {
             </select>
         </td>
         <td style="white-space:nowrap;">
-            <button class="history-btn" onclick="showHistory(${idx})"><i class="fas fa-history"></i> 历史</button>
-            <button class="edit-btn" onclick="startEdit(${idx})"><i class="fas fa-edit"></i> 编辑</button>
+            <button class="history-btn" onclick="showHistory(${idx})"><i class="fas fa-history"></i> HISTORY</button>
+            <button class="edit-btn" onclick="startEdit(${idx})"><i class="fas fa-edit"></i> EDIT</button>
         </td>
     </tr>`;
 }
@@ -724,18 +724,18 @@ function renderEditRow(r, idx) {
         if (pendingDeleteFile === r.acch) {
             fileHtml = `
                 <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                    <span style="color:var(--danger);font-size:0.75rem;text-decoration:line-through;">待删除附件</span>
-                    <button type="button" class="remove-file" style="width:fit-content;" onclick="unmarkDeleteFile('${r.acch}')">撤销删除</button>
+                    <span style="color:var(--danger);font-size:0.75rem;text-decoration:line-through;">Attachments deleted</span>
+                    <button type="button" class="remove-file" style="width:fit-content;" onclick="unmarkDeleteFile('${r.acch}')">Undo deletion</button>
                 </div>`;
         } else {
             fileHtml = `
                 <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                   <a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 现有附件</a>
-                   <button type="button" class="remove-file" style="width:fit-content;" onclick="markDeleteFile('${r.acch}')">删除附件</button>
+                   <a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> Existing attachments</a>
+                   <button type="button" class="remove-file" style="width:fit-content;" onclick="markDeleteFile('${r.acch}')">Delete attachment</button>
                </div>`;
         }
     } else {
-        fileHtml = `<span style="font-size:0.75rem;color:var(--epf-muted);">无附件</span>`;
+        fileHtml = `<span style="font-size:0.75rem;color:var(--epf-muted);">No attachments</span>`;
     }
 
     const typeOptions = ['Annual Leave','Sick Leave','Unpaid Leave','Emergency Leave','Others'];
