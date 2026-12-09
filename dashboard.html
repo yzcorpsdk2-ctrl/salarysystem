@@ -1977,7 +1977,7 @@ function renderTable() {
 }
 
 /* ============================================================
-   跳转详情
+   跳转详情 (★ 修复：补回此函数)
    ============================================================ */
 function openDetail(code) {
     const emp = mergedRows.find(r => String(r.Code) === String(code));
@@ -2934,6 +2934,19 @@ document.addEventListener('DOMContentLoaded', () => {
     initModals();
     renderPaymentChips();
     loadPayrollList();
+
+    // ★ 修复：补回表格点击监听器，实现跳转到 detail.html
+    const tbody = document.getElementById('dataTableBody');
+    if (tbody) {
+        tbody.addEventListener('click', (e) => {
+            const link = e.target.closest('.name-link');
+            if (link) {
+                e.preventDefault();
+                const code = link.dataset.code;
+                if (code) openDetail(code);
+            }
+        });
+    }
 });
 </script>
 </body>
