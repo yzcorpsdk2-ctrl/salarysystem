@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-/* ==================== 复用 Dashboard 的核心 CSS ==================== */
+/* ==================== CSS (复用 Dashboard 风格) ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
     --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
@@ -16,8 +16,6 @@
     --nav-h: 52px;
     --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
     --nav-text: #cbd9ea; --nav-accent: #4d9fff;
-    --dropdown-bg: #ffffff;
-    --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
     --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
     --shadow-md: 0 8px 24px rgba(16,32,56,.10);
 }
@@ -25,10 +23,10 @@ body {
     font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: var(--epf-bg); color: var(--epf-text);
     min-height: 100vh; line-height: 1.5; font-size: 14px;
-    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
-/* Navbar & Topbar (Same as Dashboard) */
+/* Navbar & Topbar (完全复用) */
 .navbar {
     position: sticky; top: 0; z-index: 200;
     display: flex; align-items: stretch; flex-wrap: wrap;
@@ -37,166 +35,139 @@ body {
     box-shadow: 0 2px 12px rgba(0,0,0,0.25);
     border-bottom: 1px solid rgba(77,159,255,0.18);
 }
-.navbar .nav-brand {
+.nav-brand {
     display: flex; align-items: center; gap: 0.55rem;
     color: #fff; font-weight: 800; font-size: 0.78rem;
     letter-spacing: 0.1em; text-transform: uppercase;
     padding-right: 1.1rem; margin-right: 0.5rem;
-    border-right: 1px solid rgba(255,255,255,0.12); white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.12);
 }
-.navbar .nav-brand .logo {
+.nav-brand .logo {
     width: 28px; height: 28px; border-radius: 7px;
     background: linear-gradient(135deg, #4d9fff, #1a4f8a);
     display: flex; align-items: center; justify-content: center;
     color: #fff; font-size: 0.85rem; font-weight: 800;
 }
-.nav-links { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; position: relative; }
-.nav-item {
-    display: inline-flex; align-items: center; gap: 0.35rem;
-    padding: 0 0.85rem; min-height: var(--nav-h);
-    color: var(--nav-text); text-decoration: none;
-    font-family: inherit; font-size: 0.73rem; font-weight: 700;
-    letter-spacing: 0.06em; text-transform: uppercase;
-    background: transparent; border: none; cursor: pointer;
-    white-space: nowrap; transition: background 0.15s, color 0.15s;
-    position: relative;
-}
-.nav-item:hover, .nav-item.active { background: var(--nav-hover); color: #fff; }
-.nav-dropdown { position: relative; display: inline-flex; align-items: stretch; }
-.dropdown-menu {
-    display: none; position: absolute; top: 100%; left: 0;
-    min-width: 180px; background: var(--dropdown-bg);
-    border-radius: 8px; box-shadow: var(--dropdown-shadow);
-    padding: 0.4rem 0; z-index: 300; border: 1px solid var(--epf-border);
-}
-.nav-dropdown.open .dropdown-menu { display: block; }
-.dropdown-menu a {
-    display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
-    color: var(--epf-text); text-decoration: none; font-size: 0.78rem;
-    font-weight: 500; transition: background 0.12s; white-space: nowrap;
-}
-.dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
-
 .topbar {
-    position: sticky; top: var(--nav-h); z-index: 100; background: #ffffff;
-    border-bottom: 1px solid var(--epf-border); padding: 0.65rem 1.75rem;
-    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+    position: sticky; top: var(--nav-h); z-index: 100;
+    background: #ffffff; border-bottom: 1px solid var(--epf-border);
+    padding: 0.8rem 1.75rem; display: flex; flex-wrap: wrap;
+    gap: 1rem; align-items: center;
     box-shadow: 0 1px 2px rgba(26,79,138,0.04);
 }
-.topbar .brand {
-    font-weight: 700; font-size: 0.95rem; color: var(--epf-blue);
-    display: flex; align-items: center; gap: 0.6rem; margin-right: 0.5rem;
+.topbar-title {
+    font-weight: 700; font-size: 1.1rem; color: var(--epf-blue);
+    display: flex; align-items: center; gap: 0.6rem;
 }
-.topbar .brand .logo {
-    width: 32px; height: 32px; background: var(--epf-blue); border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 0.95rem; font-weight: 800;
+.btn {
+    background: #ffffff; border: 1px solid var(--epf-border);
+    padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem;
+    font-weight: 600; cursor: pointer; color: var(--epf-blue);
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    transition: all 0.15s ease; white-space: nowrap;
 }
+.btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
+.btn-primary { background: var(--epf-blue); color: #fff; border-color: var(--epf-blue); }
+.btn-primary:hover { background: #133a66; }
 
-/* ==================== 页面特有样式 ==================== */
+/* Main Layout */
 .main-container {
     max-width: 1600px; margin: 0 auto; padding: 1.5rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
 }
 
-/* 控制面板 */
-.control-panel {
-    background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
-    padding: 1rem; box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;
-    display: flex; flex-direction: column; gap: 1rem;
+/* Selection Panel */
+.selection-panel {
+    background: #fff; border: 1px solid var(--epf-border);
+    border-radius: 10px; padding: 1.2rem;
+    box-shadow: var(--shadow-sm);
 }
-.control-header {
+.panel-head {
     display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem; border-bottom: 1px solid var(--epf-border-soft);
+    padding-bottom: 0.8rem;
 }
-.control-title { font-size: 1rem; font-weight: 700; color: var(--epf-blue); }
-
-/* 多选 Payroll 区域 */
-.payroll-selector-area {
-    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+.panel-title { font-size: 0.9rem; font-weight: 700; color: var(--epf-text); }
+.chip-group {
+    display: flex; flex-wrap: wrap; gap: 0.6rem;
 }
 .payroll-chip {
     display: inline-flex; align-items: center; gap: 0.4rem;
     padding: 0.4rem 0.8rem; border-radius: 20px;
     border: 1px solid var(--epf-border); background: #fff;
-    font-size: 0.8rem; font-weight: 600; color: var(--epf-muted);
-    cursor: pointer; transition: all 0.2s; user-select: none;
+    font-size: 0.75rem; font-weight: 600; color: var(--epf-muted);
+    cursor: pointer; transition: 0.2s; user-select: none;
 }
-.payroll-chip:hover { border-color: var(--epf-blue); color: var(--epf-blue); background: var(--epf-blue-soft); }
+.payroll-chip:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
 .payroll-chip.active {
     background: var(--epf-blue); color: #fff; border-color: var(--epf-blue);
     box-shadow: 0 2px 6px rgba(26,79,138,0.2);
 }
-.btn-load {
-    background: var(--epf-blue); color: #fff; border: none;
-    padding: 0.5rem 1.2rem; border-radius: 6px; font-weight: 700;
-    cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
-}
-.btn-load:hover { background: #123153; transform: translateY(-1px); }
-.btn-load:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+.payroll-chip i { font-size: 0.7rem; }
 
-/* 统计卡片网格 */
+/* Stats Grid */
 .summary-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem; margin-bottom: 1.5rem;
+    gap: 1rem;
 }
 .stat-card {
-    background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
-    padding: 1rem; box-shadow: var(--shadow-sm); text-align: center;
+    background: #fff; border: 1px solid var(--epf-border);
+    border-radius: 10px; padding: 1.2rem;
+    box-shadow: var(--shadow-sm); text-align: center;
     transition: transform 0.2s;
 }
 .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.stat-label { font-size: 0.75rem; color: var(--epf-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 0.5rem; }
+.stat-label { font-size: 0.75rem; font-weight: 700; color: var(--epf-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
 .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--epf-blue); }
-.stat-sub { font-size: 0.7rem; color: #22c55e; margin-top: 0.2rem; }
+.stat-sub { font-size: 0.7rem; color: #94a3b8; margin-top: 0.2rem; }
 
-/* 图表区域 */
-.charts-section {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;
+/* Charts Section */
+.charts-row {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;
 }
-.chart-wrapper {
-    background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
-    padding: 1rem; box-shadow: var(--shadow-sm); height: 350px;
+.chart-box {
+    background: #fff; border: 1px solid var(--epf-border);
+    border-radius: 10px; padding: 1.2rem;
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column;
 }
-.chart-title { font-size: 0.9rem; font-weight: 700; color: var(--epf-text); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.chart-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem;
+}
+.chart-title { font-size: 0.9rem; font-weight: 700; color: var(--epf-text); }
+.chart-container { position: relative; height: 300px; width: 100%; }
 
-/* 数据表格 */
+/* Table Section */
 .table-wrapper {
-    background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
-    box-shadow: var(--shadow-sm); overflow: hidden;
+    background: #fff; border: 1px solid var(--epf-border);
+    border-radius: 10px; box-shadow: var(--shadow-sm);
+    overflow: hidden;
 }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .data-table th {
-    background: #f8fafc; padding: 0.8rem 1rem; text-align: left;
-    font-weight: 700; color: var(--epf-muted); border-bottom: 2px solid var(--epf-border);
-    white-space: nowrap;
+    background: #f8fafc; padding: 1rem; text-align: left;
+    font-weight: 700; color: var(--epf-muted);
+    border-bottom: 1px solid var(--epf-border);
+    text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em;
 }
 .data-table td {
-    padding: 0.8rem 1rem; border-bottom: 1px solid var(--epf-border-soft);
+    padding: 1rem; border-bottom: 1px solid var(--epf-border-soft);
     color: var(--epf-text); vertical-align: middle;
 }
 .data-table tr:last-child td { border-bottom: none; }
 .data-table tr:hover td { background: var(--epf-blue-soft); }
 .text-right { text-align: right; font-variant-numeric: tabular-nums; }
-.badge-count {
-    background: var(--epf-blue-soft); color: var(--epf-blue);
-    padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700;
-}
+.font-bold { font-weight: 700; }
 
-/* 加载状态 */
-.loading-overlay {
-    position: fixed; inset: 0; background: rgba(255,255,255,0.8);
-    z-index: 999; display: none; align-items: center; justify-content: center;
-    flex-direction: column; gap: 1rem;
-}
-.loading-overlay.show { display: flex; }
-.spinner {
-    width: 40px; height: 40px; border: 4px solid var(--epf-blue-soft);
-    border-top: 4px solid var(--epf-blue); border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
+/* Responsive */
 @media (max-width: 1024px) {
-    .charts-section { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    .topbar { padding: 0.8rem 1rem; }
+    .main-container { padding: 1rem; }
+    .selection-panel { padding: 1rem; }
 }
 </style>
 </head>
@@ -204,130 +175,131 @@ body {
 
 <!-- Navbar -->
 <nav class="navbar">
-    <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
-    <div class="nav-links">
-        <a class="nav-item" href="dashboard.html">DASHBOARD</a>
-        <a class="nav-item" href="staffinfo.html">EMPLOYEES</a>
-        <a class="nav-item active" href="salarysumview.html">SALARY VIEW</a>
-        
-        <div class="nav-dropdown">
-            <button class="nav-item" onclick="this.parentElement.classList.toggle('open')">OTHERS <i class="fas fa-caret-down"></i></button>
-            <div class="dropdown-menu">
-                <a href="setting.html">⚙️ SETTING</a>
-                <a href="GoogleSheetBackupURL.html">🔗 Payroll Backup URL</a>
-            </div>
-        </div>
+    <div class="nav-brand">
+        <span class="logo">G</span> GIN_Hya
+    </div>
+    <div style="margin-left:auto; color:var(--nav-text); font-size:0.8rem; font-weight:600;">
+        <i class="fas fa-chart-line"></i> Salary Summary View
     </div>
 </nav>
 
-<!-- Topbar -->
+<!-- Topbar Controls -->
 <div class="topbar">
-    <div class="brand"><div class="logo">S</div> Salary Summary View</div>
-    <span style="flex:1;"></span>
-    <span style="font-size:0.8rem; color:var(--epf-muted);">对比不同 Payroll 周期的薪资汇总数据</span>
+    <div class="topbar-title">
+        <i class="fas fa-layer-group"></i> Payroll Comparison
+    </div>
+    
+    <div style="flex:1;"></div>
+
+    <button class="btn" id="refreshBtn" type="button">
+        <i class="fas fa-sync-alt"></i> Refresh List
+    </button>
+    
+    <button class="btn btn-primary" id="compareBtn" type="button">
+        <i class="fas fa-play"></i> Generate Report
+    </button>
 </div>
 
 <!-- Main Content -->
 <div class="main-container">
 
-    <!-- Control Panel -->
-    <div class="control-panel">
-        <div class="control-header">
-            <div class="control-title"><i class="fas fa-layer-group"></i> 选择要对比的 Payroll (月份)</div>
-            <button class="btn-load" id="loadBtn" onclick="loadSelectedData()">
-                <i class="fas fa-chart-line"></i> 生成对比报表
-            </button>
+    <!-- 1. Selection Panel -->
+    <div class="selection-panel">
+        <div class="panel-head">
+            <span class="panel-title"><i class="fas fa-check-square"></i> Select Payrolls to Compare</span>
+            <span style="font-size:0.75rem; color:var(--epf-muted);" id="selectedCount">0 selected</span>
         </div>
-        <div class="payroll-selector-area" id="payrollChipsContainer">
-            <span style="color:var(--epf-muted); font-size:0.85rem;">正在加载 Payroll 列表...</span>
-        </div>
-    </div>
-
-    <!-- Stats Overview (Aggregate of selected) -->
-    <div class="summary-grid" id="statsGrid">
-        <div class="stat-card">
-            <div class="stat-label">已选周期数</div>
-            <div class="stat-value" id="statPeriods">0</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">平均每月净薪资支出</div>
-            <div class="stat-value" id="statAvgNet">RM 0.00</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">最高单月净薪资</div>
-            <div class="stat-value" id="statMaxNet">RM 0.00</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">总员工人次</div>
-            <div class="stat-value" id="statTotalHeadcount">0</div>
+        <div class="chip-group" id="payrollChips">
+            <!-- Chips will be injected here -->
+            <div style="padding:1rem; color:#94a3b8; width:100%; text-align:center;">Loading payroll list...</div>
         </div>
     </div>
 
-    <!-- Charts -->
-    <div class="charts-section">
-        <div class="chart-wrapper">
-            <div class="chart-title"><i class="fas fa-money-bill-wave"></i> 月度薪资总额趋势 (RM)</div>
-            <canvas id="chartTrend"></canvas>
+    <!-- 2. Summary Cards (Hidden initially) -->
+    <div class="summary-grid" id="summaryGrid" style="display:none;">
+        <div class="stat-card">
+            <div class="stat-label">Total Months</div>
+            <div class="stat-value" id="sumMonths">0</div>
         </div>
-        <div class="chart-wrapper">
-            <div class="chart-title"><i class="fas fa-users"></i> 月度人数与平均薪资对比</div>
-            <canvas id="chartComparison"></canvas>
+        <div class="stat-card">
+            <div class="stat-label">Avg Net Salary</div>
+            <div class="stat-value" id="sumAvgNet">RM 0</div>
+            <div class="stat-sub">Per Month Average</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Gross Paid</div>
+            <div class="stat-value" id="sumTotalGross">RM 0</div>
+            <div class="stat-sub">Across all selected months</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Employees</div>
+            <div class="stat-value" id="sumTotalEmp">0</div>
+            <div class="stat-sub">Unique records processed</div>
         </div>
     </div>
 
-    <!-- Detailed Table -->
-    <div class="table-wrapper">
+    <!-- 3. Charts Row -->
+    <div class="charts-row" id="chartsRow" style="display:none;">
+        <!-- Trend Chart -->
+        <div class="chart-box">
+            <div class="chart-header">
+                <span class="chart-title"><i class="fas fa-chart-area" style="color:var(--epf-blue); margin-right:6px;"></i> Net Salary Trend</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Composition Chart -->
+        <div class="chart-box">
+            <div class="chart-header">
+                <span class="chart-title"><i class="fas fa-chart-pie" style="color:var(--epf-blue); margin-right:6px;"></i> Avg Cost Structure</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="structureChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Data Table -->
+    <div class="table-wrapper" id="tableWrapper" style="display:none;">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Payroll 名称</th>
-                    <th class="text-right">员工人数</th>
-                    <th class="text-right">总基本薪资</th>
-                    <th class="text-right">总 OT 金额</th>
-                    <th class="text-right">总津贴/奖励</th>
-                    <th class="text-right">总扣除额</th>
-                    <th class="text-right">总净薪资 (Payout)</th>
-                    <th class="text-right">人均净薪资</th>
+                    <th>Payroll Period</th>
+                    <th class="text-right">Employees</th>
+                    <th class="text-right">Total Gross</th>
+                    <th class="text-right">Total Deduction</th>
+                    <th class="text-right">Total Net Salary</th>
+                    <th class="text-right">Avg Net / Person</th>
                 </tr>
             </thead>
             <tbody id="summaryTableBody">
-                <tr>
-                    <td colspan="8" style="text-align:center; padding:2rem; color:var(--epf-muted);">
-                        请在上方的芯片中选择至少一个 Payroll 并点击“生成对比报表”
-                    </td>
-                </tr>
+                <!-- Rows injected here -->
             </tbody>
         </table>
     </div>
 
 </div>
 
-<!-- Loading Overlay -->
-<div class="loading-overlay" id="loadingOverlay">
-    <div class="spinner"></div>
-    <div style="font-weight:700; color:var(--epf-blue);">正在聚合数据...</div>
-</div>
-
 <script>
 /* ============================================================
-   配置与常量
+   Configuration & State
    ============================================================ */
 const FIXED_MASTER_URL = "https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec";
 
 let payrollList = [];
-let selectedPayrolls = new Set(); // 存储选中的 Payroll Name
-let aggregatedData = []; // 存储处理后的汇总数据
+let selectedPayrolls = new Set();
+let aggregatedData = []; // Stores calculated stats for each selected payroll
 let charts = {};
 
 /* ============================================================
-   工具函数
+   Helpers
    ============================================================ */
-function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
-function fmtRM(v) { return 'RM ' + Number(v || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function normalizePayrollName(name) {
     if (!name) return '';
     const s = String(name).trim();
-    // 尝试提取 MMM YYYY 格式
+    // Try to extract "MMM YYYY" or similar patterns if possible, otherwise return raw
     const m1 = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+\d{1,2}\s+(\d{4})/);
     if (m1) return (m1[1] + ' ' + m1[2]).toUpperCase();
     const m2 = s.match(/^([A-Za-z]{3})\s+(\d{4})$/);
@@ -335,278 +307,309 @@ function normalizePayrollName(name) {
     return s;
 }
 
-/* ============================================================
-   初始化与 Payroll 列表加载
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
-    loadPayrollList();
-});
+function fmtRM(v) {
+    return 'RM ' + Number(v || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
+function fmtNum(v) {
+    return Number(v || 0).toLocaleString('en-MY');
+}
+
+/* ============================================================
+   Data Loading
+   ============================================================ */
 async function loadPayrollList() {
-    const container = document.getElementById('payrollChipsContainer');
+    const container = document.getElementById('payrollChips');
+    container.innerHTML = '<div style="padding:1rem; color:#94a3b8; width:100%; text-align:center;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+
     try {
         const res = await fetch(`${FIXED_MASTER_URL}?action=getPayrollUrlRecords&_t=${Date.now()}`);
         const json = await res.json();
+        
         if (json.status === 'success' && Array.isArray(json.data)) {
             payrollList = json.data;
-            renderPayrollChips();
+            renderChips();
         } else {
-            container.innerHTML = '<span style="color:#ef4444;">无法加载 Payroll 列表</span>';
+            container.innerHTML = '<div style="padding:1rem; color:#dc2626;">Failed to load payroll list.</div>';
         }
-    } catch (e) {
-        console.error(e);
-        container.innerHTML = '<span style="color:#ef4444;">网络错误</span>';
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = '<div style="padding:1rem; color:#dc2626;">Network error. Please check connection.</div>';
     }
 }
 
-function renderPayrollChips() {
-    const container = document.getElementById('payrollChipsContainer');
+function renderChips() {
+    const container = document.getElementById('payrollChips');
     if (payrollList.length === 0) {
-        container.innerHTML = '<span style="color:var(--epf-muted);">暂无可用 Payroll</span>';
+        container.innerHTML = '<div style="padding:1rem; color:#94a3b8;">No payrolls found in database.</div>';
         return;
     }
-
-    // 默认选中最近的一个（可选）
-    // if(payrollList.length > 0) selectedPayrolls.add(payrollList[payrollList.length-1].name);
 
     let html = '';
     payrollList.forEach(p => {
         const displayName = normalizePayrollName(p.name);
         const isActive = selectedPayrolls.has(p.name) ? 'active' : '';
-        html += `<div class="payroll-chip ${isActive}" onclick="togglePayroll('${p.name.replace(/'/g, "\\'")}', this)">
-                    <i class="fas fa-calendar-check"></i> ${displayName}
-                 </div>`;
+        html += `
+            <div class="payroll-chip ${isActive}" onclick="togglePayroll('${p.name.replace(/'/g, "\\'")}')">
+                <i class="fas ${isActive ? 'fa-check-circle' : 'fa-circle'}"></i>
+                ${displayName}
+            </div>
+        `;
     });
     container.innerHTML = html;
+    updateSelectedCount();
 }
 
-function togglePayroll(name, el) {
+function togglePayroll(name) {
     if (selectedPayrolls.has(name)) {
         selectedPayrolls.delete(name);
-        el.classList.remove('active');
     } else {
+        // Optional: Limit selection to prevent performance issues
+        if (selectedPayrolls.size >= 12) {
+            alert("For best performance, please compare up to 12 months at a time.");
+            return;
+        }
         selectedPayrolls.add(name);
-        el.classList.add('active');
     }
+    renderChips();
+}
+
+function updateSelectedCount() {
+    document.getElementById('selectedCount').textContent = `${selectedPayrolls.size} selected`;
 }
 
 /* ============================================================
-   核心逻辑：加载并聚合数据
+   Core Logic: Fetch & Aggregate
    ============================================================ */
-async function loadSelectedData() {
+async function generateReport() {
     if (selectedPayrolls.size === 0) {
-        alert("请至少选择一个 Payroll");
+        alert("Please select at least one Payroll period to compare.");
         return;
     }
 
-    const overlay = document.getElementById('loadingOverlay');
-    const btn = document.getElementById('loadBtn');
-    overlay.classList.add('show');
+    const btn = document.getElementById('compareBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
     btn.disabled = true;
 
     aggregatedData = [];
-    
-    // 串行或并行请求取决于数量，这里为了稳定性使用 Promise.allSettled
-    const promises = Array.from(selectedPayrolls).map(async (pName) => {
-        const pItem = payrollList.find(p => p.name === pName);
-        if (!pItem || !pItem.url) return null;
+    let totalGrossAll = 0;
+    let totalNetAll = 0;
+    let totalEmpAll = 0;
+
+    // Process sequentially or in parallel batches to avoid overwhelming the server
+    // For simplicity, we use Promise.all but be aware of rate limits
+    const promises = Array.from(selectedPayrolls).map(async (name) => {
+        const item = payrollList.find(p => p.name === name);
+        if (!item || !item.url) return null;
 
         try {
-            // 调用每个 Payroll 的 getListCalculation
-            const res = await fetch(`${pItem.url}?action=getListCalculation&_t=${Date.now()}`);
+            // Fetch LISTCALCULATION for this specific payroll URL
+            const res = await fetch(`${item.url}?action=getListCalculation&_t=${Date.now()}`);
             const json = await res.json();
             
-            let rows = [];
             if (json.status === 'success' && Array.isArray(json.data)) {
-                rows = json.data;
-            } else if (Array.isArray(json)) {
-                rows = json;
+                const rows = json.data;
+                
+                // Calculate Stats
+                let gross = 0, deduction = 0, net = 0;
+                let epf = 0, socso = 0, eis = 0, ot = 0;
+                
+                rows.forEach(r => {
+                    gross += Number(r.TotalGajiKasar || 0);
+                    deduction += Number(r.TotalPotongan || 0);
+                    net += Number(r.TotalSalaryPay || 0);
+                    
+                    // For structure chart
+                    epf += Number(r.EPF_Employee || 0) + Number(r.EPF_Employer || 0);
+                    socso += Number(r.SOCSO_Employee || 0) + Number(r.SOCSO_Employer || 0);
+                    eis += Number(r.EIS_Employee || 0) + Number(r.EIS_Employer || 0);
+                    ot += Number(r.TimeOTAmount || 0) + Number(r.DailyOTAmount || 0) + Number(r.PublicDaysAmount || 0);
+                });
+
+                return {
+                    name: normalizePayrollName(name),
+                    count: rows.length,
+                    gross, deduction, net,
+                    costs: {
+                        basic: gross - ot, // Approximation
+                        ot,
+                        epf,
+                        other: deduction - epf - socso - eis // Rough estimate of other deductions
+                    }
+                };
             }
-
-            // 计算该 Payroll 的汇总
-            const summary = calculateSinglePayrollSummary(pName, rows);
-            return summary;
         } catch (e) {
-            console.error(`Error loading ${pName}`, e);
-            return { name: pName, error: true };
+            console.error(`Error fetching ${name}`, e);
+            return null;
         }
     });
 
-    const results = await Promise.allSettled(promises);
+    const results = await Promise.all(promises);
     
-    aggregatedData = results
-        .filter(r => r.status === 'fulfilled' && r.value && !r.value.error)
-        .map(r => r.value)
-        .sort((a, b) => a.name.localeCompare(b.name)); // 按名称排序
+    // Filter out nulls and sort by name (which usually contains date)
+    aggregatedData = results.filter(r => r !== null).sort((a, b) => a.name.localeCompare(b.name));
 
-    renderDashboard();
-    
-    overlay.classList.remove('show');
-    btn.disabled = false;
-}
-
-function calculateSinglePayrollSummary(name, rows) {
-    let count = 0;
-    let basic = 0, ot = 0, allowance = 0, deduction = 0, net = 0;
-
-    rows.forEach(r => {
-        // 简单过滤：只计算有姓名的记录
-        if (r.Name && String(r.Name).trim() !== '') {
-            count++;
-            basic += num(r.BasicSalary);
-            ot += num(r.TimeOTAmount) + num(r.DailyOTAmount) + num(r.PublicDaysAmount);
-            allowance += num(r.Allowance2) + num(r.Commission) + num(r.Incentives);
-            deduction += num(r.TotalPotongan);
-            net += num(r.TotalSalaryPay);
-        }
-    });
-
-    return {
-        name: normalizePayrollName(name),
-        rawName: name,
-        count,
-        basic,
-        ot,
-        allowance,
-        deduction,
-        net,
-        avgNet: count > 0 ? net / count : 0
-    };
-}
-
-/* ============================================================
-   渲染界面
-   ============================================================ */
-function renderDashboard() {
-    renderStats();
-    renderTable();
-    renderCharts();
-}
-
-function renderStats() {
-    const count = aggregatedData.length;
-    const totalNet = aggregatedData.reduce((sum, d) => sum + d.net, 0);
-    const totalHeadcount = aggregatedData.reduce((sum, d) => sum + d.count, 0);
-    const maxNet = Math.max(...aggregatedData.map(d => d.net), 0);
-    const avgNet = count > 0 ? totalNet / count : 0;
-
-    document.getElementById('statPeriods').textContent = count;
-    document.getElementById('statAvgNet').textContent = fmtRM(avgNet);
-    document.getElementById('statMaxNet').textContent = fmtRM(maxNet);
-    document.getElementById('statTotalHeadcount').textContent = totalHeadcount.toLocaleString();
-}
-
-function renderTable() {
-    const tbody = document.getElementById('summaryTableBody');
     if (aggregatedData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;">无数据</td></tr>';
+        alert("Could not retrieve data for selected payrolls.");
+        btn.innerHTML = originalText;
+        btn.disabled = false;
         return;
     }
 
-    let html = '';
+    // Update Global Stats
     aggregatedData.forEach(d => {
+        totalGrossAll += d.gross;
+        totalNetAll += d.net;
+        totalEmpAll += d.count;
+    });
+
+    document.getElementById('sumMonths').textContent = aggregatedData.length;
+    document.getElementById('sumAvgNet').textContent = fmtRM(totalNetAll / aggregatedData.length);
+    document.getElementById('sumTotalGross').textContent = fmtRM(totalGrossAll);
+    document.getElementById('sumTotalEmp').textContent = fmtNum(totalEmpAll);
+
+    // Show Sections
+    document.getElementById('summaryGrid').style.display = 'grid';
+    document.getElementById('chartsRow').style.display = 'grid';
+    document.getElementById('tableWrapper').style.display = 'block';
+
+    renderTable();
+    renderCharts();
+
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+function renderTable() {
+    const tbody = document.getElementById('summaryTableBody');
+    let html = '';
+    
+    aggregatedData.forEach(d => {
+        const avgNet = d.count > 0 ? d.net / d.count : 0;
         html += `
-        <tr>
-            <td style="font-weight:700; color:var(--epf-blue);">${d.name}</td>
-            <td class="text-right"><span class="badge-count">${d.count}</span></td>
-            <td class="text-right">${fmtRM(d.basic)}</td>
-            <td class="text-right" style="color:#d97706;">${fmtRM(d.ot)}</td>
-            <td class="text-right" style="color:#0f7a54;">${fmtRM(d.allowance)}</td>
-            <td class="text-right" style="color:#dc2626;">${fmtRM(d.deduction)}</td>
-            <td class="text-right" style="font-weight:800;">${fmtRM(d.net)}</td>
-            <td class="text-right" style="color:var(--epf-muted);">${fmtRM(d.avgNet)}</td>
-        </tr>`;
+            <tr>
+                <td class="font-bold">${d.name}</td>
+                <td class="text-right">${fmtNum(d.count)}</td>
+                <td class="text-right">${fmtRM(d.gross)}</td>
+                <td class="text-right" style="color:#dc2626;">${fmtRM(d.deduction)}</td>
+                <td class="text-right font-bold" style="color:var(--epf-blue);">${fmtRM(d.net)}</td>
+                <td class="text-right">${fmtRM(avgNet)}</td>
+            </tr>
+        `;
     });
     tbody.innerHTML = html;
 }
 
-/* ============================================================
-   图表渲染
-   ============================================================ */
 function renderCharts() {
+    // Destroy existing
+    if (charts.trend) charts.trend.destroy();
+    if (charts.structure) charts.structure.destroy();
+
     const labels = aggregatedData.map(d => d.name);
     const netData = aggregatedData.map(d => d.net);
-    const basicData = aggregatedData.map(d => d.basic);
-    const countData = aggregatedData.map(d => d.count);
-    const avgData = aggregatedData.map(d => d.avgNet);
+    const grossData = aggregatedData.map(d => d.gross);
 
-    // Chart 1: Trend (Net vs Basic)
-    destroyChart('trend');
-    const ctxTrend = document.getElementById('chartTrend').getContext('2d');
+    // 1. Trend Chart (Line)
+    const ctxTrend = document.getElementById('trendChart').getContext('2d');
     charts.trend = new Chart(ctxTrend, {
         type: 'line',
         data: {
-            labels,
+            labels: labels,
             datasets: [
                 {
-                    label: '总净薪资 (Net)',
+                    label: 'Net Salary',
                     data: netData,
                     borderColor: '#1a4f8a',
                     backgroundColor: 'rgba(26, 79, 138, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.3,
                     fill: true,
-                    tension: 0.3
+                    pointRadius: 4
                 },
                 {
-                    label: '总基本薪资 (Basic)',
-                    data: basicData,
+                    label: 'Gross Salary',
+                    data: grossData,
                     borderColor: '#94a3b8',
+                    borderWidth: 2,
                     borderDash: [5, 5],
-                    tension: 0.3
+                    tension: 0.3,
+                    pointRadius: 0
                 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: false, ticks: { callback: v => 'RM ' + (v/1000).toFixed(0) + 'k' } } }
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + fmtRM(context.raw);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    ticks: { callback: (val) => 'RM ' + (val/1000).toFixed(1) + 'k' }
+                }
+            }
         }
     });
 
-    // Chart 2: Comparison (Count & Avg)
-    destroyChart('comp');
-    const ctxComp = document.getElementById('chartComparison').getContext('2d');
-    charts.comp = new Chart(ctxComp, {
+    // 2. Structure Chart (Bar - Stacked Average)
+    // We'll show the average composition per month to see consistency
+    const avgBasic = aggregatedData.map(d => d.costs.basic / (d.count || 1));
+    const avgOT = aggregatedData.map(d => d.costs.ot / (d.count || 1));
+    const avgEPF = aggregatedData.map(d => d.costs.epf / (d.count || 1));
+    
+    const ctxStruct = document.getElementById('structureChart').getContext('2d');
+    charts.structure = new Chart(ctxStruct, {
         type: 'bar',
         data: {
-            labels,
+            labels: labels,
             datasets: [
-                {
-                    label: '员工人数',
-                    data: countData,
-                    backgroundColor: '#4d9fff',
-                    yAxisID: 'y',
-                    borderRadius: 4
-                },
-                {
-                    label: '人均净薪资',
-                    data: avgData,
-                    type: 'line',
-                    borderColor: '#0f7a54',
-                    yAxisID: 'y1',
-                    tension: 0.3
-                }
+                { label: 'Basic', data: avgBasic, backgroundColor: '#1a4f8a' },
+                { label: 'Overtime', data: avgOT, backgroundColor: '#f59e0b' },
+                { label: 'EPF (Co+Emp)', data: avgEPF, backgroundColor: '#7c3aed' }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { position: 'bottom' } },
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + fmtRM(context.raw);
+                        }
+                    }
+                }
+            },
             scales: {
-                y: { type: 'linear', display: true, position: 'left', title: {display: true, text: '人数'} },
-                y1: { type: 'linear', display: true, position: 'right', grid: {drawOnChartArea: false}, title: {display: true, text: '平均薪资 (RM)'} }
+                x: { stacked: true },
+                y: { stacked: true, ticks: { callback: (val) => 'RM ' + val.toFixed(0) } }
             }
         }
     });
 }
 
-function destroyChart(key) {
-    if (charts[key]) {
-        charts[key].destroy();
-        charts[key] = null;
-    }
-}
+/* ============================================================
+   Init
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+    loadPayrollList();
+    
+    document.getElementById('refreshBtn').addEventListener('click', loadPayrollList);
+    document.getElementById('compareBtn').addEventListener('click', generateReport);
+});
 </script>
 </body>
 </html>
