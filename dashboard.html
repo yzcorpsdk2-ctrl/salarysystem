@@ -122,6 +122,15 @@ box-shadow: 0 3px 12px rgba(15,122,84,0.38);
 .nav-action-btn.export:hover { filter: brightness(1.12); border-color: transparent; }
 .nav-action-btn:active { transform: translateY(0); }
 
+/* ★ SAVE 按钮样式 */
+.nav-action-btn.save {
+background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+border-color: transparent; color: #fff;
+box-shadow: 0 3px 12px rgba(124,58,237,0.4);
+}
+.nav-action-btn.save:hover { filter: brightness(1.12); border-color: transparent; }
+.nav-action-btn.save:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
 .nav-chat {
 display: inline-flex; align-items: center; gap: 0.45rem;
 padding: 0.5rem 1rem; border: none; border-radius: 20px;
@@ -172,7 +181,7 @@ transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
 .btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
 .btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
 
-/* ★ 新增：锁定按钮样式 ★ */
+/* ★ 锁定按钮样式 ★ */
 .lock-btn {
     display: inline-flex; align-items: center; gap: 0.4rem;
     padding: 0.42rem 0.8rem; border-radius: 5px;
@@ -655,6 +664,9 @@ body { overflow: auto; }
 <button class="nav-action-btn export" id="exportBtn" type="button" title="导出数据">
 <i class="fas fa-file-export"></i><span>EXPORT</span>
 </button>
+<button class="nav-action-btn save" id="saveBtn" type="button" title="保存汇总数据到 PAYROLL_SUMMARY">
+<i class="fas fa-save"></i><span>SAVE</span>
+</button>
 <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
 <span class="pulse"></span> 🍽️ MENU
 </a>
@@ -685,7 +697,7 @@ body { overflow: auto; }
 
 <span style="flex:1;"></span>
 
-<!-- ★ 新增：锁定员工信息按钮（含 PUBLIC Sheet）★ -->
+<!-- ★ 锁定员工信息按钮（含 PUBLIC Sheet）★ -->
 <button class="lock-btn unlocked" id="lockStaffBtn" type="button" title="锁定 STAFF LOGIN RECORD & PUBLIC 为纯数值">
     <i class="fas fa-lock-open"></i> <span>锁定员工信息</span>
 </button>
@@ -922,6 +934,9 @@ body { overflow: auto; }
    ★ 常量与配置
    ============================================================ */
 const FIXED_MASTER_URL = "https://script.google.com/macros/s/AKfycbzTHXDapmq1-LI1-ta5pgsYQpA55GxBZLmYlxrI5KYrvt_CiD3mP9qIv5mxArgcEPphuA/exec";
+
+/* ★ 新 GAS（PAYROLL_SUMMARY 保存服务）的 Web App URL */
+const SUMMARY_SAVE_URL = "https://script.google.com/macros/s/AKfycbwDwBaBje82yM7BErC4yGEEL24rEp7s3EsHH-DpizcG6EZWUDVX_FNJQNU5wjLlxkTPOg/exec";
 
 const ACTIVE_NAME_KEY   = 'payrollActiveName';
 const STORAGE_KEY       = 'payrollEmployees';
@@ -1185,7 +1200,7 @@ function onPayrollSelectChange() {
         try { localStorage.removeItem(ACTIVE_NAME_KEY); } catch (e) {}
         setSyncBadge('', 'Sedia');
         showEmptyState('请从上方下拉框选择一个 Payroll');
-        updateLockButtonUI(false); // 重置锁定状态
+        updateLockButtonUI(false);
         return;
     }
     selectPayroll(name);
@@ -1218,7 +1233,6 @@ function selectPayroll(name) {
 
     setSyncBadge('ok', `已选择: ${normalizePayrollName(name)}`);
     
-    // ★ 切换 Payroll 时自动检查锁定状态
     checkLockStatus(); 
     loadData();
 }
@@ -1231,14 +1245,12 @@ async function checkLockStatus() {
     const btn = document.getElementById('lockStaffBtn');
     if (!btn) return;
 
-    // 默认设为未锁定状态，直到确认
     updateLockButtonUI(false);
 
     try {
         const res = await fetch(`${SCRIPT_URL}?action=checkStaffLockStatus&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success') {
-            // 只有当两个 Sheet 都被锁定时才显示已锁定
             isStaffLocked = json.isStaffLocked && json.isPublicLocked;
             updateLockButtonUI(isStaffLocked);
         }
@@ -1311,10 +1323,8 @@ async function lockStaffData() {
     }
 }
 
-// ★ 拦截器：在执行 Reload 或 Export 前检查锁定状态
 async function confirmLockAndAction(actionCallback, actionName) {
     if (!SCRIPT_URL || isStaffLocked) {
-        // 如果已经锁定或没有选择 Payroll，直接执行
         actionCallback();
         return;
     }
@@ -1327,7 +1337,6 @@ async function confirmLockAndAction(actionCallback, actionName) {
     );
 
     if (confirmed) {
-        // 先执行锁定，成功后再执行原动作
         const btn = document.getElementById('lockStaffBtn');
         const originalText = btn.querySelector('span').textContent;
         btn.querySelector('span').textContent = '锁定中...';
@@ -1341,19 +1350,18 @@ async function confirmLockAndAction(actionCallback, actionName) {
                 isStaffLocked = true;
                 updateLockButtonUI(true);
                 setSyncBadge('ok', '已自动锁定并继续');
-                actionCallback(); // 锁定成功后执行原动作
+                actionCallback();
             } else {
                 throw new Error(json.message);
             }
         } catch (err) {
             alert("锁定失败: " + err.message + "\n\n将继续执行 " + actionName + "，但请注意数据风险。");
-            actionCallback(); // 即使锁定失败也允许用户继续
+            actionCallback();
         } finally {
             btn.disabled = false;
             if (!isStaffLocked) btn.querySelector('span').textContent = originalText;
         }
     } else {
-        // 用户选择跳过锁定，直接执行
         actionCallback();
     }
 }
@@ -1417,7 +1425,6 @@ async function loadData() {
         const alsRaw   = extractArray(alsJson);
         const otRaw    = extractArray(otJson);
 
-        // ★ 构建允许列表 (只允许 ACTIVE 员工)
         const allowedCodes = new Set();
         const activeStaffMap = new Map();
 
@@ -1472,7 +1479,6 @@ async function loadData() {
             otMap[key].dayAmount += num(pick(r, ['DailyOTAmount','OTDayAmount','DayAmount','DAILY_OT_AMOUNT']));
         });
 
-        // ★ 核心：只保留在 allowedCodes (ACTIVE) 中的员工
         mergedRows = calcRaw
             .filter(c => {
                 const code = String(c.Code || '').trim().replace(/^'/, '');
@@ -1502,7 +1508,6 @@ async function loadData() {
         setSyncBadge('ok', `已加载 ${mergedRows.length} 人`);
         loadNoticeBoard();
         
-        // ★ 加载数据后再次确认锁定状态（防止外部修改）
         checkLockStatus();
     } catch (err) {
         console.error('Load error:', err);
@@ -2146,7 +2151,7 @@ function renderTable() {
 }
 
 /* ============================================================
-   跳转详情 (★ 修复：补回此函数)
+   跳转详情
    ============================================================ */
 function openDetail(code) {
     const emp = mergedRows.find(r => String(r.Code) === String(code));
@@ -2325,7 +2330,6 @@ function initFilters() {
         });
     }
 
-    // Ctrl+K 聚焦搜索框
     document.addEventListener('keydown', e => {
         if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
             e.preventDefault();
@@ -2347,7 +2351,6 @@ body {
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 
-/* === 分页容器：每 .page 是一张纸（A4 装 2 张 / A5 装 1 张）=== */
 .page {
   page-break-after: always;
   display: flex; flex-direction: column;
@@ -2355,7 +2358,6 @@ body {
 }
 .page:last-child { page-break-after: auto; }
 
-/* === 单张 Payslip：横向 A5 尺寸（半张 A4）=== */
 .payslip {
   width: 200mm;
   height: 140mm;
@@ -2369,7 +2371,6 @@ body {
 }
 body.a5 .payslip { width: 200mm; height: 136mm; }
 
-/* === 头部：Payroll 名称 + Slip Gaji === */
 .ps-head {
   display: flex; justify-content: space-between; align-items: flex-start;
   border-bottom: 1.5px solid #1a4f8a; padding-bottom: 2mm; margin-bottom: 1.5mm;
@@ -2387,7 +2388,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
 .ps-period strong { color: #1a4f8a; }
 .ps-copy { font-size: 7px; color: #dc2626; font-weight: 700; margin-top: 2px; }
 
-/* === 员工信息 4×2 网格 === */
 .ps-info {
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 1mm 4mm;
@@ -2405,7 +2405,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-/* === 收入 / 扣除 双栏 === */
 .ps-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-bottom: 1.5mm; }
 .ps-col { border: 1px solid #d4e0ee; border-radius: 3px; overflow: hidden; }
 .ps-col-title {
@@ -2436,7 +2435,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
   font-size: 9px;
 }
 
-/* === 净薪资条 === */
 .ps-net {
   display: flex; justify-content: space-between; align-items: center;
   background: #1a4f8a; color: #fff;
@@ -2446,7 +2444,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
 .ps-net span { font-size: 10px; letter-spacing: .1em; font-weight: 800; }
 .ps-net strong { font-size: 16px; font-variant-numeric: tabular-nums; }
 
-/* === 薪资依据 / 雇主缴纳 === */
 .ps-basis {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm 4mm;
   font-size: 8px; padding: 1.2mm 2mm;
@@ -2467,7 +2464,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
 .ps-employer .lbl { color: #0f7a54; font-weight: 700; font-size: 7.5px; }
 .ps-employer .val { font-weight: 800; color: #0c6a48; font-variant-numeric: tabular-nums; }
 
-/* === 假期余额 === */
 .ps-leave {
   font-size: 8.5px; padding: 1.2mm 2mm;
   background: #fef9c3; border: 1px solid #fde047; border-radius: 3px;
@@ -2475,7 +2471,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
 }
 .ps-leave strong { color: #854d0e; font-weight: 800; }
 
-/* === 签名区 === */
 .ps-foot {
   display: flex; justify-content: space-between; align-items: flex-end;
   gap: 12mm; margin-top: auto; padding-top: 2mm;
@@ -2490,7 +2485,6 @@ body.a5 .payslip { width: 200mm; height: 136mm; }
   font-size: 7.5px; color: #475569; letter-spacing: .03em;
 }
 
-/* === 公司默认签名（仿电子章） === */
 .ps-stamp {
   border: 2px solid #c0392b; color: #c0392b;
   border-radius: 4px; padding: 1.5mm 4mm;
@@ -2536,7 +2530,6 @@ function openPrintModal() {
     document.getElementById('printModal').classList.add('open');
 }
 
-/* ✅ 唯一版本的 buildPrintDocument —— A4 上下双拼 / A5 单张 */
 function buildPrintDocument(rows) {
     const isA5 = printOptions.size === 'A5';
 
@@ -2967,6 +2960,195 @@ function exportJson(rows, baseName) {
     downloadBlob(blob, baseName + '.json');
 }
 
+/* ============================================================
+   ★ SAVE PAYROLL SUMMARY
+   遍历 PAYROLLURL → 每个 payroll 的 LISTCALCULATION
+   → 汇总成一行 → POST 到 SUMMARY_SAVE_URL（YEAR+MONTH 去重覆盖）
+   ============================================================ */
+
+async function fetchJsonFromUrl(url, action) {
+    try {
+        const res = await fetch(`${url}?action=${action}&_t=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+    } catch (err) {
+        console.warn(`fetchJsonFromUrl(${url}, ${action}) failed:`, err);
+        return null;
+    }
+}
+
+async function savePayrollSummary() {
+    if (!SUMMARY_SAVE_URL || SUMMARY_SAVE_URL.indexOf('YOUR_') === 0) {
+        alert(
+            '请先配置 SUMMARY_SAVE_URL。\n\n' +
+            '步骤：\n' +
+            '1. 在新的 Google Sheet 里打开 Extensions → Apps Script\n' +
+            '2. 粘贴 GAS 代码并部署为 Web App\n' +
+            '3. 复制 Web App URL，填到 dashboard.html 顶部的 SUMMARY_SAVE_URL 常量'
+        );
+        return;
+    }
+    if (!payrollList.length) {
+        alert('PAYROLLURL 列表为空，请先刷新列表。');
+        return;
+    }
+
+    // 1. 解析所有 payroll 的 YEAR+MONTH
+    const targets = [];
+    for (const p of payrollList) {
+        if (!p.url) continue;
+        const norm = normalizePayrollName(p.name);
+        const parts = norm.split(/\s+/);
+        if (parts.length === 2 && /^\d{4}$/.test(parts[1])) {
+            targets.push({
+                payrollName: p.name,
+                year: parts[1],
+                month: parts[0].toUpperCase(),
+                url: p.url
+            });
+        }
+    }
+
+    if (!targets.length) {
+        alert(
+            '无法从 PAYROLLURL 列表中解析出 YEAR+MONTH。\n' +
+            '请检查 payroll 名称格式（例如 "JAN 2026"）。'
+        );
+        return;
+    }
+
+    // 2. 确认
+    const monthList = targets.map(t => `${t.month} ${t.year}`).join('、');
+    const msg =
+        `⚠️ 确认保存 ${targets.length} 个月的汇总到 PAYROLL_SUMMARY？\n\n` +
+        `月份：${monthList}\n\n` +
+        `表头：YEAR, MONTH, SST, SALARY, 公司 EPF/SOCSO/EIS, 员工 EPF/SOCSO/EIS, 24lindungan\n\n` +
+        `已有相同 YEAR+MONTH 的记录将被覆盖。\n` +
+        `预计耗时：约 ${targets.length * 3} 秒（需逐个拉取）。`;
+    if (!confirm(msg)) return;
+
+    // 3. 禁用按钮
+    const btn = document.getElementById('saveBtn');
+    const originalHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>SAVING...</span>';
+        btn.disabled = true;
+    }
+
+    const payload = [];
+    const errors = [];
+
+    try {
+        // 4. 串行遍历每个 payroll
+        for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            setSyncBadge('busy', `汇总 ${i + 1}/${targets.length}: ${t.month} ${t.year}`);
+
+            try {
+                const [calcJson, staffJson] = await Promise.all([
+                    fetchJsonFromUrl(t.url, 'getListCalculation'),
+                    fetchJsonFromUrl(t.url, 'getData')
+                ]);
+
+                const calcRows = extractArray(calcJson);
+                const staffRows = extractArray(staffJson);
+
+                // 构建 ACTIVE 员工白名单
+                const activeCodes = new Set();
+                staffRows.forEach(r => {
+                    const st = String(
+                        pickField(r, ['Situation','SITUATION','Status','STATUS']) || 'ACTIVE'
+                    ).trim().toUpperCase();
+                    if (st === 'ACTIVE') {
+                        const code = String(
+                            pickField(r, ['Code','ID KOD','IDKOD','StaffCode','Kod']) || ''
+                        ).trim().replace(/^'/, '');
+                        if (code) activeCodes.add(code);
+                    }
+                });
+
+                // 只统计 ACTIVE 员工
+                const rows = activeCodes.size > 0
+                    ? calcRows.filter(c => activeCodes.has(
+                        String(c.Code || '').trim().replace(/^'/, '')
+                      ))
+                    : calcRows;
+
+                // 汇总
+                const sum = rows.reduce((acc, r) => {
+                    acc.salary        += num(r.TotalGajiKasar);
+                    acc.epfEmployer   += num(r.EPF_Employer);
+                    acc.socsoEmployer += num(r.SOCSO_Employer);
+                    acc.eisEmployer   += num(r.EIS_Employer);
+                    acc.epfEmployee   += num(r.EPF_Employee);
+                    acc.socsoEmployee += num(r.SOCSO_Employee);
+                    acc.eisEmployee   += num(r.EIS_Employee);
+                    acc.lindung24     += num(r.Lindung24Jam);
+                    return acc;
+                }, {
+                    salary: 0,
+                    epfEmployer: 0, socsoEmployer: 0, eisEmployer: 0,
+                    epfEmployee: 0, socsoEmployee: 0, eisEmployee: 0,
+                    lindung24: 0
+                });
+
+                payload.push({
+                    year: t.year,
+                    month: t.month,
+                    sst: 0,                                            // ← 如需 SST，自行调整
+                    salary:        Number(sum.salary.toFixed(2)),
+                    epfEmployer:   Number(sum.epfEmployer.toFixed(2)),
+                    socsoEmployer: Number(sum.socsoEmployer.toFixed(2)),
+                    eisEmployer:   Number(sum.eisEmployer.toFixed(2)),
+                    epfEmployee:   Number(sum.epfEmployee.toFixed(2)),
+                    socsoEmployee: Number(sum.socsoEmployee.toFixed(2)),
+                    eisEmployee:   Number(sum.eisEmployee.toFixed(2)),
+                    lindung24:     Number(sum.lindung24.toFixed(2))
+                });
+            } catch (err) {
+                console.error(`Process ${t.month} ${t.year} failed:`, err);
+                errors.push({
+                    month: t.month, year: t.year,
+                    message: err.message || 'unknown error'
+                });
+            }
+        }
+
+        if (!payload.length) {
+            throw new Error(
+                '没有任何可保存的数据。' +
+                (errors.length ? '\n' + errors.map(e => `  ${e.month} ${e.year}: ${e.message}`).join('\n') : '')
+            );
+        }
+
+        // 5. 一次性 POST 到 SUMMARY_SAVE_URL
+        setSyncBadge('busy', '写入 PAYROLL_SUMMARY...');
+        const jsonStr = encodeURIComponent(JSON.stringify({ rows: payload }));
+        const res = await fetch(`${SUMMARY_SAVE_URL}?action=savePayrollSummaries&data=${jsonStr}&_t=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || '保存失败');
+
+        setSyncBadge('ok', `已保存 ${payload.length} 个月${errors.length > 0 ? `（${errors.length} 失败）` : ''}`);
+        alert(
+            `✅ 保存完成！\n\n` +
+            `成功: ${payload.length} 个月\n` +
+            `新增: ${json.added || 0} 行\n` +
+            `更新: ${json.updated || 0} 行\n` +
+            (errors.length > 0 ? '\n失败明细:\n' + errors.map(e => `  ${e.month} ${e.year}: ${e.message}`).join('\n') : '')
+        );
+    } catch (err) {
+        console.error('savePayrollSummary error:', err);
+        setSyncBadge('err', '保存失败');
+        alert('❌ 保存失败: ' + err.message);
+    } finally {
+        if (btn) {
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+        }
+    }
+}
+
 /* ---------- Modal helpers ---------- */
 function closeModal(id) {
     const el = document.getElementById(id);
@@ -3076,7 +3258,7 @@ function initModals() {
         });
     }
 
-    // 打印分组列表 checkbox（事件委托，兼容重建）
+    // 打印分组列表 checkbox
     const printGroupList = document.getElementById('printGroupList');
     if (printGroupList) {
         printGroupList.addEventListener('change', e => {
@@ -3100,7 +3282,11 @@ function initModals() {
     // ★ 锁定按钮
     const lockBtn = document.getElementById('lockStaffBtn');
     if (lockBtn) lockBtn.addEventListener('click', lockStaffData);
-    
+
+    // ★ SAVE 按钮
+    const saveBtn = document.getElementById('saveBtn');
+    if (saveBtn) saveBtn.addEventListener('click', savePayrollSummary);
+
     // ★ Muat Semula 按钮拦截
     const reloadBtn = document.querySelector('.btn-success[onclick="loadData()"]');
     if (reloadBtn) {
@@ -3121,7 +3307,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPaymentChips();
     loadPayrollList();
 
-    // ★ 修复：补回表格点击监听器，实现跳转到 detail.html
     const tbody = document.getElementById('dataTableBody');
     if (tbody) {
         tbody.addEventListener('click', (e) => {
