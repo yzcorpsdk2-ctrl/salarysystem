@@ -1004,7 +1004,7 @@ async function fetchStaffBasics() {
     const res = await fetch(`${SCRIPT_URL}?action=getData&_t=${Date.now()}`);
     const data = await res.json();
     let staffRaw = [];
-    if (data && (data.result === 'success' || data.status === 'success') && Array.isArray(data.data)) staffRaw = data.data;
+    if (data && data.result === 'success' && Array.isArray(data.data)) staffRaw = data.data;
     else if (Array.isArray(data)) staffRaw = data;
     else throw new Error('Format data tidak dikenali.');
 
@@ -1214,7 +1214,7 @@ function fillForm(raw) {
     if (raw.Basic === undefined || raw.Basic === null || raw.Basic === '' || num(raw.Basic) === 0) {
       if (raw.BasicSalary !== undefined && raw.BasicSalary !== null && num(raw.BasicSalary) > 0) raw.Basic = num(raw.BasicSalary);
       else raw.Basic = staff.Salary;
-      if (raw.BasicEdited === undefined) raw.BasicEdited = false;
+      if (raw.BasicEdited === undefined || raw.BasicEdited === null || raw.BasicEdited === '') raw.BasicEdited = false;
     }
     if (raw.SLRBankNama === undefined || raw.SLRBankNama === null) raw.SLRBankNama = staff.BankNama || '';
     if (raw.SLRBankAccountNo === undefined || raw.SLRBankAccountNo === null) raw.SLRBankAccountNo = staff.BankAccountNo || '';
@@ -1317,9 +1317,9 @@ async function saveAndSync() {
     updated.Name = staff.Name;
     updated.GroupName = staff.GroupName;
     updated.Situation = staff.Situation;
-    // NOT overwriting updated.Basic with staff.Salary! Manual edit preserved.
   }
 
+  // Basic Salary: use manually edited input, NOT staff.Salary
   const manualBasic = num(el('inputGajiAsas').value);
   updated.Basic = manualBasic;
   updated.BasicSalary = manualBasic;
