@@ -31,7 +31,7 @@
             -webkit-font-smoothing: antialiased; font-size: 14px;
         }
 
-        /* ==================== NAVBAR (与 dashboard.html 完全一致) ==================== */
+        /* ==================== NAVBAR ==================== */
         .navbar {
             position: sticky; top: 0; z-index: 200;
             display: flex; align-items: stretch; flex-wrap: wrap;
@@ -422,7 +422,7 @@
 </head>
 <body>
 
-<!-- ==================== 顶部深色导航栏 (完全复刻 dashboard.html) ==================== -->
+<!-- ==================== 顶部深色导航栏 ==================== -->
 <nav class="navbar">
     <div class="nav-brand">
         <span class="logo">G</span>
@@ -507,6 +507,7 @@
     <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
     <button class="btn btn-success" onclick="openAddStaffModal()">➕ Tambah Staf</button>
     <button class="btn" onclick="testConnection()">🔧 Test Connection</button>
+    <button class="btn" onclick="refreshCompanyGroups()">🔄 Refresh Cawangan</button>
     <span class="spacer"></span>
     <select id="langSelect" class="btn" onchange="setLanguage(this.value)">
         <option value="ms">🇲🇾 Bahasa Melayu</option>
@@ -563,7 +564,7 @@
                 </select>
             </div>
 
-            <!-- [新增] 搜索框 -->
+            <!-- 搜索框 -->
             <div class="filter-group">
                 <label for="searchInput">🔍 Cari Nama / Code</label>
                 <input type="text" id="searchInput" placeholder="Taip nama atau code...">
@@ -630,7 +631,7 @@
 
 <script>
     /* ============================================================
-       NAVBAR LOGIC (与 dashboard 完全一致)
+       NAVBAR LOGIC
        ============================================================ */
     document.addEventListener('DOMContentLoaded', function() {
         const backBtn = document.getElementById('backBtn');
@@ -684,12 +685,14 @@
     // ============================================================
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMvU6u4HEWNoULZedWPs3XvjJMY8fb-J3UDCRbNeRnijj7DDbqPXnb07RlL2st0xsmHQ/exec';
     const SHEET_NAME = 'STAFF LOGIN RECORD';
+    const COMPANY_SHEET_NAME = 'COMPANY';
 
     // ============================================================
     //  STATE
     // ============================================================
     let allStaff = [];
     let branches = [];
+    let companyGroups = [];      // ← 新增：来自 COMPANY sheet 的 GroupName 列表
     let isLoading = false;
     let currentUser = null;
     let isLoggedIn = false;
@@ -739,8 +742,9 @@
 
             if (data && data.result === 'success') {
                 const count = Array.isArray(data.data) ? data.data.length : 0;
-                updateStatus(`✅ Sambungan berjaya! Ditemui ${count} rekod.`, 'success');
-                showAlert(`✅ Sambungan berjaya! Ditemui ${count} rekod.`, 'success');
+                const gCount = Array.isArray(data.groups) ? data.groups.length : 0;
+                updateStatus(`✅ Sambungan berjaya! Ditemui ${count} rekod, ${gCount} cawangan.`, 'success');
+                showAlert(`✅ Sambungan berjaya! Ditemui ${count} rekod, ${gCount} cawangan.`, 'success');
             } else if (Array.isArray(data)) {
                 updateStatus(`✅ Sambungan berjaya! Ditemui ${data.length} rekod.`, 'success');
                 showAlert(`✅ Sambungan berjaya! Ditemui ${data.length} rekod.`, 'success');
@@ -788,7 +792,9 @@
             staffLoginError: 'Code atau Password salah!',
             saving: 'Menyimpan ke Google Sheets...',
             saved: 'Disimpan',
-            situationLabel: '📌 Situation (Status)'
+            situationLabel: '📌 Situation (Status)',
+            selectGroup: '-- Pilih Cawangan --',
+            noGroup: 'Tiada cawangan dijumpai dalam sheet COMPANY.'
         },
         en: {
             title: '📇 Staff Info',
@@ -820,7 +826,9 @@
             staffLoginError: 'Incorrect Code or Password!',
             saving: 'Saving to Google Sheets...',
             saved: 'Saved',
-            situationLabel: '📌 Situation (Status)'
+            situationLabel: '📌 Situation (Status)',
+            selectGroup: '-- Select Branch --',
+            noGroup: 'No branch found in COMPANY sheet.'
         },
         zh: {
             title: '📇 员工信息',
@@ -852,7 +860,9 @@
             staffLoginError: '代码或密码错误！',
             saving: '正在保存到 Google Sheets...',
             saved: '已保存',
-            situationLabel: '📌 状态 (Situation)'
+            situationLabel: '📌 状态 (Situation)',
+            selectGroup: '-- 选择分店 --',
+            noGroup: 'COMPANY 工作表中没有找到分店。'
         }
     };
 
@@ -905,7 +915,71 @@
     }
 
     // ============================================================
-    //  BRANCH HANDLING
+    //  GROUP SELECT BUILDER（根据 COMPANY sheet 生成下拉）
+    // ============================================================
+    function getGroupOptionList() {
+        // 优先使用 COMPANY sheet 的列表；若空则回退到员工数据中的 GroupName
+        if (companyGroups && companyGroups.length > 0) return companyGroups.slice();
+        const set = new Set();
+        allStaff.forEach(s => {
+            if (s.GroupName && s.GroupName !== 'Tidak Diketahui') set.add(s.GroupName);
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }
+
+    /**
+     * 生成 GroupName 下拉框（禁止手动输入）
+     * @param {string} selectedValue 当前值
+     * @returns {HTMLSelectElement}
+     */
+    function buildGroupSelect(selectedValue) {
+        const sel = document.createElement('select');
+        sel.className = 'group-select';
+
+        const opts = getGroupOptionList();
+        const cur = String(selectedValue || '').trim();
+
+        // 空选项
+        const empty = document.createElement('option');
+        empty.value = '';
+        empty.textContent = t('selectGroup');
+        sel.appendChild(empty);
+
+        // 若当前值不在列表里（旧数据），也补进去，避免显示空白
+        const exists = cur && opts.some(g => g.toLowerCase() === cur.toLowerCase());
+        const finalOpts = opts.slice();
+        if (cur && !exists) finalOpts.push(cur);
+        finalOpts.sort((a, b) => a.localeCompare(b));
+
+        finalOpts.forEach(g => {
+            const o = document.createElement('option');
+            o.value = g;
+            o.textContent = g;
+            if (cur && g.toLowerCase() === cur.toLowerCase()) o.selected = true;
+            sel.appendChild(o);
+        });
+
+        // 若 COMPANY sheet 完全没有数据，给一个提示
+        if (finalOpts.length === 0) {
+            const warn = document.createElement('option');
+            warn.value = '';
+            warn.textContent = t('noGroup');
+            warn.disabled = true;
+            sel.appendChild(warn);
+        }
+
+        return sel;
+    }
+
+    function markUnsaved() {
+        const saveBtn = document.getElementById('saveProfileBtn');
+        if (!saveBtn) return;
+        saveBtn.textContent = '💾 ' + t('saveBtn') + ' ⚡';
+        saveBtn.style.background = '#dd6b20';
+    }
+
+    // ============================================================
+    //  BRANCH HANDLING（筛选区）
     // ============================================================
     function handleBranchChange() {
         const selected = branchSelect.value;
@@ -924,10 +998,35 @@
     otherBranchInput.addEventListener('input', renderStaffList);
 
     // ============================================================
+    //  FETCH COMPANY GROUPS（单独刷新）
+    // ============================================================
+    async function refreshCompanyGroups() {
+        try {
+            const url = `${SCRIPT_URL}?action=getGroups&_t=${Date.now()}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data && data.result === 'success' && Array.isArray(data.groups)) {
+                companyGroups = data.groups.filter(g => String(g || '').trim() !== '')
+                    .map(g => String(g).trim())
+                    .sort((a, b) => a.localeCompare(b));
+                rebuildBranchDropdown();
+                renderStaffList();
+                updateStatus(`✅ Senarai cawangan dikemas kini (${companyGroups.length} cawangan).`, 'success');
+                showAlert(`✅ Senarai cawangan dikemas kini (${companyGroups.length} cawangan).`, 'success');
+            } else {
+                showAlert('⚠️ Tidak dapat membaca sheet COMPANY.', 'info');
+            }
+        } catch (err) {
+            showAlert('❌ Ralat: ' + err.message, 'error');
+        }
+    }
+
+    // ============================================================
     //  FETCH DATA (兼容所有格式)
     // ============================================================
     async function fetchStaffData() {
         isLoading = true;
+        companyGroups = [];
         updateStatus('⏳ Menghubungi server...', 'info');
 
         try {
@@ -940,6 +1039,13 @@
 
             if (rawResult && rawResult.result === 'success' && Array.isArray(rawResult.data)) {
                 dataArray = rawResult.data;
+                // ← 读取 COMPANY sheet 的 GroupName 列表
+                if (Array.isArray(rawResult.groups)) {
+                    companyGroups = rawResult.groups
+                        .map(g => String(g || '').trim())
+                        .filter(g => g !== '')
+                        .sort((a, b) => a.localeCompare(b));
+                }
             } else if (Array.isArray(rawResult)) {
                 dataArray = rawResult;
             } else {
@@ -1056,6 +1162,11 @@
 
             allStaff = staff;
             branches = Array.from(branchSet).sort((a, b) => a.localeCompare(b));
+
+            // 若后端没返回 groups（旧版 Apps Script），回退用员工数据推导
+            if (companyGroups.length === 0) {
+                companyGroups = branches.slice();
+            }
 
             const msg = t('connected').replace('{count}', staff.length);
             updateStatus(msg, 'success');
@@ -1323,7 +1434,8 @@
             PresetDateTime: '📅 预设时间 (Preset DateTime)',
             IsPresetApplied: '✅ 已完成预设 (IsPresetApplied)',
             PresetNotifiedAt: '🔔 上次提醒时间',
-            GroupName: 'Group Name', Code: 'Code',
+            GroupName: '🏢 Group Name (Cawangan)',
+            Code: 'Code',
             Name: 'Name', Jantina: 'Jantina', TarikhLahir: 'Tarikh Lahir',
             Salary: 'Salary', IC: 'IC/Passport/Doc.No', Jawatan: 'Jawatan',
             TarikhMasukKerja: 'Tarikh Masuk Kerja', TelefonNo: 'Telefon No.',
@@ -1348,7 +1460,15 @@
 
             let input;
 
-            if (key === 'Situation' || key === 'PresetSituation') {
+            if (key === 'GroupName') {
+                // 🔒 下拉选择，禁止手动输入
+                input = buildGroupSelect(val);
+                input.addEventListener('change', function() {
+                    currentUser[key] = this.value;
+                    currentUser.UpdateDate = new Date().toISOString();
+                    markUnsaved();
+                });
+            } else if (key === 'Situation' || key === 'PresetSituation') {
                 input = document.createElement('select');
                 input.className = 'situation-select';
                 situationOptions.forEach(opt => {
@@ -1376,9 +1496,7 @@
                     else if (newVal === 'pending') this.classList.add('pending');
                     currentUser[key] = this.value;
                     currentUser.UpdateDate = new Date().toISOString();
-                    const saveBtn = document.getElementById('saveProfileBtn');
-                    saveBtn.textContent = '💾 ' + t('saveBtn') + ' ⚡';
-                    saveBtn.style.background = '#dd6b20';
+                    markUnsaved();
                 });
             } else if (key === 'Code' || key === 'SignupDate' || key === 'UpdateDate' || key === 'PresetNotifiedAt') {
                 input = document.createElement('input');
@@ -1401,9 +1519,7 @@
                 input.addEventListener('change', function() {
                     currentUser[key] = this.value;
                     currentUser.UpdateDate = new Date().toISOString();
-                    const saveBtn = document.getElementById('saveProfileBtn');
-                    saveBtn.textContent = '💾 ' + t('saveBtn') + ' ⚡';
-                    saveBtn.style.background = '#dd6b20';
+                    markUnsaved();
                 });
             } else if (key === 'IsPresetApplied') {
                 input = document.createElement('select');
@@ -1417,9 +1533,7 @@
                 input.addEventListener('change', function() {
                     currentUser[key] = this.value;
                     currentUser.UpdateDate = new Date().toISOString();
-                    const saveBtn = document.getElementById('saveProfileBtn');
-                    saveBtn.textContent = '💾 ' + t('saveBtn') + ' ⚡';
-                    saveBtn.style.background = '#dd6b20';
+                    markUnsaved();
                 });
             } else if (key === 'LoginPassword') {
                 input = document.createElement('input');
@@ -1433,17 +1547,16 @@
 
             input.dataset.field = key;
             input.id = 'prof_' + key;
-            if (key !== 'Situation' && key !== 'PresetSituation' && key !== 'IsPresetApplied') {
+            if (key !== 'Situation' && key !== 'PresetSituation' && key !== 'IsPresetApplied' && key !== 'GroupName') {
                 input.placeholder = 'Klik untuk sunting';
             }
 
-            if (key !== 'Situation' && key !== 'PresetSituation' && key !== 'PresetDateTime' && key !== 'IsPresetApplied' && key !== 'Code' && key !== 'SignupDate' && key !== 'UpdateDate' && key !== 'PresetNotifiedAt') {
+            // 通用 change 监听（排除已单独处理 / 只读的字段）
+            if (key !== 'Situation' && key !== 'PresetSituation' && key !== 'PresetDateTime' && key !== 'IsPresetApplied' && key !== 'GroupName' && key !== 'Code' && key !== 'SignupDate' && key !== 'UpdateDate' && key !== 'PresetNotifiedAt') {
                 input.addEventListener('change', function() {
                     currentUser[key] = this.value;
                     currentUser.UpdateDate = new Date().toISOString();
-                    const saveBtn = document.getElementById('saveProfileBtn');
-                    saveBtn.textContent = '💾 ' + t('saveBtn') + ' ⚡';
-                    saveBtn.style.background = '#dd6b20';
+                    markUnsaved();
                 });
             }
 
@@ -1477,11 +1590,7 @@
         inputs.forEach(el => {
             const field = el.dataset.field;
             if (field && field !== 'Code' && field !== 'SignupDate' && field !== 'UpdateDate' && field !== 'PresetNotifiedAt') {
-                if (field === 'PresetDateTime' && el.value) {
-                    currentUser[field] = el.value;
-                } else {
-                    currentUser[field] = el.value;
-                }
+                currentUser[field] = el.value;
             }
         });
 
@@ -1608,7 +1717,7 @@
     const ADD_FIELDS = [
         { key: 'Code',             label: '🔑 Code *',                        required: true },
         { key: 'Name',             label: '👤 Name *',                        required: true },
-        { key: 'GroupName',        label: '🏢 GroupName' },
+        { key: 'GroupName',        label: '🏢 GroupName (Cawangan)',          select: true },
         { key: 'Jantina',          label: '⚧ Jantina' },
         { key: 'TarikhLahir',      label: '🎂 Tarikh Lahir' },
         { key: 'Salary',           label: '💰 Salary' },
@@ -1641,13 +1750,24 @@
         ADD_FIELDS.forEach(f => {
             const div = document.createElement('div');
             div.className = 'profile-field';
+
             const label = document.createElement('label');
             label.textContent = f.label;
-            const input = document.createElement('input');
-            input.type = f.key === 'PresetDateTime' ? 'datetime-local' : 'text';
+
+            let input;
+
+            if (f.key === 'GroupName') {
+                // 🔒 下拉选择，禁止手动输入
+                input = buildGroupSelect('');
+                input.id = 'add_' + f.key;
+            } else {
+                input = document.createElement('input');
+                input.type = f.key === 'PresetDateTime' ? 'datetime-local' : 'text';
+                input.id = 'add_' + f.key;
+                input.placeholder = f.required ? 'Wajib diisi' : 'Optional';
+            }
             input.dataset.field = f.key;
-            input.id = 'add_' + f.key;
-            input.placeholder = f.required ? 'Wajib diisi' : 'Optional';
+
             div.appendChild(label);
             div.appendChild(input);
             box.appendChild(div);
@@ -1678,6 +1798,13 @@
 
         if (!payload.Code || !payload.Name) {
             errEl.textContent = 'Code dan Name wajib diisi.';
+            errEl.style.display = 'block';
+            return;
+        }
+
+        // 🔒 GroupName 必须从 COMPANY sheet 选择（不能手动输入）
+        if (!payload.GroupName) {
+            errEl.textContent = 'Sila pilih Cawangan (GroupName).';
             errEl.style.display = 'block';
             return;
         }
@@ -1758,16 +1885,25 @@
     }
 
     /* ============================================================
-       辅助：重建 Cawangan 下拉
+       辅助：重建 Cawangan 下拉（合并 COMPANY sheet + 员工数据）
        ============================================================ */
     function rebuildBranchDropdown() {
-        branchSelect.innerHTML = '<option value="">-- Pilih Cawangan --</option>';
-        branches = Array.from(new Set(allStaff.map(s => s.GroupName).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
+        branchSelect.innerHTML = '<option value="">' + t('selectBranch') + '</option>';
+
+        const setB = new Set();
+        (companyGroups || []).forEach(g => { if (g) setB.add(g); });
+        allStaff.forEach(s => {
+            if (s.GroupName && s.GroupName !== 'Tidak Diketahui') setB.add(s.GroupName);
+        });
+        branches = Array.from(setB).sort((a, b) => a.localeCompare(b));
+
         branches.forEach(b => {
             const opt = document.createElement('option');
-            opt.value = b; opt.textContent = b;
+            opt.value = b;
+            opt.textContent = b;
             branchSelect.appendChild(opt);
         });
+
         const optOthers = document.createElement('option');
         optOthers.value = 'Others';
         optOthers.textContent = 'Others (Lain-lain)';
