@@ -672,6 +672,7 @@ document.addEventListener('DOMContentLoaded', function() {
 const STORAGE_KEY = 'payrollEmployees';
 const URL_KEY = 'payrollScriptUrl';
 const PAPER_KEY = 'payrollPaperSize';
+const SAVED_CODES_KEY = 'payrollSavedCodes'; // ★ NEW: Key for saved employees
 
 const FIELD_MAP = {
 timeOTHour: 'TimeOTHour', timeOTAmount: 'TimeOTAmount',
@@ -1389,6 +1390,22 @@ async function saveAndSync() {
   if (idx !== -1) all[idx] = { ...all[idx], ...updated };
   else all.push(updated);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); } catch (e) { console.error(e); }
+  
+  // ★ NEW: Update the "Saved Codes" list for Dashboard green status
+  try {
+    let savedCodes = [];
+    const rawSaved = localStorage.getItem(SAVED_CODES_KEY);
+    if (rawSaved) savedCodes = JSON.parse(rawSaved);
+    if (!Array.isArray(savedCodes)) savedCodes = [];
+    
+    const codeStr = String(updated.Code);
+    if (!savedCodes.includes(codeStr)) {
+      savedCodes.push(codeStr);
+      localStorage.setItem(SAVED_CODES_KEY, JSON.stringify(savedCodes));
+    }
+  } catch (e) { console.error('Failed to update saved codes', e); }
+  // ★ END NEW
+
   allEmployees = all;
   currentRaw = updated;
   try {
