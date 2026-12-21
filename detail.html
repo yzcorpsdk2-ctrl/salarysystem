@@ -905,14 +905,20 @@ async function fetchALSLData() {
     if (data && data.status === 'success' && Array.isArray(data.data)) allAlslData = data.data;
   } catch (e) { console.error('Fetch ALSL error:', e); }
 }
+
+/* ★ FIX: 传 month/year 参数给 GAS，避免 targetMonthStr 变成 '-00' 永远返回空 */
 async function fetchPublicDaysOTData() {
   if (!SCRIPT_URL) return;
   try {
-    const res = await fetch(`${SCRIPT_URL}?action=getPublicDaysOT&_t=${Date.now()}`);
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year  = String(now.getFullYear());
+    const res = await fetch(`${SCRIPT_URL}?action=getPublicDaysOT&month=${month}&year=${year}&_t=${Date.now()}`);
     const data = await res.json();
     if (data && data.status === 'success' && Array.isArray(data.data)) allPublicDaysOTData = data.data;
   } catch (e) { console.error('Fetch PUBLICDAYSOT error:', e); }
 }
+/* ★ FIX END */
 
 function updateCalc() {
   applyBankBasedStatutory();
@@ -1003,7 +1009,7 @@ async function fetchStaffBasics() {
     activeStaffList = staffRaw.map(row => {
       let code = String(row.Code || '').trim();
       if (code.startsWith("'")) code = code.substring(1);
-      
+
       const name = String(row.Name || '').trim();
       const group = String(row.GroupName || '').trim();
       const situation = String(row.Situation || 'ACTIVE').toUpperCase();
@@ -1030,15 +1036,35 @@ function buildDropdowns() {
   const groups = [...new Set(activeStaffList.map(s => s.GroupName))].sort();
   selGroup.innerHTML = '<option value="">Semua Kumpulan</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
   populateKodAndNama('', '');
+
   selGroup.addEventListener('change', () => populateKodAndNama(selGroup.value, ''));
-  selKod.addEventListener('change', () => {
+
+  /* ★ FIX: selKod change -> async + syncFromSheet(true) 从 LISTCALCULATION 拉最新数据 */
+  selKod.addEventListener('change', async () => {
     const emp = activeStaffList.find(s => String(s.Code) === String(selKod.value));
-    if (emp) { selNama.value = emp.Name; selGroup.value = emp.GroupName; el('infoSituation').innerText = emp.Situation; switchEmployee(emp); }
+    if (emp) {
+      selNama.value = emp.Name;
+      selGroup.value = emp.GroupName;
+      el('infoSituation').innerText = emp.Situation;
+      switchEmployee(emp);
+      await syncFromSheet(true);
+    }
   });
-  selNama.addEventListener('change', () => {
+  /* ★ FIX END */
+
+  /* ★ FIX: selNama change -> async + syncFromSheet(true) */
+  selNama.addEventListener('change', async () => {
     const emp = activeStaffList.find(s => String(s.Name).toUpperCase() === String(selNama.value).toUpperCase());
-    if (emp) { selKod.value = emp.Code; selGroup.value = emp.GroupName; el('infoSituation').innerText = emp.Situation; switchEmployee(emp); }
+    if (emp) {
+      selKod.value = emp.Code;
+      selGroup.value = emp.GroupName;
+      el('infoSituation').innerText = emp.Situation;
+      switchEmployee(emp);
+      await syncFromSheet(true);
+    }
   });
+  /* ★ FIX END */
+
   autoSelectFromStorage();
 }
 
@@ -1139,15 +1165,15 @@ function fillForm(raw) {
         currentYear = parseInt(parts[1]);
       }
     }
-    
+
     const records = allPublicDaysOTData.filter(r => {
       const codeMatch = String(r['ID KOD'] || '').trim() === String(raw.Code).trim();
       const nameMatch = String(r['NAME'] || '').trim().toUpperCase() === String(raw.Name || '').trim().toUpperCase();
       if (!codeMatch && !nameMatch) return false;
-      
+
       const d = parseDate(r['DATE']);
       if (!d) return false;
-      
+
       if (currentMonth !== -1) {
         return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
       }
@@ -1158,7 +1184,7 @@ function fillForm(raw) {
       const d = parseDate(r['DATE']);
       return d ? d.toISOString().split('T')[0] : String(r['DATE']);
     }))];
-    
+
     if (uniqueDates.length > 0) {
       if (num(raw.PublicDaysOT) === 0) raw.PublicDaysOT = uniqueDates.length;
       const baseSalary = num(raw.Basic);
@@ -1306,7 +1332,7 @@ async function saveAndSync() {
   }
   updated.BasicSalary = updated.Basic;
   updated.Code = String(updated.Code).trim();
-  
+
   updated.TotalGajiKasar = num(el('gajiKasarDisplay').innerText.replace(/[^0-9.\-]/g, ''));
   updated.TotalPotongan = num(el('totalPotonganDisplay').innerText.replace(/[^0-9.\-]/g, ''));
   updated.TotalSalaryPay = num(el('gajiBersihDisplay').innerText.replace(/[^0-9.\-]/g, ''));
@@ -1778,7 +1804,6 @@ window.addEventListener('storage', (e) => {
     fetchStaffBasics();
   }
 });
-/* ✅ beforeprint 正确放在初始化区域 */
 window.addEventListener('beforeprint', () => {
   const saved = localStorage.getItem(PAPER_KEY) || 'A4';
   applyPaperSize(saved);
