@@ -134,6 +134,13 @@ select.field-input { appearance: none; padding-right: 28px; cursor: pointer; bac
 .basic-input-wrap input{ flex:1; min-width:0; background:transparent; border:none; outline:none; color:#fff; font-size:1rem; font-weight:700; text-align:right; font-family:inherit; font-variant-numeric:tabular-nums; }
 .basic-input-wrap input[readonly]{ cursor: default; }
 
+/* ★ NEW: BASIC SALARY 手动编辑按钮（深色卡片适配）★ */
+.basic-input-wrap .mini-edit-btn{ border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.18); color: #fff; }
+.basic-input-wrap .mini-edit-btn:hover{ background: rgba(255,255,255,.32); border-color: rgba(255,255,255,.6); color: #fff; }
+.basic-input-wrap .mini-edit-btn.editing{ background: #0f7a4d; border-color: #0f7a4d; color: #fff; }
+.basic-input-wrap .mini-edit-btn.editing:hover{ background: #0b5c3a; border-color: #0b5c3a; }
+/* ★ END NEW ★ */
+
 /* Panels */
 .columns{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:20px; }
 .panel{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:var(--radius); background:#fff; overflow:hidden; box-shadow:var(--shadow-sm); }
@@ -268,7 +275,7 @@ select.field-input { appearance: none; padding-right: 28px; cursor: pointer; bac
 body { padding: 0 10px 40px; }
 }
 
-/* ===== PRINT base (细调由 applyPaperSize 动态注入) ===== */
+/* ===== PRINT base ===== */
 @media print{
 *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
 body{ background:#fff; padding:0 !important; display:block !important; }
@@ -408,14 +415,18 @@ body{ background:#fff; padding:0 !important; display:block !important; }
 <div class="field"><span class="field-label">Nama</span><select class="field-input" id="infoNama"><option value="">Pilih Nama</option></select></div>
 </div>
 </section>
+
+<!-- ★ MODIFIED: BASIC SALARY 卡片（可编辑 + 标签动态切换）★ -->
 <section class="meta-card basic-card">
-<div class="card-head"><i class="fas fa-wallet"></i> Gaji Asas Bulanan (Dari StaffInfo)</div>
+<div class="card-head"><i class="fas fa-wallet"></i> <span id="basicSalaryLabel">Gaji Asas Bulanan (Dari StaffInfo)</span></div>
 <div class="basic-display" id="infoGajiAsas">RM 0.00</div>
 <div class="basic-input-wrap">
 <span class="cur">RM</span>
 <input type="number" step="0.01" id="inputGajiAsas" value="0" inputmode="decimal" readonly>
+<button type="button" class="mini-edit-btn" id="btnEditBasicSalary" title="Edit manual"><i class="fas fa-pen"></i></button>
 </div>
 </section>
+<!-- ★ END MODIFIED ★ -->
 </div>
 
 <div class="columns">
@@ -455,7 +466,6 @@ body{ background:#fff; padding:0 !important; display:block !important; }
         <button type="button" class="mini-edit-btn" id="btnEditDailyOTAmount" title="Edit manual"><i class="fas fa-pen"></i></button>
     </div>
 </div>
-<!-- NEW: Public Day OT Fields -->
 <div class="line-item">
     <label for="publicDayOTDay"><i class="fas fa-calendar-check"></i> Public Day OT (Hari)</label>
     <div style="display:flex; gap:4px; align-items:center;">
@@ -474,7 +484,7 @@ body{ background:#fff; padding:0 !important; display:block !important; }
 <div class="panel-total"><span><i class="fas fa-calculator"></i> Jumlah OT</span><strong id="totalOTDisplay">RM 0.00</strong></div>
 </section>
 
-<!-- Panel 2: PENDAPATAN / EARNINGS (Allowances etc) -->
+<!-- Panel 2: PENDAPATAN / EARNINGS -->
 <section class="panel panel-income">
 <div class="panel-head">
     <span class="panel-icon"><i class="fas fa-plus"></i></span>
@@ -714,6 +724,26 @@ const RM_FMT = new Intl.NumberFormat('ms-MY', { minimumFractionDigits: 2, maximu
 function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function fmtRM(v) { return 'RM ' + RM_FMT.format(num(v)); }
 
+/* ★ NEW: BASIC SALARY 标签动态切换 ★
+   比较输入框值与 StaffInfo 的 Salary：
+   - 一致（或未编辑）→ "Gaji Asas Bulanan (Dari StaffInfo)"
+   - 不同（用户编辑过）→ "Gaji Asas Bulanan (Edited)" */
+function updateBasicSalaryLabel() {
+  const inp = el('inputGajiAsas');
+  const lbl = el('basicSalaryLabel');
+  if (!inp || !lbl) return;
+  if (!currentRaw || !currentRaw.Code) {
+    lbl.textContent = 'Gaji Asas Bulanan (Dari StaffInfo)';
+    return;
+  }
+  const currentVal = num(inp.value);
+  const staff = activeStaffList.find(s => String(s.Code) === String(currentRaw.Code));
+  const staffSalary = staff ? num(staff.Salary) : 0;
+  const isEdited = staff ? Math.abs(currentVal - staffSalary) > 0.001 : false;
+  lbl.textContent = isEdited ? 'Gaji Asas Bulanan (Edited)' : 'Gaji Asas Bulanan (Dari StaffInfo)';
+}
+/* ★ END NEW ★ */
+
 /* ====== Date Parser for PUBLICDAYSOT ====== */
 function parseDate(dateStr) {
   if (dateStr instanceof Date) return dateStr;
@@ -905,27 +935,21 @@ async function fetchALSLData() {
     if (data && data.status === 'success' && Array.isArray(data.data)) allAlslData = data.data;
   } catch (e) { console.error('Fetch ALSL error:', e); }
 }
-
-/* ★ FIX: 传 month/year 参数给 GAS，避免 targetMonthStr 变成 '-00' 永远返回空 */
 async function fetchPublicDaysOTData() {
   if (!SCRIPT_URL) return;
   try {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year  = String(now.getFullYear());
-    const res = await fetch(`${SCRIPT_URL}?action=getPublicDaysOT&month=${month}&year=${year}&_t=${Date.now()}`);
+    const res = await fetch(`${SCRIPT_URL}?action=getPublicDaysOT&_t=${Date.now()}`);
     const data = await res.json();
     if (data && data.status === 'success' && Array.isArray(data.data)) allPublicDaysOTData = data.data;
   } catch (e) { console.error('Fetch PUBLICDAYSOT error:', e); }
 }
-/* ★ FIX END */
 
 function updateCalc() {
   applyBankBasedStatutory();
   const basic = num(el('inputGajiAsas').value);
   const commission = num(inputs.commision.value);
   const allowance = num(inputs.allowance.value);
-  
+
   const otTotal = num(inputs.timeOTAmount.value) + num(inputs.dailyOTAmount.value) + num(inputs.publicDayOTAmount.value);
   const epfBase = basic + commission + allowance;
   const socsoBase = basic + commission + allowance + otTotal;
@@ -1036,35 +1060,15 @@ function buildDropdowns() {
   const groups = [...new Set(activeStaffList.map(s => s.GroupName))].sort();
   selGroup.innerHTML = '<option value="">Semua Kumpulan</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
   populateKodAndNama('', '');
-
   selGroup.addEventListener('change', () => populateKodAndNama(selGroup.value, ''));
-
-  /* ★ FIX: selKod change -> async + syncFromSheet(true) 从 LISTCALCULATION 拉最新数据 */
-  selKod.addEventListener('change', async () => {
+  selKod.addEventListener('change', () => {
     const emp = activeStaffList.find(s => String(s.Code) === String(selKod.value));
-    if (emp) {
-      selNama.value = emp.Name;
-      selGroup.value = emp.GroupName;
-      el('infoSituation').innerText = emp.Situation;
-      switchEmployee(emp);
-      await syncFromSheet(true);
-    }
+    if (emp) { selNama.value = emp.Name; selGroup.value = emp.GroupName; el('infoSituation').innerText = emp.Situation; switchEmployee(emp); }
   });
-  /* ★ FIX END */
-
-  /* ★ FIX: selNama change -> async + syncFromSheet(true) */
-  selNama.addEventListener('change', async () => {
+  selNama.addEventListener('change', () => {
     const emp = activeStaffList.find(s => String(s.Name).toUpperCase() === String(selNama.value).toUpperCase());
-    if (emp) {
-      selKod.value = emp.Code;
-      selGroup.value = emp.GroupName;
-      el('infoSituation').innerText = emp.Situation;
-      switchEmployee(emp);
-      await syncFromSheet(true);
-    }
+    if (emp) { selKod.value = emp.Code; selGroup.value = emp.GroupName; el('infoSituation').innerText = emp.Situation; switchEmployee(emp); }
   });
-  /* ★ FIX END */
-
   autoSelectFromStorage();
 }
 
@@ -1153,7 +1157,7 @@ function fillForm(raw) {
     raw.DailyOTAmount = num(otRecord['DAILY_OT_AMOUNT']);
   }
 
-  // ====== AUTO CALC PUBLIC DAYS OT ======
+  /* ====== AUTO CALC PUBLIC DAYS OT ====== */
   if (allPublicDaysOTData && allPublicDaysOTData.length > 0) {
     const monthNames = ["JANUARI","FEBRUARI","MAC","APRIL","MEI","JUN","JULAI","OGOS","SEPTEMBER","OKTOBER","NOVEMBER","DISEMBER"];
     const periodText = document.getElementById('periodBadge').innerText;
@@ -1255,6 +1259,17 @@ function fillForm(raw) {
     if (inp) inp.readOnly = true;
     if (btn) { btn.classList.remove('editing'); btn.innerHTML = '<i class="fas fa-pen"></i>'; }
   });
+
+  /* ★ NEW: 重置 BASIC SALARY 编辑状态 + 更新标签 ★ */
+  {
+    const btnBasic = el('btnEditBasicSalary');
+    if (btnBasic) { btnBasic.classList.remove('editing'); btnBasic.innerHTML = '<i class="fas fa-pen"></i>'; }
+    const inpBasic = el('inputGajiAsas');
+    if (inpBasic) inpBasic.readOnly = true;
+    updateBasicSalaryLabel();
+  }
+  /* ★ END NEW ★ */
+
   updateCalc();
 }
 
@@ -1319,7 +1334,8 @@ async function saveAndSync() {
     updated.Name = staff.Name;
     updated.GroupName = staff.GroupName;
     updated.Situation = staff.Situation;
-    updated.Basic = staff.Salary;
+    /* ★ MODIFIED: 不再强制 updated.Basic = staff.Salary;
+       保留用户在 inputGajiAsas 中的编辑值（通过 input 事件已写入 currentRaw.Basic） */
   }
   Object.entries(FIELD_MAP).forEach(([id, key]) => {
     const inp = inputs[id];
@@ -1330,6 +1346,8 @@ async function saveAndSync() {
   if (isCashBankValue(updated.SLRBankNama)) {
     STATUTORY_FIELDS.forEach(id => { updated[FIELD_MAP[id]] = 0; });
   }
+  /* ★ 关键：确保 Basic 从输入框读取（用户编辑后的值或默认值都会反映） */
+  updated.Basic = num(el('inputGajiAsas').value);
   updated.BasicSalary = updated.Basic;
   updated.Code = String(updated.Code).trim();
 
@@ -1449,6 +1467,11 @@ async function syncFromSheet(silent = false) {
         merged.Situation = staff.Situation;
         if (merged.Basic === undefined || merged.Basic === null || merged.Basic === '' || num(merged.Basic) === 0) merged.Basic = staff.Salary;
       }
+      /* ★ NEW: 优先采用 sheet 的 BasicSalary（反向同步用户编辑后的 Basic）★ */
+      if (sheetData.BasicSalary !== undefined && sheetData.BasicSalary !== null && sheetData.BasicSalary !== '') {
+        merged.Basic = num(sheetData.BasicSalary);
+      }
+      /* ★ END NEW ★ */
       if (merged.BasicSalary !== undefined && merged.BasicSalary !== null && merged.BasicSalary !== '') {
         if (num(merged.Basic) === 0 && num(merged.BasicSalary) > 0) merged.Basic = num(merged.BasicSalary);
       }
@@ -1659,6 +1682,45 @@ el('reloadBtn').addEventListener('click', () => {
 });
 el('autoCalcBtn').addEventListener('click', autoCalcStatutory);
 
+/* ★ NEW: BASIC SALARY 编辑按钮 + 输入框监听 ★ */
+{
+  const _btnBasic = el('btnEditBasicSalary');
+  const _inpBasic = el('inputGajiAsas');
+  if (_btnBasic && _inpBasic) {
+    _btnBasic.addEventListener('click', () => {
+      const enterEdit = _inpBasic.readOnly;
+      _inpBasic.readOnly = !enterEdit;
+      if (enterEdit) {
+        _inpBasic.focus();
+        if (_inpBasic.select) _inpBasic.select();
+        _btnBasic.classList.add('editing');
+        _btnBasic.innerHTML = '<i class="fas fa-check"></i>';
+      } else {
+        _btnBasic.classList.remove('editing');
+        _btnBasic.innerHTML = '<i class="fas fa-pen"></i>';
+        _inpBasic.value = num(_inpBasic.value).toFixed(2);
+        if (currentRaw) {
+          currentRaw.Basic = num(_inpBasic.value);
+          currentRaw.BasicSalary = num(_inpBasic.value);
+        }
+        updateBasicSalaryLabel();
+        updateCalc();
+      }
+    });
+    _inpBasic.addEventListener('input', () => {
+      if (currentRaw) currentRaw.Basic = num(_inpBasic.value);
+      updateBasicSalaryLabel();
+      updateCalc();
+    });
+    _inpBasic.addEventListener('change', () => {
+      if (currentRaw) currentRaw.Basic = num(_inpBasic.value);
+      updateBasicSalaryLabel();
+      updateCalc();
+    });
+  }
+}
+/* ★ END NEW ★ */
+
 el('printBtn').addEventListener('click', openPrintModal);
 el('cancelPrintBtn').addEventListener('click', closePrintModal);
 el('printModal').addEventListener('click', (e) => { if (e.target === el('printModal')) closePrintModal(); });
@@ -1719,7 +1781,6 @@ el('resetOTBtn').addEventListener('click', () => {
     alert('⚠️ Tiada data OVERTIME untuk pekerja ini.');
   }
 
-  // 同时重置 Public Days OT
   if (allPublicDaysOTData && allPublicDaysOTData.length > 0) {
     const monthNames = ["JANUARI","FEBRUARI","MAC","APRIL","MEI","JUN","JULAI","OGOS","SEPTEMBER","OKTOBER","NOVEMBER","DISEMBER"];
     const periodText = document.getElementById('periodBadge').innerText;
