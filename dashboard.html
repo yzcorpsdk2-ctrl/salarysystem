@@ -886,6 +886,7 @@ const STORAGE_KEY       = 'payrollEmployees';
 const SELECTED_CODE_KEY = 'payrollSelectedCode';
 const SELECTED_EMP_KEY  = 'payrollSelectedEmployee';
 const DETAIL_URL        = 'detail.html';
+const SAVED_CODES_KEY   = 'payrollSavedCodes'; // ★ 新增：用于记录已保存员工的 Key
 
 const HEADERS = [
     'Situation','GroupName','Code','Name','BasicSalary',
@@ -1056,6 +1057,34 @@ function setSyncBadge(state, text) {
     if (!badge || !txt) return;
     badge.className = 'sync-badge ' + (state || '');
     txt.textContent = text;
+}
+
+/* ============================================================
+★ Saved Status Logic (New Feature)
+============================================================ */
+function getSavedCodes() {
+  try {
+    const raw = localStorage.getItem(SAVED_CODES_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr) : new Set();
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function updateSavedStatusInTable() {
+  const savedCodes = getSavedCodes();
+  if (savedCodes.size === 0) return;
+
+  const links = document.querySelectorAll('.name-link');
+  links.forEach(link => {
+    const code = link.dataset.code;
+    if (code && savedCodes.has(String(code))) {
+      link.classList.remove('new-employee');
+      link.classList.add('saved-employee');
+    }
+  });
 }
 
 /* ============================================================
@@ -2096,6 +2125,7 @@ function renderTable() {
             if (MONEY_FIELDS.has(h) || COUNT_FIELDS.has(h)) extraCls = 'text-right';
             if (h === 'Name') {
                 const isNew = emp._isNew === true;
+                // 这里先根据 _isNew 给一个初始类，稍后 updateSavedStatusInTable 会修正它
                 const badgeCls = isNew ? 'new-employee' : 'saved-employee';
                 cell = `<a class="name-link ${badgeCls}" href="javascript:void(0)" data-code="${escapeHtml(emp.Code || '')}">${highlight(emp.Name || '-', searchTerm)}</a>`;
             } else if (h === 'Situation') {
@@ -2119,8 +2149,15 @@ function renderTable() {
         html += '</tr>';
     });
     tbody.innerHTML = html;
+    
+    // ★ 关键修复：渲染完表格后，立即根据 LocalStorage 刷新颜色状态
+    // 这会把那些在 detail.html 保存过的员工名字从黄色变成绿色
+    updateSavedStatusInTable();
 }
 
+/* ============================================================
+跳转详情
+============================================================ */
 /* ============================================================
    跳转详情
    ============================================================ */
