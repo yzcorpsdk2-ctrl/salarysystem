@@ -116,6 +116,40 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 10px; }
 
+/* Image Preview Lightbox */
+.img-preview-overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(5, 12, 22, 0.85); padding: 1rem;
+}
+.img-preview-overlay.open { display: flex; }
+.img-preview-box {
+  background: #0f1b2d; border: 1px solid rgba(255,255,255,.15);
+  border-radius: 12px; max-width: 95vw; max-height: 95vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55);
+}
+.img-preview-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .6rem .9rem; color: #e2e8f0; font-size: .8rem;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.img-preview-head .preview-actions { display: inline-flex; gap: .5rem; align-items: center; }
+.img-preview-head a, .img-preview-head button {
+  color: #93c5fd; text-decoration: none; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 5px;
+  padding: 4px 8px; font-size: .72rem; cursor: pointer; font-family: inherit;
+}
+.img-preview-head a:hover, .img-preview-head button:hover { background: rgba(255,255,255,.18); color: #fff; }
+.img-preview-body {
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px; overflow: auto; background: #081221;
+}
+.img-preview-body img {
+  max-width: 88vw; max-height: 78vh; object-fit: contain;
+  border-radius: 6px; background: #fff;
+}
+
 @media (max-width: 768px) {
     .navbar { padding: 0 0.4rem; height: 46px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
     .navbar .nav-brand { padding-right: 0.5rem; margin-right: 0.2rem; }
@@ -289,7 +323,7 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
                 <input type="text" id="appRemark" class="form-input" placeholder="选填：如医生纸编号、事由等">
             </div>
             <div class="form-group form-full">
-                <label>上传附件（仅限 1 张图片：JPG / PNG 等，< 1MB）</label>
+                <label>上传附件（仅限 1 张图片：JPG / PNG 等，< 2MB，存入 Google Drive）</label>
                 <div class="file-input-wrap">
                     <input type="file" id="appFile" accept="image/*" onchange="handleFileSelect(this, 'appFilePreview')">
                 </div>
@@ -341,15 +375,166 @@ select.form-input, input[list].form-input { appearance: none; background-image: 
     </div>
 </div>
 
+<!-- ================= IMAGE PREVIEW LIGHTBOX ================= -->
+<div class="img-preview-overlay" id="imgPreviewModal">
+  <div class="img-preview-box">
+    <div class="img-preview-head">
+      <span id="imgPreviewTitle">图片预览</span>
+      <div class="preview-actions">
+        <button type="button" id="imgPreviewCopyBtn">复制链接</button>
+        <a href="#" target="_blank" rel="noopener" id="imgPreviewOpenBtn">新窗口打开</a>
+        <a href="#" target="_blank" rel="noopener" id="imgPreviewDriveBtn">Google Drive</a>
+        <button type="button" id="imgPreviewCloseBtn">关闭 ✕</button>
+      </div>
+    </div>
+    <div class="img-preview-body">
+      <img id="imgPreviewImg" alt="附件预览">
+    </div>
+  </div>
+</div>
+
 <script>
-const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuh8KyDyytGj4mJ79lYUy3yg_S9U1DItVoevsJ-CEuv5_mL5DUJWTgfGOMCAF7_FIOUQ/exec"; 
+const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuh8KyDyytGj4mJ79lYUy3yg_S9U1DItVoevsJ-CEuv5_mL5DUJWTgfGOMCAF7_FIOUQ/exec";
+
+const MAX_UPLOAD_SIZE = 2 * 1024 * 1024; // 前端限制 2MB
 
 let currentUser = null;
 let staffList = [];
 let leaveRecords = [];
 let editingAcch = null;
-let pendingDeleteFile = null;   // ✅ 编辑模式下, 被标记删除附件的 ACCH
+let pendingDeleteFile = null;
 
+/* ============================================================
+   Drive URL 解析 & 容错（与 invoices 一致）
+   ============================================================ */
+function extractDriveFileId(url) {
+  const s = String(url || '').trim();
+  let m = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/drive\.google\.com\/thumbnail\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/drive\.google\.com\/uc\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/lh3\.googleusercontent\.com\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  return '';
+}
+function getDriveThumbUrl(url, size = 1200) {
+  const id = extractDriveFileId(url);
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${size}` : url;
+}
+function getDriveAltUrl(url, size = 1200) {
+  const id = extractDriveFileId(url);
+  return id ? `https://lh3.googleusercontent.com/d/${id}=w${size}` : url;
+}
+function getDriveU0Url(url, size = 1200) {
+  const id = extractDriveFileId(url);
+  return id ? `https://lh3.googleusercontent.com/u/0/d/${id}=w${size}` : url;
+}
+function getDriveViewUrl(url) {
+  const id = extractDriveFileId(url);
+  return id ? `https://drive.google.com/file/d/${id}/view` : url;
+}
+
+window.handleDriveImgError = function(img) {
+  const a1 = img.getAttribute('data-alt1');
+  const a2 = img.getAttribute('data-alt2');
+  if (a1 && !img.dataset.tried1) {
+    img.dataset.tried1 = '1';
+    img.src = a1;
+    return;
+  }
+  if (a2 && !img.dataset.tried2) {
+    img.dataset.tried2 = '1';
+    img.src = a2;
+    return;
+  }
+  img.style.display = 'none';
+  const fallback = img.nextElementSibling;
+  if (fallback) fallback.style.display = 'inline-flex';
+};
+
+let previewFallbackChain = [];
+let previewFallbackIndex = 0;
+
+function openImagePreview(url, title) {
+  if (!url) return;
+  const modal = document.getElementById('imgPreviewModal');
+  if (!modal) return;
+
+  document.getElementById('imgPreviewTitle').textContent = title || '图片预览';
+  const driveId = extractDriveFileId(url);
+
+  const openBtn = document.getElementById('imgPreviewOpenBtn');
+  const driveBtn = document.getElementById('imgPreviewDriveBtn');
+
+  if (openBtn) {
+    openBtn.href = driveId ? getDriveThumbUrl(url, 2000) : url;
+  }
+  if (driveBtn) {
+    if (driveId) {
+      driveBtn.style.display = 'inline-block';
+      driveBtn.href = getDriveViewUrl(url);
+    } else {
+      driveBtn.style.display = 'none';
+    }
+  }
+
+  previewFallbackChain = [
+    getDriveThumbUrl(url, 1600),
+    getDriveAltUrl(url, 1600),
+    getDriveU0Url(url, 1600),
+    url
+  ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+  previewFallbackIndex = 0;
+  const img = document.getElementById('imgPreviewImg');
+  img.onerror = function() {
+    if (previewFallbackIndex < previewFallbackChain.length - 1) {
+      previewFallbackIndex++;
+      img.src = previewFallbackChain[previewFallbackIndex];
+    } else {
+      img.alt = '图片加载失败，请点击“Google Drive”或“新窗口打开”';
+    }
+  };
+  img.src = previewFallbackChain[0];
+
+  modal.classList.add('open');
+}
+window.openImagePreview = openImagePreview;
+
+function initImagePreview() {
+  const modal = document.getElementById('imgPreviewModal');
+  if (!modal) return;
+
+  const closeBtn = document.getElementById('imgPreviewCloseBtn');
+  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') modal.classList.remove('open');
+  });
+
+  const copyBtn = document.getElementById('imgPreviewCopyBtn');
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
+    const url = previewFallbackChain[0] || '';
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      alert('已复制图片链接');
+    } catch (e) {
+      prompt('复制链接：', url);
+    }
+  });
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
     const savedUser = sessionStorage.getItem('tl_user');
     if (savedUser) {
@@ -362,16 +547,13 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
         }
     });
+    initImagePreview();
 });
 
-/* ============================================================
-   ✅ applyMode (已加入动态 href 逻辑)
-   ============================================================ */
 function applyMode(mode) {
     const navbar = document.getElementById('mainNavbar');
     mode = (mode || 'YES').toUpperCase();
 
-    // ✅ 根据 mode 动态切换 EMPLOYEES 目标页面
     const empLink = document.getElementById('employeesNavLink');
     const dynamicLinks = document.querySelectorAll('.employeesDynLink');
     const target = (mode === 'HALF') ? 'staffinfo01.html' : 'staffinfo.html';
@@ -447,7 +629,7 @@ function handleLogout() {
     document.getElementById('loginError').style.display = 'none';
     document.getElementById('loginOverlay').style.display = 'flex';
     document.getElementById('mainContent').style.display = 'none';
-    document.getElementById('mainNavbar').style.display = 'flex'; 
+    document.getElementById('mainNavbar').style.display = 'flex';
     toggleAppPanel(false);
     document.querySelectorAll('.mode-full, .mode-half').forEach(el => el.style.display = '');
     const chat = document.querySelector('.nav-chat');
@@ -552,8 +734,8 @@ function handleFileSelect(input, previewId) {
         return;
     }
 
-    if (file.size > 1024 * 1024) {
-        alert('图片太大！请上传小于 1MB 的图片。');
+    if (file.size > MAX_UPLOAD_SIZE) {
+        alert('图片太大！请上传小于 2MB 的图片。');
         input.value = '';
         return;
     }
@@ -580,7 +762,7 @@ function readFileAsBase64(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve({
-            base64: reader.result,        
+            base64: reader.result,
             fileName: file.name,
             mimeType: file.type
         });
@@ -608,47 +790,44 @@ async function submitLeave() {
     try {
        let fileData = null;
        if (fileInput.files[0]) {
-           console.log("Reading file...");
            fileData = await readFileAsBase64(fileInput.files[0]);
        }
 
-       const payload = { 
-           name, code, group, date, 
-           typeLeave: type, 
-           remark, 
-           appliedBy: currentUser.id, 
-           fileData 
+       const payload = {
+           name, code, group, date,
+           typeLeave: type,
+           remark,
+           appliedBy: currentUser.id,
+           fileData
        };
 
-       console.log("Sending request to GAS...");
        const res = await fetch(`${APP_SCRIPT_URL}?action=submitLeave`, {
-           method: 'POST', 
+           method: 'POST',
            body: JSON.stringify(payload)
        });
-       
+
        if (!res.ok) {
            throw new Error(`HTTP error! status: ${res.status}`);
        }
 
        const json = await res.json();
-       console.log("Response received:", json);
 
        if (json.status === 'success') {
            let msg = `✅ 申请已提交！\n申请编号: #${json.acch}\n`;
-           if (json.fileUrl && json.fileUrl.startsWith('http')) {
-               msg += '📎 附件已成功上传至 GitHub。\n';
+           if (json.fileUrl && /^https?:\/\//i.test(json.fileUrl)) {
+               msg += '📎 附件已成功上传至 Google Drive。\n';
            } else if (json.fileUrl) {
                msg += '⚠️ 附件上传遇到问题: ' + json.fileUrl + '\n';
            }
-           
+
            alert(msg);
-           
+
            toggleAppPanel(false);
-           
+
            setTimeout(() => {
-               loadRecords(); 
-           }, 1000);
-           
+               loadRecords();
+           }, 800);
+
        } else {
            alert('❌ 提交失败: ' + json.message);
        }
@@ -673,7 +852,7 @@ function renderRecords() {
 
     let html = '';
     leaveRecords.forEach((r, idx) => {
-        const isEditing = editingAcch === r.acch;
+        const isEditing = String(editingAcch) === String(r.acch);
         if (isEditing) {
             html += renderEditRow(r, idx);
         } else {
@@ -685,12 +864,32 @@ function renderRecords() {
 
 function renderViewRow(r, idx) {
     const statusClass = getStatusClass(r.status);
-    
+
     let fileHtml = '-';
-    if (r.fileUrl && r.fileUrl.startsWith('http')) {
-        fileHtml = `<a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> 查看附件 FILE </a>`;
+    if (r.fileUrl && /^https?:\/\//i.test(String(r.fileUrl))) {
+        const url = String(r.fileUrl);
+        const thumb = getDriveThumbUrl(url, 300);
+        const alt1 = getDriveAltUrl(url, 300);
+        const alt2 = getDriveU0Url(url, 300);
+        const title = '附件 #' + r.acch;
+        fileHtml = `
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a href="${escapeHtml(url)}" class="preview-attach-link" target="_blank" rel="noopener"
+             data-url="${escapeHtml(url)}" data-title="${escapeHtml(title)}"
+             onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;"
+             title="查看附件" style="display:inline-flex;align-items:center;gap:3px;text-decoration:none;">
+            <img src="${escapeHtml(thumb)}" alt="附件"
+                 data-alt1="${escapeHtml(alt1)}"
+                 data-alt2="${escapeHtml(alt2)}"
+                 onerror="handleDriveImgError(this)"
+                 style="width:38px;height:38px;object-fit:cover;border-radius:4px;border:1px solid var(--epf-border);cursor:zoom-in;">
+            <span style="display:none;align-items:center;gap:3px;color:var(--epf-blue);font-size:0.78rem;"><i class="fas fa-paperclip"></i> 附件</span>
+          </a>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener" title="新窗口打开"
+             style="color:var(--epf-muted);font-size:0.8rem;"><i class="fas fa-external-link-alt"></i></a>
+        </div>`;
     } else if (r.fileUrl) {
-        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;" title="${escapeHtml(r.fileUrl)}">上传错误 Ralat muat naik </span>`;
+        fileHtml = `<span style="color:var(--danger);font-size:0.75rem;" title="${escapeHtml(r.fileUrl)}">上传错误 Ralat muat naik</span>`;
     }
 
     return `
@@ -717,26 +916,43 @@ function renderViewRow(r, idx) {
     </tr>`;
 }
 
-/* ✅ 完整版 renderEditRow (承接原文件被截断的部分) */
 function renderEditRow(r, idx) {
     let fileHtml = '';
-    if (r.fileUrl && r.fileUrl.startsWith('http')) {
-        if (pendingDeleteFile === r.acch) {
+    if (r.fileUrl && /^https?:\/\//i.test(String(r.fileUrl))) {
+        if (String(pendingDeleteFile) === String(r.acch)) {
             fileHtml = `
                 <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                    <span style="color:var(--danger);font-size:0.75rem;text-decoration:line-through;">Attachments deleted</span>
-                    <button type="button" class="remove-file" style="width:fit-content;" onclick="unmarkDeleteFile('${r.acch}')">Undo deletion</button>
+                    <span style="color:var(--danger);font-size:0.75rem;text-decoration:line-through;">附件将被删除</span>
+                    <button type="button" class="remove-file" style="width:fit-content;" onclick="unmarkDeleteFile('${r.acch}')">撤销删除</button>
                 </div>`;
         } else {
+            const url = String(r.fileUrl);
+            const thumb = getDriveThumbUrl(url, 200);
+            const alt1 = getDriveAltUrl(url, 200);
+            const alt2 = getDriveU0Url(url, 200);
             fileHtml = `
                 <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                   <a class="file-link" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" title="${escapeHtml(r.fileUrl)}"><i class="fas fa-paperclip"></i> Existing attachments</a>
-                   <button type="button" class="remove-file" style="width:fit-content;" onclick="markDeleteFile('${r.acch}')">Delete attachment</button>
+                   <a href="${escapeHtml(url)}" class="preview-attach-link" target="_blank" rel="noopener"
+                      data-url="${escapeHtml(url)}" data-title="附件 #${escapeHtml(r.acch)}"
+                      onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;"
+                      style="display:inline-flex;align-items:center;gap:4px;text-decoration:none;">
+                       <img src="${escapeHtml(thumb)}" data-alt1="${escapeHtml(alt1)}" data-alt2="${escapeHtml(alt2)}"
+                            onerror="handleDriveImgError(this)"
+                            style="width:34px;height:34px;object-fit:cover;border-radius:4px;border:1px solid var(--epf-border);cursor:zoom-in;" alt="附件">
+                       <span style="color:var(--epf-blue);font-size:0.75rem;"><i class="fas fa-paperclip"></i> 现有附件</span>
+                   </a>
+                   <button type="button" class="remove-file" style="width:fit-content;" onclick="markDeleteFile('${r.acch}')">删除附件</button>
                </div>`;
         }
     } else {
-        fileHtml = `<span style="font-size:0.75rem;color:var(--epf-muted);">No attachments</span>`;
+        fileHtml = `<span style="font-size:0.75rem;color:var(--epf-muted);">无附件</span>`;
     }
+
+    const fileInputHtml = `
+        <div style="margin-top:4px;">
+            <input type="file" id="editFile_${r.acch}" accept="image/*" style="font-size:0.72rem;max-width:150px;">
+            <div style="font-size:0.65rem;color:var(--epf-muted);">选择新图片可替换现有附件</div>
+        </div>`;
 
     const typeOptions = ['Annual Leave','Sick Leave','Unpaid Leave','Emergency Leave','Others'];
     const typeLabels = {
@@ -758,7 +974,7 @@ function renderEditRow(r, idx) {
         <td><input type="date" class="form-input" id="editDate_${r.acch}" value="${escapeHtml(r.date)}"></td>
         <td><select class="form-input" id="editType_${r.acch}">${typeOptionsHtml}</select></td>
         <td><input type="text" class="form-input" id="editRemark_${r.acch}" value="${escapeHtml(r.remark || '')}" placeholder="备注..."></td>
-        <td>${fileHtml}</td>
+        <td>${fileHtml}${fileInputHtml}</td>
         <td><span class="status-select ${getStatusClass(r.status)}" style="display:inline-block;cursor:default;">${escapeHtml(r.status || '-')}</span></td>
         <td style="white-space:nowrap;">
             <button class="edit-btn" style="background:#10b981;color:#fff;border-color:#10b981;" onclick="saveEdit('${r.acch}', ${idx})"><i class="fas fa-check"></i> 保存</button>
@@ -767,9 +983,6 @@ function renderEditRow(r, idx) {
     </tr>`;
 }
 
-/* ============================================================
-   ✅ getStatusClass
-   ============================================================ */
 function getStatusClass(status) {
     switch (status) {
         case '已审批': return 'status-approved';
@@ -780,9 +993,6 @@ function getStatusClass(status) {
     }
 }
 
-/* ============================================================
-   ✅ escapeHtml
-   ============================================================ */
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -793,9 +1003,6 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
-/* ============================================================
-   ✅ 编辑模式: 标记/撤销删除附件
-   ============================================================ */
 function markDeleteFile(acch) {
     if (!confirm('确定要删除此附件吗？点击“保存”后生效。')) return;
     pendingDeleteFile = String(acch);
@@ -807,9 +1014,6 @@ function unmarkDeleteFile(acch) {
     renderRecords();
 }
 
-/* ============================================================
-   ✅ 编辑模式: 开始/取消/保存
-   ============================================================ */
 function startEdit(idx) {
     editingAcch = leaveRecords[idx].acch;
     pendingDeleteFile = null;
@@ -830,16 +1034,32 @@ async function saveEdit(acch, idx) {
     if (!dateEl || !typeEl) { alert('找不到编辑字段'); return; }
 
     const oldRecord = leaveRecords[idx];
+
+    let fileData = null;
+    const fileInput = document.getElementById(`editFile_${acch}`);
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        if (!f.type.startsWith('image/')) { alert('仅支持图片格式'); return; }
+        if (f.size > MAX_UPLOAD_SIZE) { alert('图片太大，请小于 2MB'); return; }
+        try {
+            fileData = await readFileAsBase64(f);
+        } catch (e) {
+            alert('读取文件失败: ' + e.message);
+            return;
+        }
+    }
+
     const payload = {
         acch: String(acch),
         date: dateEl.value,
         typeLeave: typeEl.value,
         remark: remarkEl ? remarkEl.value : '',
-        deleteFile: pendingDeleteFile === String(acch),
+        deleteFile: String(pendingDeleteFile) === String(acch),
         updatedBy: currentUser.id,
         oldDate: oldRecord.date,
         oldTypeLeave: oldRecord.typeLeave,
-        oldRemark: oldRecord.remark
+        oldRemark: oldRecord.remark,
+        fileData: fileData
     };
 
     try {
@@ -861,9 +1081,6 @@ async function saveEdit(acch, idx) {
     }
 }
 
-/* ============================================================
-   ✅ 更新记录状态
-   ============================================================ */
 async function updateRecordStatus(idx, newStatus) {
     const r = leaveRecords[idx];
     if (!r) return;
@@ -871,7 +1088,6 @@ async function updateRecordStatus(idx, newStatus) {
     const oldStatus = r.status;
     if (oldStatus === newStatus) return;
 
-    // 乐观更新
     r.status = newStatus;
     renderRecords();
 
@@ -891,7 +1107,6 @@ async function updateRecordStatus(idx, newStatus) {
             renderRecords();
             alert('❌ 更新状态失败: ' + (json.message || '未知错误'));
         } else {
-            // 刷新以取得最新 history
             await loadRecords();
         }
     } catch (e) {
@@ -901,9 +1116,6 @@ async function updateRecordStatus(idx, newStatus) {
     }
 }
 
-/* ============================================================
-   ✅ 显示历史时间线
-   ============================================================ */
 function showHistory(idx) {
     const r = leaveRecords[idx];
     if (!r) return;
@@ -920,7 +1132,6 @@ function showHistory(idx) {
         console.warn('History parse error:', e);
     }
 
-    // 兜底: 若没有 history 数组, 用单条基本信息展示
     if (!Array.isArray(historyArr) || historyArr.length === 0) {
         timelineEl.innerHTML = `
             <div class="timeline-item">
@@ -933,13 +1144,17 @@ function showHistory(idx) {
             </div>
             <div style="color:var(--epf-muted);text-align:center;padding:0.5rem;font-size:0.8rem;">暂无更多历史记录</div>`;
     } else {
-        timelineEl.innerHTML = historyArr.map(h => `
+        timelineEl.innerHTML = historyArr.map(h => {
+            const rank = h.rank || 'UPDATE';
+            const time = h.time || '';
+            const content = h.content || h.log || '';
+            return `
             <div class="timeline-item">
-                <div class="t-rank">${escapeHtml(h.rank || '')}</div>
-                <div class="t-time">${escapeHtml(h.time || '')}</div>
-                <div class="t-content">${escapeHtml(h.content || '')} <span class="t-by">${escapeHtml(h.by || '')}</span></div>
-            </div>
-        `).join('');
+                <div class="t-rank">${escapeHtml(rank)}</div>
+                ${time ? `<div class="t-time">${escapeHtml(time)}</div>` : ''}
+                <div class="t-content">${escapeHtml(content)}</div>
+            </div>`;
+        }).join('');
     }
 
     document.getElementById('historyModal').classList.add('show');
